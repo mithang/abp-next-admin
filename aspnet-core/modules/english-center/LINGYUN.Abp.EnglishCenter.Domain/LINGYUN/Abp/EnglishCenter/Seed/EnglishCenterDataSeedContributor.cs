@@ -56,7 +56,7 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
         "Courses","CourseStages","Units","Chapters","Questions","Classes","Sessions","Attendance","MakeupCredits",
         "TuitionPackages","Invoices","Payments","Debts","Receipts","Cashbook","Payroll","Memberships","Lessons",
         "Homeworks","Exams","Placement","Vocabulary","Srs","Mastery","Ai","ParentPortal","Reports","Settings",
-        "StudentPortal","TeacherPortal"
+        "StudentPortal","TeacherPortal","Renewals"
     ];
 
     private static List<string> Perms(IEnumerable<string> features, params string[] actions)
@@ -79,7 +79,7 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
             "EnglishCenter.Gamification", "EnglishCenter.Gamification.Play", "EnglishCenter.Gamification.Manage"]);
         var play = new[] { "EnglishCenter.Learning", "EnglishCenter.Learning.Play",
             "EnglishCenter.Gamification", "EnglishCenter.Gamification.Play" };
-        var academic = Perms(["Dashboard", "Reports", "TuitionPackages", "Memberships", "Leads", "Appointments"])
+        var academic = Perms(["Dashboard", "Reports", "TuitionPackages", "Memberships", "Leads", "Appointments", "Renewals"])
             .Concat(Perms(["Students", "Parents", "Teachers", "Courses", "CourseStages", "Units", "Chapters", "Questions",
                 "Classes", "Sessions", "Attendance", "MakeupCredits", "Lessons", "Homeworks", "Exams", "Placement",
                 "Vocabulary", "Srs", "Mastery", "Branches", "Rooms", "Shifts", "AcademicTerms", "ParentPortal"], "Create", "Edit"))
@@ -91,9 +91,11 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
             [EnglishCenterRoles.AcademicStaff] = academic,
             [EnglishCenterRoles.Consultant] = Perms(["Dashboard", "Branches", "Courses", "TuitionPackages", "Reports", "Placement"])
                 .Concat(Perms(["Leads", "Appointments"], "Create", "Edit", "Delete"))
-                .Concat(Perms(["Students", "Parents"], "Create")).ToList(),
+                .Concat(Perms(["Students", "Parents"], "Create"))
+                .Concat(Perms(["Renewals"], "Create", "Edit")).ToList(),
             [EnglishCenterRoles.Accountant] = Perms(["Dashboard", "Branches", "Students", "Parents", "Teachers", "Reports"])
                 .Concat(Perms(["TuitionPackages", "Invoices", "Payments", "Debts", "Receipts", "Cashbook", "Payroll", "Memberships"], "Create", "Edit", "Delete"))
+                .Concat(Perms(["Renewals"], "Create", "Edit"))
                 .Concat(["EnglishCenter.Payments.Confirm", "EnglishCenter.Payroll.Calculate"]).ToList(),
             // Giáo viên KHÔNG có quyền tài chính (Invoices/Payments/Debts/Cashbook/Payroll).
             [EnglishCenterRoles.Teacher] = Perms(["TeacherPortal", "Classes", "Sessions", "Students", "Courses", "CourseStages",
@@ -564,6 +566,79 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
                     Status = "Active", RemainingSessions = student.RemainingSessions
                 });
         }
+        // Demo tái đăng ký/gia hạn (B1): lớp/gói hết hạn trong 7/14/30 ngày
+        // tính từ thời điểm seed; seed lại khi dữ liệu demo đã quá cũ thì
+        // làm mới ngày kết thúc để màn hình gia hạn luôn có dữ liệu mẫu.
+        var renewalClass7 = await GetOrCreateAsync(
+            () => Repo<ClassGroup>().FirstOrDefaultAsync(x => x.Code == "LOP-A2-GIAHAN"),
+            () => new ClassGroup(GuidGenerator.Create(), _currentTenant.Id)
+            {
+                Code = "LOP-A2-GIAHAN", Name = "Lớp A2 sắp kết thúc (demo gia hạn)", CourseId = courses[1].Id,
+                BranchId = branch1.Id, RoomId = rooms[0].Id, TeacherId = teacher.Id, AcademicTermId = term.Id,
+                StartDate = today.AddDays(-51), EndDate = today.AddDays(5), MaxStudents = 16,
+                Status = "Active", DaysOfWeek = "2,4,6", StartMinutes = 1080, EndMinutes = 1170
+            });
+        var renewalClass14 = await GetOrCreateAsync(
+            () => Repo<ClassGroup>().FirstOrDefaultAsync(x => x.Code == "LOP-B1-GIAHAN"),
+            () => new ClassGroup(GuidGenerator.Create(), _currentTenant.Id)
+            {
+                Code = "LOP-B1-GIAHAN", Name = "Lớp B1 sắp kết thúc (demo gia hạn)", CourseId = courses[2].Id,
+                BranchId = branch2.Id, RoomId = rooms[2].Id, TeacherId = teacher2.Id, AcademicTermId = term.Id,
+                StartDate = today.AddDays(-44), EndDate = today.AddDays(12), MaxStudents = 20,
+                Status = "Active", DaysOfWeek = "1,3,5", StartMinutes = 540, EndMinutes = 660
+            });
+        foreach (var (cls, student, remaining, endInDays) in new[]
+        {
+            (renewalClass7, student1, 3, 5), (renewalClass14, student2, 4, 12)
+        })
+        {
+            if (cls.EndDate.Date < today.AddDays(-30))
+            {
+                cls.StartDate = today.AddDays(endInDays - 56);
+                cls.EndDate = today.AddDays(endInDays);
+                cls.Status = "Active";
+                await Repo<ClassGroup>().UpdateAsync(cls, autoSave: true);
+            }
+            await GetOrCreateAsync(
+                () => Repo<ClassStudent>().FirstOrDefaultAsync(x => x.ClassId == cls.Id && x.StudentId == student.Id),
+                () => new ClassStudent(GuidGenerator.Create(), _currentTenant.Id)
+                {
+                    ClassId = cls.Id, StudentId = student.Id, EnrolledAt = today.AddDays(-51),
+                    Status = "Active", RemainingSessions = remaining
+                });
+        }
+        foreach (var (student, planName, price, endInDays) in new[]
+        {
+            (student2, "Hội viên cá nhân (demo gia hạn)", 990000m, 6),
+            (student1, "Hội viên tháng (demo gia hạn)", 1490000m, 25)
+        })
+        {
+            var membership = await GetOrCreateAsync(
+                () => Repo<Membership>().FirstOrDefaultAsync(x => x.StudentId == student.Id && x.PlanName == planName),
+                () => new Membership(GuidGenerator.Create(), _currentTenant.Id)
+                {
+                    StudentId = student.Id, PlanName = planName, Type = "Personal", Price = price,
+                    StartDate = today.AddDays(endInDays - 30), EndDate = today.AddDays(endInDays), Status = "Active"
+                });
+            if (membership.EndDate.Date < today.AddDays(-30))
+            {
+                membership.StartDate = today.AddDays(endInDays - 30);
+                membership.EndDate = today.AddDays(endInDays);
+                membership.Status = "Active";
+                await Repo<Membership>().UpdateAsync(membership, autoSave: true);
+            }
+        }
+        // Lead đã chuyển đổi gắn tư vấn phụ trách để báo cáo gia hạn theo tư vấn có dữ liệu.
+        await GetOrCreateAsync(
+            () => Repo<Lead>().FirstOrDefaultAsync(x => x.ConvertedStudentId == student1.Id),
+            () => new Lead(GuidGenerator.Create(), _currentTenant.Id)
+            {
+                FullName = student1.FullName, Phone = student1.GuardianPhone ?? "0933333333",
+                Source = "Giới thiệu", Stage = "Enrolled", BranchId = branch1.Id, CourseId = courses[1].Id,
+                AssignedToUserId = consultantUser.Id, ConvertedStudentId = student1.Id,
+                Note = "Lead demo đã chuyển đổi thành học viên HV001"
+            });
+
         var sessions = await SeedSessionsAsync(class1);
         await SeedSessionsAsync(class2);
         foreach (var session in sessions.Where(s => s.Date < today).Take(4))

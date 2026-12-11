@@ -11,6 +11,7 @@
     "EnglishCenter:ScheduleConflict": "Lịch bị trùng giáo viên, phòng học hoặc học viên.",
     "EnglishCenter:InvalidState": "Thao tác không hợp lệ với trạng thái hiện tại.",
     "EnglishCenter:ProfileNotFound": "Không tìm thấy hồ sơ học viên/phụ huynh/giáo viên của tài khoản hiện tại.",
+    "EnglishCenter:RenewalAmountRequired": "Chưa suy được số tiền gia hạn, vui lòng nhập số tiền hoặc chọn gói học phí.",
     "Permission:Dashboard": "Dashboard",
     "Permission:Dashboard.Create": "Dashboard - Create",
     "Permission:Dashboard.Edit": "Dashboard - Edit",
@@ -170,6 +171,10 @@
     "Permission:TeacherPortal": "TeacherPortal",
     "Permission:TeacherPortal.Create": "TeacherPortal - Create",
     "Permission:TeacherPortal.Edit": "TeacherPortal - Edit",
-    "Permission:TeacherPortal.Delete": "TeacherPortal - Delete"
+    "Permission:TeacherPortal.Delete": "TeacherPortal - Delete",
+    "Permission:Renewals": "Tái đăng ký / Gia hạn",
+    "Permission:Renewals.Create": "Tái đăng ký / Gia hạn - Tạo hóa đơn/nhắc",
+    "Permission:Renewals.Edit": "Tái đăng ký / Gia hạn - Sửa",
+    "Permission:Renewals.Delete": "Tái đăng ký / Gia hạn - Xóa"
   }
 }

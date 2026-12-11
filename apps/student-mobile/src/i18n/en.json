@@ -357,6 +357,36 @@
     "shopTitle": "Spirit stone shop",
     "historyEmpty": "No learning history yet"
   },
+  "renewal": {
+    "title": "Renewal coming up",
+    "classLabel": "Class",
+    "membershipLabel": "Membership plan",
+    "endsOn": "Ends",
+    "daysLeft": "{{count}} days left",
+    "overdueDays": "{{count}} days overdue",
+    "endsToday": "Ends today",
+    "sessionsLeft": "{{count}} sessions left",
+    "sessionsOut": "No sessions left",
+    "suggestedAmount": "Estimated renewal fee",
+    "invoiceReady": "Renewal invoice ready",
+    "invoiceBelow": "Your renewal invoice is in the list below — tap Pay with VietQR to pay tuition.",
+    "contactCenter": "Contact the centre to get a renewal invoice and keep your place next term.",
+    "viewTuition": "View tuition",
+    "viewPlans": "View renewal plans",
+    "moreItems": "+{{count}} more",
+    "statusUnpaid": "Unpaid",
+    "statusPartial": "Partially paid",
+    "statusPaid": "Paid",
+    "statusOverdue": "Payment overdue",
+    "statusCancelled": "Cancelled",
+    "statusRefunded": "Refunded",
+    "bucket": {
+      "overdue": "Overdue",
+      "d7": "Ends within 7 days",
+      "d14": "Ends within 14 days",
+      "d30": "Ending soon / low sessions"
+    }
+  },
   "tabs": {
     "games": "Games",
     "home": "Home",

@@ -1,6 +1,9 @@
 import { apiRequest } from '../../lib/api-client';
 import { ecPath } from '../../lib/config';
 import type { AnyRecord } from '../../lib/normalize';
+import type { RenewalItem } from './renewals';
+
+export type { RenewalBucket, RenewalItem, RenewalSourceType } from './renewals';
 
 export const getInvoices = () =>
   apiRequest<unknown>(ecPath('invoices'), { params: { maxResultCount: 50 } });
@@ -12,6 +15,15 @@ export const createVietQr = (invoiceId: string, amount?: number) =>
     method: 'POST',
     body: { invoiceId, amount },
   });
+
+/**
+ * GET renewals/my → { items: RenewalItem[] } nhắc tái đăng ký/gia hạn
+ * của học viên hiện tại (và các con liên kết nếu là phụ huynh).
+ * UI tự ẩn khi rỗng/lỗi (kể cả 404 khi backend chưa triển khai).
+ */
+export const renewalsMy = () =>
+  apiRequest<{ items?: RenewalItem[] }>(ecPath('renewals/my'));
+export const getMyRenewals = renewalsMy;
 
 export const getMemberships = () =>
   apiRequest<unknown>(ecPath('memberships'), { params: { maxResultCount: 50 } });

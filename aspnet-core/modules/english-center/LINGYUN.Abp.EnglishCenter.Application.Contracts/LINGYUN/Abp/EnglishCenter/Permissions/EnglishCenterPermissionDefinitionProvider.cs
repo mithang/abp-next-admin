@@ -170,6 +170,10 @@ public class EnglishCenterPermissionDefinitionProvider : PermissionDefinitionPro
         teacherPortal.AddChild(EnglishCenterPermissions.TeacherPortal.Create, L("Permission:TeacherPortal.Create"));
         teacherPortal.AddChild(EnglishCenterPermissions.TeacherPortal.Edit, L("Permission:TeacherPortal.Edit"));
         teacherPortal.AddChild(EnglishCenterPermissions.TeacherPortal.Delete, L("Permission:TeacherPortal.Delete"));
+        var renewals = group.AddPermission(EnglishCenterPermissions.Renewals.Default, L("Permission:Renewals"));
+        renewals.AddChild(EnglishCenterPermissions.Renewals.Create, L("Permission:Renewals.Create"));
+        renewals.AddChild(EnglishCenterPermissions.Renewals.Edit, L("Permission:Renewals.Edit"));
+        renewals.AddChild(EnglishCenterPermissions.Renewals.Delete, L("Permission:Renewals.Delete"));
         group.AddPermission(EnglishCenterPermissions.Extra.PaymentsConfirm, L("Permission:Payments.Edit"));
         group.AddPermission(EnglishCenterPermissions.Extra.AttendanceMark, L("Permission:Attendance.Edit"));
         group.AddPermission(EnglishCenterPermissions.Extra.SessionsGenerate, L("Permission:Sessions.Create"));

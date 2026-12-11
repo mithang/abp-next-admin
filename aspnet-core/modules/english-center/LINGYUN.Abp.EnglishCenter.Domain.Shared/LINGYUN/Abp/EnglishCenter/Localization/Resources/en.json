@@ -11,6 +11,7 @@
     "EnglishCenter:ScheduleConflict": "Schedule conflicts with teacher, room or student.",
     "EnglishCenter:InvalidState": "Operation is not valid for the current state.",
     "EnglishCenter:ProfileNotFound": "No student/parent/teacher profile found for the current account.",
+    "EnglishCenter:RenewalAmountRequired": "Could not determine the renewal amount, please enter an amount or choose a tuition package.",
     "Permission:Dashboard": "Dashboard",
     "Permission:Dashboard.Create": "Dashboard - Create",
     "Permission:Dashboard.Edit": "Dashboard - Edit",
@@ -170,6 +171,10 @@
     "Permission:TeacherPortal": "TeacherPortal",
     "Permission:TeacherPortal.Create": "TeacherPortal - Create",
     "Permission:TeacherPortal.Edit": "TeacherPortal - Edit",
-    "Permission:TeacherPortal.Delete": "TeacherPortal - Delete"
+    "Permission:TeacherPortal.Delete": "TeacherPortal - Delete",
+    "Permission:Renewals": "Renewals",
+    "Permission:Renewals.Create": "Renewals - Create invoice/reminder",
+    "Permission:Renewals.Edit": "Renewals - Edit",
+    "Permission:Renewals.Delete": "Renewals - Delete"
   }
 }

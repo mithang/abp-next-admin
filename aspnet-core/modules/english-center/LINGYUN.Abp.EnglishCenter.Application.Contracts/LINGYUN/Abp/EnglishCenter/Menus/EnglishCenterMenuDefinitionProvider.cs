@@ -68,6 +68,10 @@ public class EnglishCenterMenuDefinitionProvider : NavigationDefinitionProvider
             .WithRoles(["CenterAdmin", "BranchManager", "AcademicStaff"])
             .SetProperty("RequiredPermissions", GamificationPermissions.Gamification.Manage)
             .SetProperty("title", "Gamification / Cấp bậc / Thú cưng"));
+        root.AddItem(new ApplicationMenu("EnglishCenterRenewals", "Tái đăng ký / Gia hạn", "/english-center/renewals", "/english-center/renewals/index", icon: "lucide:graduation-cap")
+            .WithRoles(["CenterAdmin", "BranchManager", "Consultant", "Accountant", "AcademicStaff"])
+            .SetProperty("RequiredPermissions", EnglishCenterPermissions.Renewals.Default)
+            .SetProperty("title", "Tái đăng ký / Gia hạn"));
         root.AddItem(new ApplicationMenu("EnglishCenterReports", "Báo cáo vận hành", "/english-center/reports", "/english-center/reports/index", icon: "lucide:graduation-cap")
             .WithRoles(["CenterAdmin", "BranchManager", "AcademicStaff", "Accountant", "Consultant"])
             .SetProperty("RequiredPermissions", EnglishCenterPermissions.Reports.Default)

@@ -357,6 +357,36 @@
     "shopTitle": "Cửa hàng linh thạch",
     "historyEmpty": "Chưa có lịch sử học tập"
   },
+  "renewal": {
+    "title": "Sắp đến hạn gia hạn",
+    "classLabel": "Lớp học",
+    "membershipLabel": "Gói hội viên",
+    "endsOn": "Hết hạn",
+    "daysLeft": "Còn {{count}} ngày",
+    "overdueDays": "Quá hạn {{count}} ngày",
+    "endsToday": "Hết hạn hôm nay",
+    "sessionsLeft": "Còn {{count}} buổi",
+    "sessionsOut": "Đã hết buổi",
+    "suggestedAmount": "Học phí gia hạn dự kiến",
+    "invoiceReady": "Đã có hóa đơn gia hạn",
+    "invoiceBelow": "Hóa đơn gia hạn đã sẵn sàng ở danh sách bên dưới — bấm Thanh toán VietQR để đóng học phí.",
+    "contactCenter": "Liên hệ trung tâm để được tạo hóa đơn gia hạn và giữ chỗ cho kỳ tiếp theo.",
+    "viewTuition": "Xem học phí",
+    "viewPlans": "Xem gói gia hạn",
+    "moreItems": "+{{count}} mục nữa",
+    "statusUnpaid": "Chưa đóng",
+    "statusPartial": "Đã đóng một phần",
+    "statusPaid": "Đã đóng",
+    "statusOverdue": "Quá hạn đóng",
+    "statusCancelled": "Đã hủy",
+    "statusRefunded": "Đã hoàn tiền",
+    "bucket": {
+      "overdue": "Đã quá hạn",
+      "d7": "Hết hạn trong 7 ngày",
+      "d14": "Hết hạn trong 14 ngày",
+      "d30": "Sắp hết hạn / sắp hết buổi"
+    }
+  },
   "tabs": {
     "games": "Trò chơi",
     "home": "Trang chủ",

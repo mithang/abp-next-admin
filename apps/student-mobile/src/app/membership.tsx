@@ -16,6 +16,7 @@ import { colors } from '../components/design/theme';
 import { Icon, type IconName } from '../components/design/Icon';
 import { Mascot } from '../components/design/Mascot';
 import { getTuitionPackages, purchaseMembership } from '../features/finance/api';
+import { RENEWALS_QUERY_KEY, RenewalReminderSection } from '../features/finance/RenewalCards';
 import { getMembershipBenefits } from '../features/home/api';
 import { asArray, asRecord, formatDate, formatMoney, idOf, pickBool, pickNum, pickStr, titleOf } from '../lib/normalize';
 
@@ -50,6 +51,7 @@ export default function MembershipScreen() {
       onRefresh={() => {
         void benefitsQ.refetch();
         void packagesQ.refetch();
+        void qc.invalidateQueries({ queryKey: RENEWALS_QUERY_KEY });
       }}
     >
       <FadeIn>
@@ -92,6 +94,9 @@ export default function MembershipScreen() {
           </View>
         </Card>
       </FadeIn>
+
+      {/* Nhắc gia hạn gói/lớp sắp hết hạn (tự ẩn khi không có) */}
+      <RenewalReminderSection context="membership" />
 
       <SectionHeader title={t('tuition.plans')} icon="crown" />
       <QueryState

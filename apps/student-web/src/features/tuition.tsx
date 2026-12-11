@@ -17,6 +17,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { EmptyState, ErrorState, LoadingState, PageHeader } from '@/components/query-state';
+import { RenewalsSection } from '@/features/renewals';
 import { endpoints } from '@/lib/api/endpoints';
 import { asList, asRecord, idOf, num, str, titleOf, type ApiRecord } from '@/lib/api/types';
 import { formatDate, formatMoney } from '@/lib/utils';
@@ -225,6 +226,8 @@ export function TuitionFeature() {
   return (
     <div className="grid gap-8">
       {header}
+
+      <RenewalsSection invoiceHref="/tuition#invoices-heading" />
 
       <section aria-labelledby="debts-heading">
         <SectionTitle icon={Wallet} tone="gold" id="debts-heading">

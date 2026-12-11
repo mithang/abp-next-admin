@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import {
@@ -17,12 +17,14 @@ import {
 import { colors } from '../components/design/theme';
 import { Mascot } from '../components/design/Mascot';
 import { getParentChildren, getParentDashboard, getParentReports } from '../features/home/api';
+import { RENEWALS_QUERY_KEY, RenewalReminderSection } from '../features/finance/RenewalCards';
 import { asArray, asRecord, formatDate, formatMoney, idOf, pickNum, pickStr, titleOf } from '../lib/normalize';
 
 /** Góc phụ huynh: con liên kết, báo cáo chuyên cần/bài tập/năng lực/học phí. */
 export default function ParentScreen() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
+  const qc = useQueryClient();
   const dashboard = useQuery({ queryKey: ['ec', 'parent-dashboard'], queryFn: getParentDashboard });
   const children = useQuery({ queryKey: ['ec', 'parent-children'], queryFn: getParentChildren });
   const reports = useQuery({ queryKey: ['ec', 'parent-reports'], queryFn: getParentReports });
@@ -46,6 +48,7 @@ export default function ParentScreen() {
         void dashboard.refetch();
         void children.refetch();
         void reports.refetch();
+        void qc.invalidateQueries({ queryKey: RENEWALS_QUERY_KEY });
       }}
     >
       <FadeIn>
@@ -61,6 +64,9 @@ export default function ParentScreen() {
           </View>
         </Card>
       </FadeIn>
+
+      {/* Nhắc tái đăng ký/gia hạn của các con (tự ẩn khi không có) */}
+      <RenewalReminderSection context="parent" />
 
       <SectionHeader title={t('social.parentChildren')} icon="users" />
       <QueryState

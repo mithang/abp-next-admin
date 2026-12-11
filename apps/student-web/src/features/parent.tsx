@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge, Input, Label, Textarea } from '@/components/ui/primitives';
 import { EmptyState, ErrorState, LoadingState, PageHeader } from '@/components/query-state';
+import { RenewalsSection } from '@/features/renewals';
 import { endpoints } from '@/lib/api/endpoints';
 import { asList, idOf, num, str, titleOf } from '@/lib/api/types';
 import { formatDate } from '@/lib/utils';
@@ -83,6 +84,8 @@ export function ParentFeature() {
   return (
     <div className="grid gap-10">
       {header}
+
+      <RenewalsSection />
 
       <section aria-labelledby="children-heading">
         <SectionTitle icon={Users} tone="mint" id="children-heading">

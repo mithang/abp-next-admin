@@ -95,6 +95,9 @@ export const endpoints = {
   confirmPayment: (paymentId: string) => api.post(`payments/${paymentId}/confirm`),
   memberships: () => api.get('memberships'),
   purchaseMembership: (body: ApiRecord) => api.post('memberships/purchase', body),
+  // Nhắc tái đăng ký/gia hạn của chính học viên/phụ huynh (lớp + gói hội viên).
+  // Backend cũ chưa có route này → 404; UI ẩn lặng thay vì vỡ trang.
+  renewalsMy: () => api.get('renewals/my'),
 
   // Gia đình / xếp hạng / battle
   familyGroups: () => api.get('family-groups'),

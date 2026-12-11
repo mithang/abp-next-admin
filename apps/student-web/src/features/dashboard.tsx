@@ -31,6 +31,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/query-state';
 import { Mascot, petVariant } from '@/components/gamification/mascot';
 import { IconTile, SectionTitle, StatCard, XpRing } from '@/components/gamification/widgets';
 import { GAME_META } from '@/features/games';
+import { RenewalsSection } from '@/features/renewals';
 import { endpoints, GAME_TYPES } from '@/lib/api/endpoints';
 import {
   asList,
@@ -308,6 +309,8 @@ export function DashboardFeature() {
           </div>
         </div>
       </section>
+
+      <RenewalsSection variant="compact" />
 
       {/* ===== Chỉ số ===== */}
       <section aria-label={tc('score')} className="grid grid-cols-2 gap-3 xl:grid-cols-4">

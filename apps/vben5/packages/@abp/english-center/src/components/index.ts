@@ -13,3 +13,4 @@ export { default as EcMembershipsPage } from './pages/MembershipsPage.vue';
 export { default as EcGamificationPage } from './pages/GamificationPage.vue';
 export { default as EcReportsPage } from './pages/ReportsPage.vue';
 export { default as EcSettingsPage } from './pages/SettingsPage.vue';
+export { default as EcRenewalsPage } from './pages/RenewalsPage.vue';

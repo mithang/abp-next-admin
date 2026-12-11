@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Image, Share, Text, View } from 'react-native';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
   Card,
@@ -19,11 +19,13 @@ import { colors } from '../components/design/theme';
 import { Icon } from '../components/design/Icon';
 import { Mascot } from '../components/design/Mascot';
 import { createVietQr, getDebts, getInvoices } from '../features/finance/api';
+import { RENEWALS_QUERY_KEY, RenewalReminderSection } from '../features/finance/RenewalCards';
 import { asArray, asRecord, formatDate, formatMoney, idOf, pickNum, pickStr } from '../lib/normalize';
 
 /** Học phí & công nợ: hóa đơn, hạn đóng, thanh toán VietQR. */
 export default function TuitionScreen() {
   const { t, i18n } = useTranslation();
+  const qc = useQueryClient();
   const invoices = useQuery({ queryKey: ['ec', 'invoices'], queryFn: getInvoices });
   const debts = useQuery({ queryKey: ['ec', 'debts'], queryFn: getDebts });
   const vietqr = useMutation({ mutationFn: (id: string) => createVietQr(id) });
@@ -56,6 +58,7 @@ export default function TuitionScreen() {
       onRefresh={() => {
         void invoices.refetch();
         void debts.refetch();
+        void qc.invalidateQueries({ queryKey: RENEWALS_QUERY_KEY });
       }}
     >
       <FadeIn>
@@ -87,6 +90,9 @@ export default function TuitionScreen() {
           </View>
         </Card>
       </FadeIn>
+
+      {/* Nhắc tái đăng ký/gia hạn (tự ẩn khi không có) */}
+      <RenewalReminderSection context="tuition" />
 
       <SectionHeader title={t('tuition.invoices')} icon="wallet" />
       <QueryState

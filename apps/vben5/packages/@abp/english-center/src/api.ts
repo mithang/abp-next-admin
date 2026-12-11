@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { EcPaged, EcRecord } from './types';
+import type { EcPaged, EcRecord, EcRenewalCandidate, EcRenewalReport } from './types';
 import { useRequest } from '@abp/request';
 
 export const EC_BASE = '/api/english-center';
@@ -89,6 +89,16 @@ export function useEnglishCenterApi() {
     reports: (kind: 'overview' | 'revenue' | 'attendance' | 'at-risk', params?: Record<string, any>) =>
       get(`reports/${kind}`, params),
     leaderboards: (type = 'stars') => get('leaderboards', { type }),
+    renewalCandidates: async (params?: Record<string, any>): Promise<EcRenewalCandidate[]> => {
+      const res: any = await get('renewals/candidates', params);
+      if (Array.isArray(res)) return res;
+      return res?.items ?? res?.result?.items ?? [];
+    },
+    createRenewalInvoice: (sourceType: string, sourceId: string, data: EcRecord = {}) =>
+      post(`renewals/${sourceType}/${sourceId}/invoice`, data),
+    remindRenewal: (sourceType: string, sourceId: string, data: EcRecord) =>
+      post(`renewals/${sourceType}/${sourceId}/remind`, data),
+    renewalReport: () => get<EcRenewalReport>('renewals/report'),
     getSettings: () => get<EcRecord>('settings'),
     updateSettings: (data: EcRecord) => put('settings', data),
   };
