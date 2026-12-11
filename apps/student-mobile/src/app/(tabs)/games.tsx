@@ -1,48 +1,105 @@
+import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Text } from '@/components/ui/text';
-import { Heading } from '@/components/ui/heading';
-import { VStack } from '@/components/ui/vstack';
-import { GameCard, GameScreen, Mascot, MenuRow, SectionTitle } from '../../components/game-ui';
-import { AppButton } from '../../components/ui/AppButton';
+import {
+  Card,
+  Chip,
+  FadeIn,
+  GradientButton,
+  IconBadge,
+  MenuRow,
+  Screen,
+  SectionHeader,
+  textStyles,
+} from '../../components/design/ui';
+import { colors } from '../../components/design/theme';
+import { Mascot } from '../../components/design/Mascot';
+import { GAMES } from '../../lib/model';
 
-const GAMES = [
-  { type: 'daily-listening', icon: '🎧', titleKey: 'games.dailyListening', descKey: 'games.descDailyListening', accent: '#38BDF8' },
-  { type: 'sentence-builder', icon: '🧩', titleKey: 'games.sentenceBuilder', descKey: 'games.descSentenceBuilder', accent: '#A78BFA' },
-  { type: 'word-match', icon: '🔗', titleKey: 'games.wordMatch', descKey: 'games.descWordMatch', accent: '#34D399' },
-  { type: 'vocab-challenge', icon: '🏰', titleKey: 'games.vocabChallenge', descKey: 'games.descVocabChallenge', accent: '#F59E0B' },
-  { type: 'grammar-battle', icon: '⚔️', titleKey: 'games.grammarBattle', descKey: 'games.descGrammarBattle', accent: '#F87171' },
-] as const;
-
+/** Khu trò chơi: 5 game thật, mỗi game một cơ chế riêng. */
 export default function GamesScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   return (
-    <GameScreen title={`🎮 ${t('games.title')}`} testID="games-screen">
-      <Mascot emoji="🎮" size={56} />
-      <VStack space="md">
-        {GAMES.map((g) => (
-          <GameCard key={g.type} accent={g.accent}>
-            <Text className="text-4xl">{g.icon}</Text>
-            <Heading size="md">{t(g.titleKey)}</Heading>
-            <Text className="text-muted-foreground">{t(g.descKey)}</Text>
-            <AppButton
-              title={`▶️ ${t('games.play')}`}
+    <Screen title={t('games.title')} subtitle={t('games.hubSubtitle')} testID="games-screen">
+      <FadeIn>
+        <Card gradient="violet" style={{ padding: 17 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}>
+            <Mascot size={78} mood="cheer" variant="violet" accessory="headphones" float />
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 18 }}>{t('games.title')}</Text>
+              <Text style={{ color: 'rgba(255,255,255,0.9)', fontSize: 13.5, lineHeight: 19 }}>
+                {t('games.hubSubtitle')}
+              </Text>
+            </View>
+          </View>
+        </Card>
+      </FadeIn>
+
+      {GAMES.map((g, i) => (
+        <FadeIn key={g.type} delay={i * 55}>
+          <Card>
+            <View style={{ flexDirection: 'row', gap: 13, alignItems: 'center' }}>
+              <IconBadge icon={g.icon} gradient={g.gradient} size={60} />
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text style={textStyles.h3}>{t(g.titleKey)}</Text>
+                <Text style={textStyles.muted}>{t(g.descKey)}</Text>
+                <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+                  <Chip
+                    label={
+                      g.secondsPerQuestion
+                        ? `${g.secondsPerQuestion}s ${t('games.perQuestion')}`
+                        : t('games.untimed')
+                    }
+                    icon="timer"
+                    color={g.secondsPerQuestion ? colors.coral : colors.teal}
+                  />
+                  <Chip label={t('games.timed')} icon="bolt" color={colors.amber} />
+                </View>
+              </View>
+            </View>
+            <GradientButton
+              title={t('games.startGame')}
+              icon="play"
+              gradient={g.gradient}
               onPress={() =>
                 router.push({ pathname: '/game/[type]', params: { type: g.type } } as never)
               }
               testID={`game-${g.type}`}
             />
-          </GameCard>
-        ))}
-      </VStack>
-      <SectionTitle>🏆 {t('social.battle')}</SectionTitle>
-      <VStack space="sm">
-        <MenuRow icon="⚔️" title={t('social.battle')} href="/battle" />
-        <MenuRow icon="📊" title={t('social.leaderboard')} href="/battle" />
-        <MenuRow icon="❌" title={t('study.wrongAnswers')} href="/wrong-answers" />
-        <MenuRow icon="🃏" title={t('study.srs')} href="/srs" />
-      </VStack>
-    </GameScreen>
+          </Card>
+        </FadeIn>
+      ))}
+
+      <SectionHeader title={t('social.battle')} icon="swords" />
+      <MenuRow
+        icon="swords"
+        gradient="coral"
+        title={t('social.battle')}
+        subtitle={t('games.battleDesc')}
+        onPress={() => router.push('/battle' as never)}
+      />
+      <MenuRow
+        icon="trophy"
+        gradient="amber"
+        title={t('social.leaderboard')}
+        subtitle={t('social.leaderboardSubtitle')}
+        onPress={() => router.push('/battle' as never)}
+      />
+      <MenuRow
+        icon="notebook"
+        gradient="orange"
+        title={t('study.wrongAnswers')}
+        subtitle={t('study.practiceWrong')}
+        onPress={() => router.push('/wrong-answers' as never)}
+      />
+      <MenuRow
+        icon="cards"
+        gradient="violet"
+        title={t('study.srs')}
+        subtitle={t('study.srsTapFlip')}
+        onPress={() => router.push('/srs' as never)}
+      />
+    </Screen>
   );
 }

@@ -1,12 +1,18 @@
 import { useEffect, useState } from 'react';
 import * as AuthSession from 'expo-auth-session';
-import { View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Text } from '@/components/ui/text';
-import { Heading } from '@/components/ui/heading';
-import { VStack } from '@/components/ui/vstack';
-import { GameCard, GameScreen, LanguageToggle, Mascot } from '../../components/game-ui';
-import { AppButton } from '../../components/ui/AppButton';
+import {
+  Card,
+  FadeIn,
+  GradientButton,
+  IconBadge,
+  Screen,
+  textStyles,
+} from '../../components/design/ui';
+import { colors } from '../../components/design/theme';
+import { Mascot } from '../../components/design/Mascot';
+import { LanguageToggle } from '../../components/design/LanguageToggle';
 import { config } from '../../lib/config';
 import { exchangeCode, redirectUri } from '../../features/auth/oidc';
 import { useAuthStore } from '../../stores/auth-store';
@@ -44,33 +50,79 @@ export default function LoginScreen() {
     })();
   }, [response, discovery, request, setAuthenticated, t]);
 
+  const features = [
+    { icon: 'map', gradient: 'teal', text: t('auth.feature1') },
+    { icon: 'heart', gradient: 'coral', text: t('auth.feature2') },
+    { icon: 'gamepad', gradient: 'violet', text: t('auth.feature3') },
+  ] as const;
+
   return (
-    <GameScreen testID="login-screen">
-      <View className="items-end">
+    <Screen testID="login-screen">
+      <View style={{ alignItems: 'flex-end' }}>
         <LanguageToggle />
       </View>
-      <Mascot emoji="🦊" size={80} />
-      <Heading size="2xl" className="text-center">
-        {t('app.name')}
-      </Heading>
-      <Text className="text-center text-base text-muted-foreground">{t('app.tagline')}</Text>
-      <VStack space="sm">
-        <GameCard><Text className="text-base">🗺️ {t('auth.onboarding1')}</Text></GameCard>
-        <GameCard><Text className="text-base">🎮 {t('auth.onboarding2')}</Text></GameCard>
-        <GameCard><Text className="text-base">🤖 {t('auth.onboarding3')}</Text></GameCard>
-      </VStack>
-      <Text className="text-center text-muted-foreground">{t('auth.loginHint')}</Text>
-      {error ? <Text className="text-center text-destructive">{error}</Text> : null}
-      {!discovery ? (
-        <Text className="text-center text-muted-foreground">{t('common.loading')}</Text>
-      ) : null}
-      <AppButton
-        title={busy ? t('auth.loggingIn') : `🚀 ${t('auth.login')}`}
-        onPress={() => void promptAsync()}
-        disabled={!request || busy}
-        loading={busy}
-        testID="login-button"
-      />
-    </GameScreen>
+
+      <FadeIn>
+        <View style={{ alignItems: 'center', gap: 8, paddingTop: 8 }}>
+          <View style={styles.mascotHalo}>
+            <Mascot size={150} mood="cheer" float accessory="star" />
+          </View>
+          <Text style={[textStyles.h1, { fontSize: 32, textAlign: 'center' }]}>{t('app.name')}</Text>
+          <Text style={[textStyles.h2, { textAlign: 'center', color: colors.primary }]}>
+            {t('auth.onboardingTitle')}
+          </Text>
+          <Text style={[textStyles.muted, { textAlign: 'center', maxWidth: 320 }]}>{t('app.tagline')}</Text>
+        </View>
+      </FadeIn>
+
+      <View style={{ gap: 11 }}>
+        {features.map((f, i) => (
+          <FadeIn key={f.icon} delay={90 + i * 80}>
+            <Card style={{ padding: 14 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}>
+                <IconBadge icon={f.icon} gradient={f.gradient} size={48} />
+                <Text style={[textStyles.body, { flex: 1, fontWeight: '700' }]}>{f.text}</Text>
+              </View>
+            </Card>
+          </FadeIn>
+        ))}
+      </View>
+
+      <FadeIn delay={360}>
+        <View style={{ gap: 12 }}>
+          <Text style={[textStyles.muted, { textAlign: 'center' }]}>{t('auth.loginHint')}</Text>
+          {error ? (
+            <Card accent="rgba(255,90,118,0.55)">
+              <Text style={{ color: colors.coral, fontWeight: '800', textAlign: 'center' }}>{error}</Text>
+            </Card>
+          ) : null}
+          {!discovery ? (
+            <Text style={[textStyles.muted, { textAlign: 'center' }]}>{t('common.loading')}</Text>
+          ) : null}
+          <GradientButton
+            title={busy ? t('auth.loggingIn') : t('auth.loginCta')}
+            icon="rocket"
+            gradient="primary"
+            onPress={() => void promptAsync()}
+            disabled={!request || busy}
+            loading={busy}
+            testID="login-button"
+          />
+        </View>
+      </FadeIn>
+    </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  mascotHalo: {
+    width: 196,
+    height: 196,
+    borderRadius: 98,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(45,212,191,0.12)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(45,212,191,0.35)',
+  },
+});

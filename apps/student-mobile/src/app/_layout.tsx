@@ -35,7 +35,7 @@ export default function RootLayout() {
           <Stack
             screenOptions={{
               headerShown: false,
-              contentStyle: { backgroundColor: '#0F172A' },
+              contentStyle: { backgroundColor: '#060A18' },
             }}
           />
         </RouteGuard>

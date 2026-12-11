@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
-import { BookOpenCheck, CheckCircle2, Send } from 'lucide-react';
+import { BookOpenCheck, CalendarClock, CheckCircle2, Send } from 'lucide-react';
+import { IconTile } from '@/components/gamification/widgets';
+import { Mascot } from '@/components/gamification/mascot';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge, Label, Textarea } from '@/components/ui/primitives';
@@ -36,25 +38,27 @@ function HomeworkItem({ homework }: { homework: ApiRecord }) {
   });
 
   return (
-    <Card>
+    <Card className="overflow-hidden transition hover:-translate-y-0.5 hover:border-brand-400/50">
       <CardContent className="grid gap-3 pt-5">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <p className="flex items-center gap-2 text-lg font-extrabold">
-            <BookOpenCheck className="size-5 text-brand-400" aria-hidden />
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <p className="flex items-center gap-3 text-lg font-extrabold">
+            <IconTile icon={BookOpenCheck} tone={submitted || submit.isSuccess ? 'mint' : 'sky'} className="size-11" iconClassName="size-5" />
             {titleOf(homework)}
           </p>
-          <Badge variant={submitted || submit.isSuccess ? 'brand' : 'star'}>
+          <Badge variant={submitted || submit.isSuccess ? 'mint' : 'star'}>
             {submitted || submit.isSuccess ? t('submitted') : t('notSubmitted')}
           </Badge>
         </div>
         {description ? <p className="whitespace-pre-line text-ink-300">{description}</p> : null}
         {due ? (
-          <p className="text-sm font-semibold text-ink-400">
+          <p className="flex items-center gap-1.5 text-sm font-bold text-star-300">
+            <CalendarClock className="size-4" aria-hidden />
             {t('due')}: {formatDate(due, locale, true)}
           </p>
         ) : null}
         {submit.isSuccess ? (
-          <p role="status" className="flex items-center gap-2 font-bold text-brand-300">
+          <p role="status" className="flex items-center gap-3 rounded-3xl border border-mint-400/40 bg-mint-500/10 px-4 py-3 font-extrabold text-mint-300">
+            <Mascot mood="cheer" variant="mint" className="size-12" />
             <CheckCircle2 className="size-5" aria-hidden /> {t('submitSuccess')}
           </p>
         ) : !submitted ? (
@@ -80,7 +84,7 @@ function HomeworkItem({ homework }: { homework: ApiRecord }) {
                 {submit.error instanceof Error ? submit.error.message : ''}
               </p>
             ) : null}
-            <Button type="submit" disabled={submit.isPending || !answer.trim()} className="justify-self-start">
+            <Button type="submit" size="lg" variant="mint" disabled={submit.isPending || !answer.trim()} className="justify-self-start">
               <Send aria-hidden /> {t('submitHomework')}
             </Button>
           </form>
@@ -93,7 +97,7 @@ function HomeworkItem({ homework }: { homework: ApiRecord }) {
 export function HomeworkFeature() {
   const t = useTranslations('homework');
   const query = useQuery({ queryKey: ['homeworks'], queryFn: endpoints.homeworks });
-  const header = <PageHeader title={t('title')} subtitle={t('subtitle')} />;
+  const header = <PageHeader title={t('title')} subtitle={t('subtitle')} icon={BookOpenCheck} tone="sky" />;
 
   if (query.isPending) {
     return (

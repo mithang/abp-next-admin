@@ -28,6 +28,11 @@ export const endpoints = {
   feedPet: () => api.post('gamification/pet/feed'),
   redeemShop: (body: ApiRecord) => api.post('gamification/shop/redeem', body),
   achievements: () => api.get('achievements'),
+  dailyChallenge: () => api.get('gamification/daily-challenge'),
+  claimDailyChallenge: () => api.post('gamification/daily-challenge/claim'),
+  weakness: () => api.get('learning/weakness'),
+  pet: () => api.get('gamification/pet'),
+  shop: () => api.get('gamification/shop'),
   learningHistory: (period: 'week' | 'month') =>
     api.get('learning-history', { period }),
 
@@ -36,7 +41,11 @@ export const endpoints = {
   startChapter: (chapterId: string) => api.post(`learning/chapters/${chapterId}/start`),
   submitAttempt: (body: ApiRecord) => api.post('learning/attempts', body),
   wrongAnswers: (type?: string) =>
-    api.get('wrong-answers', { type, maxResultCount: 100 }),
+    api.get('wrong-answers', {
+      type: type ? Number(type) || undefined : undefined,
+      maxResultCount: 100,
+      includeResolved: true,
+    }),
   practiceWrongAnswers: (body: ApiRecord) => api.post('wrong-answers/practice', body),
 
   // Trò chơi: start rồi nộp đáp án qua learning/attempts.
@@ -59,6 +68,7 @@ export const endpoints = {
   homeworks: () => api.get('homeworks', { maxResultCount: 100 }),
   submitHomework: (body: ApiRecord) => api.post('homeworks/submit', body),
   exams: () => api.get('exams', { maxResultCount: 50 }),
+  submitExam: (examId: string, body: ApiRecord) => api.post(`exams/${examId}/submit`, body),
   placementStart: () => api.post('placement/start'),
   placementAnswer: (id: string, body: ApiRecord) =>
     api.post(`placement/${id}/answer`, body),

@@ -2,7 +2,8 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
-import { CalendarDays, DoorOpen, Ticket, UserRound } from 'lucide-react';
+import { CalendarCheck2, CalendarDays, DoorOpen, Ticket, UserRound } from 'lucide-react';
+import { IconTile, SectionTitle } from '@/components/gamification/widgets';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/primitives';
 import { EmptyState, ErrorState, LoadingState, PageHeader } from '@/components/query-state';
@@ -58,7 +59,7 @@ export function ScheduleFeature() {
     retry: false,
   });
 
-  const header = <PageHeader title={t('title')} subtitle={t('subtitle')} />;
+  const header = <PageHeader title={t('title')} subtitle={t('subtitle')} icon={CalendarDays} tone="sky" />;
   if (week.isPending) {
     return (
       <>
@@ -91,21 +92,22 @@ export function ScheduleFeature() {
       {header}
 
       {makeupCount != null ? (
-        <Card className="border-gem-500/40 bg-gem-500/10">
-          <CardContent className="flex items-center gap-3 pt-5">
-            <Ticket className="size-7 text-gem-300" aria-hidden />
-            <p className="font-extrabold">
-              {t('makeupCredits')}: {makeupCount}
+        <Card className="border-gem-400/40 bg-gradient-to-r from-gem-500/20 to-night-900">
+          <CardContent className="flex items-center gap-4 pt-5">
+            <IconTile icon={Ticket} tone="violet" className="size-12" iconClassName="size-6" />
+            <p className="text-lg font-black">
+              {t('makeupCredits')}: <span className="text-gem-300">{makeupCount}</span>
             </p>
           </CardContent>
         </Card>
       ) : null}
 
       <section aria-label={t('title')}>
+        <SectionTitle icon={CalendarDays} tone="sky">{t('timeline')}</SectionTitle>
         {sessions.length === 0 ? (
           <EmptyState message={t('empty')} />
         ) : (
-          <ul className="grid gap-3">
+          <ul className="relative grid gap-3 before:absolute before:bottom-6 before:left-[1.65rem] before:top-6 before:w-0.5 before:bg-gradient-to-b before:from-brand-400/60 before:via-mint-400/40 before:to-transparent">
             {sessions.map((session, index) => {
               const room = str(session, 'roomName', 'room');
               const teacher = str(session, 'teacherName', 'teacher');
@@ -113,8 +115,8 @@ export function ScheduleFeature() {
               return (
                 <li key={String(session['id'] ?? index)}>
                   <Card>
-                    <CardContent className="flex flex-wrap items-center gap-4 pt-4">
-                      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-500/15 text-brand-300">
+                    <CardContent className="relative flex flex-wrap items-center gap-4 pt-4">
+                      <span className="relative z-10 grid size-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-400 to-blue-600 text-white shadow-[0_6px_18px_rgb(14_165_233/0.45)] ring-4 ring-night-950">
                         <CalendarDays className="size-6" aria-hidden />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -147,9 +149,9 @@ export function ScheduleFeature() {
       </section>
 
       <section aria-labelledby="attendance-heading">
-        <h2 id="attendance-heading" className="mb-3 text-xl font-extrabold">
+        <SectionTitle icon={CalendarCheck2} tone="mint" id="attendance-heading">
           {t('attendanceTitle')}
-        </h2>
+        </SectionTitle>
         {!studentId || attendance.isError || attendanceItems.length === 0 ? (
           <EmptyState message={t('attendanceEmpty')} />
         ) : (

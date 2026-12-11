@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { AlertTriangle, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { Mascot } from '@/components/gamification/mascot';
 import { Link, useRouter } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -27,11 +28,12 @@ export function AuthCallback() {
   }, [searchParams, router]);
 
   return (
-    <Card className="mx-auto max-w-md">
-      <CardContent className="flex flex-col items-center gap-4 py-10 text-center">
+    <Card className="ec-pop relative mx-auto max-w-md overflow-hidden border-brand-400/40">
+      <span aria-hidden className="pointer-events-none absolute -top-24 left-1/2 size-72 -translate-x-1/2 rounded-full bg-brand-500/25 blur-3xl" />
+      <CardContent className="relative flex flex-col items-center gap-4 py-10 text-center">
         {failed ? (
           <>
-            <AlertTriangle className="size-10 text-heart-400" aria-hidden />
+            <Mascot mood="sad" variant="rose" className="size-28" />
             <p role="alert" className="font-bold">
               {t('callbackError')}
             </p>
@@ -41,8 +43,9 @@ export function AuthCallback() {
           </>
         ) : (
           <>
-            <Loader2 className="size-10 animate-spin text-brand-400" aria-hidden />
-            <p role="status" className="font-bold">
+            <Mascot mood="happy" className="ec-bob size-28" />
+            <p role="status" className="flex items-center gap-2 text-lg font-black">
+              <Loader2 className="size-5 animate-spin text-brand-400" aria-hidden />
               {t('callbackTitle')}
             </p>
           </>

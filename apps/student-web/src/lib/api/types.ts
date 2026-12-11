@@ -67,15 +67,56 @@ export function idOf(record: ApiRecord): string {
 }
 
 export function titleOf(record: ApiRecord): string {
-  return str(record, 'name', 'title', 'displayName', 'label', 'text') ?? '—';
+  return (
+    str(
+      record,
+      'nameVi',
+      'titleVi',
+      'name',
+      'title',
+      'displayName',
+      'label',
+      'text',
+      'nameEn',
+      'titleEn',
+    ) ?? '—'
+  );
+}
+
+/** Đọc trường song ngữ Vi/En của DTO thật (nameVi/nameEn, titleVi/titleEn...) theo locale UI. */
+export function localStr(
+  record: ApiRecord,
+  locale: string,
+  base: string,
+  ...fallbacks: string[]
+): string | undefined {
+  const cap = base.charAt(0).toUpperCase() + base.slice(1);
+  const preferred = locale === 'en' ? [`${base}En`, `${base}Vi`] : [`${base}Vi`, `${base}En`];
+  return str(record, ...preferred, base, cap, ...fallbacks);
+}
+
+/** Tiêu đề song ngữ: ưu tiên titleVi/En rồi nameVi/En rồi các khóa thường. */
+export function localTitle(record: ApiRecord, locale: string): string {
+  return (
+    localStr(record, locale, 'title') ??
+    localStr(record, locale, 'name') ??
+    str(record, 'displayName', 'label', 'text', 'code') ??
+    '—'
+  );
 }
 
 /** Trạng thái khóa/hoàn thành của chương trong learning/path. */
 export function chapterState(record: ApiRecord): 'locked' | 'completed' | 'inProgress' | 'open' {
   const status = (str(record, 'status', 'state') ?? '').toLowerCase();
-  if (bool(record, 'isLocked', 'locked') || status.includes('lock')) return 'locked';
   if (
-    bool(record, 'isCompleted', 'completed') ||
+    bool(record, 'isLocked', 'locked') ||
+    bool(record, 'isUnlocked', 'unlocked') === false ||
+    status.includes('lock')
+  ) {
+    return 'locked';
+  }
+  if (
+    bool(record, 'isCompleted', 'completed') || (num(record, 'bestStars') ?? 0) > 0 ||
     status.includes('complet') ||
     status.includes('done')
   ) {

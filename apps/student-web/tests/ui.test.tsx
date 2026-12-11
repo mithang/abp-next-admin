@@ -15,3 +15,26 @@ describe('UI primitives', () => {
     expect(bar.getAttribute('aria-valuenow')).toBe('40');
   });
 });
+
+import { Mascot } from '@/components/gamification/mascot';
+import { StarsRow, XpRing } from '@/components/gamification/widgets';
+
+describe('Gamification widgets', () => {
+  it('Mascot render SVG có nhãn', () => {
+    const { container } = render(<Mascot mood="cheer" title="Miu Miu" />);
+    expect(container.querySelector('svg[aria-label="Miu Miu"]')).toBeTruthy();
+  });
+
+  it('XpRing và StarsRow có aria đúng', () => {
+    render(
+      <>
+        <XpRing percent={67} label="Mục tiêu hôm nay">
+          67%
+        </XpRing>
+        <StarsRow value={2} label="2 Sao" />
+      </>,
+    );
+    expect(screen.getByRole('progressbar', { name: 'Mục tiêu hôm nay' }).getAttribute('aria-valuenow')).toBe('67');
+    expect(screen.getByRole('img', { name: '2 Sao' })).toBeTruthy();
+  });
+});

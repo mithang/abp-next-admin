@@ -16,6 +16,25 @@ mặc định + English (nút VI/EN, `Accept-Language` động).
   an toàn trong `src/lib/device.ts`: chưa cấu hình EAS project/module native
   thì báo trạng thái, không crash.
 
+## Design system (redesign gamification tối)
+
+- `src/components/design/`: `theme.ts` (deep navy `#060A18`, primary xanh dương,
+  accent tím/teal/vàng/coral, gradient), `Icon.tsx` (bộ icon SVG nhất quán thay
+  emoji), `Mascot.tsx` (linh thú SVG gốc, mood/accessory, float animation),
+  `ui.tsx` (Screen nền sao/quầng sáng, Card bo góc lớn, nút gradient 3D,
+  ProgressBar/Ring, StatPill tim/lửa/linh thạch/sao/XP, skeleton/empty/error
+  có mascot, confetti, segmented), `Field.tsx`, `LanguageToggle.tsx`, `haptics.ts`.
+- Lesson/game player immersive ở `src/features/learning/QuizPlayer.tsx` +
+  `answers.ts`: renderer riêng 10 loại câu hỏi (ghép nghĩa, chọn từ/nghĩa, hội
+  thoại, đọc hiểu, ngữ pháp, ghép câu chip, nghe hiểu TTS, tình huống, truyện
+  bong bóng), nộp attempt thật `POST learning/attempts` với
+  `userAnswerJson` (`optionIds|pairs|sequence|text`), kết quả sao/linh thạch/
+  tim mất/accuracy + xem lại đúng/sai/giải thích từng câu.
+- Lưu ý contract: backend chấm khi nộp toàn bộ attempt nên feedback đúng/sai
+  chi tiết hiện ở màn kết quả/xem lại; trong lúc làm, "Kiểm tra" khóa đáp án.
+  VietQR backend trả `qrPayload` + thông tin chuyển khoản (chưa có ảnh QR/lib
+  QR trong bundle) nên UI hiện thông tin + payload sao chép được.
+
 ## Chạy / kiểm tra
 
 ```bash

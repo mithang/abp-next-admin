@@ -67,6 +67,22 @@ export function apiPath(base: string, ...segments: (string | number)[]): string 
 }
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const isGet = !options.method || options.method === 'GET';
+  const retryablePost = /(start|check-in)$/.test(path);
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await apiRequestOnce<T>(path, options);
+    } catch (error) {
+      // Backend GET tự tạo/cập nhật hồ sơ gamification có thể trả 409 khi
+      // nhiều màn gọi song song; GET idempotent nên retry ngắn.
+      const status = (error as { status?: number })?.status;
+      if ((!isGet && !retryablePost) || attempt >= 3 || status !== 409) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 350 * (attempt + 1)));
+    }
+  }
+}
+
+async function apiRequestOnce<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, params, signal, timeoutMs = 30000 } = options;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { parseApiError } from '@/lib/api/client';
+import { isConcurrencyPayload, parseApiError } from '@/lib/api/client';
 import { asList, chapterState, num, str } from '@/lib/api/types';
-import { buildAttemptPayload } from '@/components/learning/question-runner';
+import { buildAttemptPayload } from '@/lib/learning/question';
 import { safeInternalPath } from '@/lib/utils';
 
 describe('API client helpers', () => {
@@ -12,6 +12,12 @@ describe('API client helpers', () => {
     expect(error.message).toBe('AI chưa cấu hình');
     expect(error.isAiNotConfigured).toBe(true);
     expect(error.status).toBe(400);
+  });
+
+  it('nhận diện envelope 409 xung đột đồng thời để retry GET', () => {
+    expect(isConcurrencyPayload({ code: '409', result: null })).toBe(true);
+    expect(isConcurrencyPayload({ code: '0', result: [] })).toBe(false);
+    expect(isConcurrencyPayload(null)).toBe(false);
   });
 
   it('asList chuẩn hóa list ABP { totalCount, items }', () => {
@@ -49,5 +55,53 @@ describe('API client helpers', () => {
     expect(safeInternalPath('//evil.example')).toBe('/dashboard');
     expect(safeInternalPath('https://evil.example')).toBe('/dashboard');
     expect(safeInternalPath(null)).toBe('/dashboard');
+  });
+});
+
+import {
+  buildUserAnswerJson,
+  questionKind,
+  selectionComplete,
+} from '@/lib/learning/question';
+
+describe('Lesson player contract', () => {
+  it('userAnswerJson đúng schema chấm điểm backend', () => {
+    expect(buildUserAnswerJson({ selectedOptionId: 'b' })).toBe('{"optionIds":["b"]}');
+    expect(buildUserAnswerJson({ sequenceIds: ['a', 'c'] })).toBe('{"sequence":["a","c"]}');
+    expect(buildUserAnswerJson({ pairs: [['l1', 'r2']] })).toBe('{"pairs":[["l1","r2"]]}');
+    expect(buildUserAnswerJson({ textAnswer: ' hello ' })).toBe('{"text":"hello"}');
+  });
+
+  it('map 10 loại câu hỏi từ enum số và tên string', () => {
+    expect(questionKind({ type: 1 })).toBe('match');
+    expect(questionKind({ type: 7 })).toBe('sentence');
+    expect(questionKind({ type: 8 })).toBe('listening');
+    expect(questionKind({ type: 10 })).toBe('story');
+    expect(questionKind({ type: 'VocabularyMeaningMatch' })).toBe('match');
+    expect(questionKind({ type: 'SentenceBuilding' })).toBe('sentence');
+  });
+
+  it('ghép cặp/ghép câu chỉ hoàn thành khi đủ', () => {
+    const match = {
+      type: 1,
+      options: [
+        { id: 'l1', textEn: 'apple' },
+        { id: 'l2', textEn: 'book' },
+        { id: 'r1', textVi: 'táo' },
+        { id: 'r2', textVi: 'sách' },
+      ],
+    };
+    expect(selectionComplete(match, { pairs: [['l1', 'r1']] })).toBe(false);
+    expect(
+      selectionComplete(match, {
+        pairs: [
+          ['l1', 'r1'],
+          ['l2', 'r2'],
+        ],
+      }),
+    ).toBe(true);
+    const sentence = { type: 7, options: [{ id: 'a' }, { id: 'b' }] };
+    expect(selectionComplete(sentence, { sequenceIds: ['a'] })).toBe(false);
+    expect(selectionComplete(sentence, { sequenceIds: ['a', 'b'] })).toBe(true);
   });
 });

@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
-import { Crown, Swords, Trophy, UserPlus, Users } from 'lucide-react';
+import { Crown, Gem, Heart, Medal, Swords, Trophy, UserPlus, Users } from 'lucide-react';
+import { Mascot } from '@/components/gamification/mascot';
+import { IconTile, SectionTitle } from '@/components/gamification/widgets';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge, Input, Label } from '@/components/ui/primitives';
@@ -25,9 +27,9 @@ function Leaderboard() {
 
   return (
     <section aria-labelledby="leaderboard-heading">
-      <h2 id="leaderboard-heading" className="mb-3 flex items-center gap-2 text-xl font-extrabold">
-        <Trophy className="size-5 text-star-400" aria-hidden /> {t('leaderboardTitle')}
-      </h2>
+      <SectionTitle icon={Trophy} tone="gold" id="leaderboard-heading">
+        {t('leaderboardTitle')}
+      </SectionTitle>
       <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t('leaderboardTitle')}>
         {(
           [
@@ -43,7 +45,7 @@ function Leaderboard() {
             onClick={() => setType(option.key)}
             className={cn(
               'rounded-full px-3.5 py-1.5 text-sm font-bold transition',
-              type === option.key ? 'bg-star-400 text-night-950' : 'bg-night-800 text-ink-300',
+              type === option.key ? 'bg-[linear-gradient(180deg,#fcd34d,#d97706)] text-night-950 shadow-[0_4px_0_#92400e]' : 'border border-night-600 bg-night-800 text-ink-300',
             )}
           >
             {option.label}
@@ -55,6 +57,46 @@ function Leaderboard() {
       ) : query.isError || items.length === 0 ? (
         <EmptyState message={t('leaderboardEmpty')} />
       ) : (
+        <>
+        {items.length >= 3 ? (
+          <div className="mb-5 grid grid-cols-3 items-end gap-2 sm:gap-3" aria-label={t('podium')}>
+            {[items[1], items[0], items[2]].map((item, podiumIndex) => {
+              if (!item) return null;
+              const rank = podiumIndex === 1 ? 1 : podiumIndex === 0 ? 2 : 3;
+              const score = num(item, 'stars', 'score', 'days', 'streakDays', 'points', 'totalStars');
+              return (
+                <div
+                  key={String(item['id'] ?? podiumIndex)}
+                  className={
+                    'relative flex flex-col items-center rounded-t-[1.75rem] border px-2 pb-4 pt-5 text-center ' +
+                    (rank === 1
+                      ? 'border-star-400/60 bg-gradient-to-b from-star-400/30 to-night-900 shadow-[0_18px_44px_rgb(245_158_11/0.25)]'
+                      : 'border-night-600 bg-gradient-to-b from-night-800 to-night-900')
+                  }
+                  style={{ minHeight: rank === 1 ? '11rem' : rank === 2 ? '9rem' : '8rem' }}
+                >
+                  {rank === 1 ? (
+                    <Crown className="ec-bob absolute -top-5 size-9 text-star-400" fill="currentColor" aria-hidden />
+                  ) : (
+                    <Medal className="absolute -top-4 size-7 text-ink-300" aria-hidden />
+                  )}
+                  <Mascot
+                    variant={rank === 1 ? 'gold' : rank === 2 ? 'aqua' : 'coral'}
+                    mood={rank === 1 ? 'cheer' : 'happy'}
+                    className={rank === 1 ? 'size-20' : 'size-14'}
+                  />
+                  <p className="mt-1 w-full truncate font-black">
+                    {str(item, 'studentName', 'name', 'displayName', 'username') ?? titleOf(item)}
+                  </p>
+                  <p className="text-2xl font-black text-star-300">{rank}</p>
+                  {score != null ? (
+                    <Badge variant="star">{formatNumber(score, locale)}</Badge>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
         <ol className="grid gap-2.5">
           {items.map((item, index) => {
             const rank = num(item, 'rank', 'position') ?? index + 1;
@@ -87,6 +129,7 @@ function Leaderboard() {
             );
           })}
         </ol>
+        </>
       )}
     </section>
   );
@@ -119,13 +162,20 @@ function Battle() {
 
   return (
     <section aria-labelledby="battle-heading">
-      <h2 id="battle-heading" className="mb-3 flex items-center gap-2 text-xl font-extrabold">
-        <Swords className="size-5 text-heart-400" aria-hidden /> {t('battleTitle')}
-      </h2>
-      <Card>
-        <CardContent className="grid gap-4 pt-5">
+      <SectionTitle icon={Swords} tone="coral" id="battle-heading">
+        {t('arenaTitle')}
+      </SectionTitle>
+      <Card className="relative overflow-hidden border-coral-400/40 bg-gradient-to-br from-coral-500/20 via-night-900 to-heart-500/10">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 flex justify-between px-4 pt-3 opacity-90">
+          <Mascot variant="coral" mood="cheer" className="ec-bob size-20" />
+          <span className="grid size-14 place-items-center self-center rounded-full bg-gradient-to-b from-coral-400 to-orange-600 font-black text-white shadow-[0_6px_0_#9a3412]">
+            VS
+          </span>
+          <Mascot variant="aqua" mood="think" className="ec-bob size-20 -scale-x-100" />
+        </div>
+        <CardContent className="relative grid gap-4 pt-32">
           <div className="flex flex-wrap items-center gap-3">
-            <Button disabled={create.isPending} onClick={() => create.mutate()}>
+            <Button size="xl" variant="coral" disabled={create.isPending} onClick={() => create.mutate()}>
               <Swords aria-hidden /> {t('createBattle')}
             </Button>
             {createdCode ? (
@@ -153,7 +203,7 @@ function Battle() {
                 autoComplete="off"
               />
             </div>
-            <Button type="submit" variant="secondary" disabled={join.isPending || !joinCode.trim()}>
+            <Button type="submit" size="lg" variant="secondary" disabled={join.isPending || !joinCode.trim()}>
               {t('joinBattle')}
             </Button>
           </form>
@@ -194,9 +244,14 @@ function FamilyGroups() {
 
   return (
     <section aria-labelledby="family-heading">
-      <h2 id="family-heading" className="mb-3 flex items-center gap-2 text-xl font-extrabold">
-        <Users className="size-5 text-brand-400" aria-hidden /> {t('familyTitle')}
-      </h2>
+      <SectionTitle icon={Users} tone="mint" id="family-heading">
+        {t('familyTitle')}
+      </SectionTitle>
+      <div className="mb-4 flex flex-wrap gap-2">
+        <Badge variant="heart"><Heart className="size-3.5" fill="currentColor" aria-hidden /> {t('familyBenefits')}</Badge>
+        <Badge variant="gem"><Gem className="size-3.5" aria-hidden /> {t('premium')}</Badge>
+        <Badge variant="mint"><Users className="size-3.5" aria-hidden /> {t('members')}</Badge>
+      </div>
       {query.isPending ? (
         <LoadingState rows={1} />
       ) : query.isError || groups.length === 0 ? (
@@ -210,7 +265,11 @@ function FamilyGroups() {
               <li key={groupId || index}>
                 <Card>
                   <CardContent className="grid gap-3 pt-4">
-                    <p className="font-extrabold">{titleOf(group)}</p>
+                    <p className="flex items-center gap-3 text-lg font-black">
+                      <IconTile icon={Users} tone="mint" className="size-10" iconClassName="size-5" />
+                      {titleOf(group)}
+                      <Badge variant="mint" className="ml-auto">{members.length} {t('members')}</Badge>
+                    </p>
                     {members.length > 0 ? (
                       <ul className="flex flex-wrap gap-2">
                         {members.map((member, memberIndex) => (
@@ -299,7 +358,7 @@ export function MembershipFeature() {
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['memberships'] }),
   });
 
-  const header = <PageHeader title={t('title')} subtitle={t('subtitle')} />;
+  const header = <PageHeader title={t('title')} subtitle={t('subtitle')} icon={Crown} tone="gold" />;
   const packages = asList(memberships.data);
 
   return (
@@ -307,9 +366,9 @@ export function MembershipFeature() {
       {header}
 
       <section aria-labelledby="packages-heading">
-        <h2 id="packages-heading" className="mb-3 flex items-center gap-2 text-xl font-extrabold">
-          <Crown className="size-5 text-star-400" aria-hidden /> {t('packagesTitle')}
-        </h2>
+        <SectionTitle icon={Crown} tone="gold" id="packages-heading">
+          {t('packagesTitle')}
+        </SectionTitle>
         {memberships.isPending ? (
           <LoadingState rows={1} />
         ) : memberships.isError ? (
@@ -322,9 +381,11 @@ export function MembershipFeature() {
               const price = num(item, 'price', 'amount', 'fee');
               const status = str(item, 'status', 'state');
               return (
-                <Card key={idOf(item) || index} className="flex h-full flex-col">
-                  <CardHeader>
-                    <CardTitle>{titleOf(item)}</CardTitle>
+                <Card key={idOf(item) || index} className="relative flex h-full flex-col overflow-hidden transition hover:-translate-y-1 hover:border-star-400/60">
+                  <span aria-hidden className="pointer-events-none absolute -top-16 right-0 size-40 rounded-full bg-star-400/20 blur-3xl" />
+                  <CardHeader className="relative">
+                    <IconTile icon={Crown} tone="gold" className="size-12" iconClassName="size-6" />
+                    <CardTitle className="text-xl">{titleOf(item)}</CardTitle>
                     {str(item, 'description') ? (
                       <CardDescription>{str(item, 'description')}</CardDescription>
                     ) : null}
@@ -340,10 +401,12 @@ export function MembershipFeature() {
                       ) : null}
                     </div>
                     <Button
+                      size="lg"
+                      variant="star"
                       disabled={purchase.isPending}
                       onClick={() => purchase.mutate(item)}
                     >
-                      {t('buy')}
+                      <Crown aria-hidden /> {t('buy')}
                     </Button>
                   </CardContent>
                 </Card>

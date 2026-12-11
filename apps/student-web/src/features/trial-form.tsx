@@ -5,7 +5,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslations } from 'next-intl';
-import { CheckCircle2, Send } from 'lucide-react';
+import { Send } from 'lucide-react';
+import { Mascot } from '@/components/gamification/mascot';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input, Label, Textarea } from '@/components/ui/primitives';
@@ -54,10 +55,11 @@ export function TrialForm() {
 
   if (state === 'success') {
     return (
-      <Card>
-        <CardContent className="flex flex-col items-center gap-3 py-10 text-center" role="status">
-          <CheckCircle2 className="size-12 text-brand-400" aria-hidden />
-          <p className="max-w-md font-bold">{t('success')}</p>
+      <Card className="ec-pop relative overflow-hidden border-mint-400/40">
+        <span aria-hidden className="pointer-events-none absolute -top-24 left-1/2 size-72 -translate-x-1/2 rounded-full bg-mint-500/25 blur-3xl" />
+        <CardContent className="relative flex flex-col items-center gap-3 py-10 text-center" role="status">
+          <Mascot mood="cheer" variant="mint" className="ec-float size-32" />
+          <p className="max-w-md text-lg font-extrabold leading-relaxed">{t('success')}</p>
         </CardContent>
       </Card>
     );
@@ -109,7 +111,7 @@ export function TrialForm() {
               {t('error')}
             </p>
           ) : null}
-          <Button type="submit" size="lg" disabled={isSubmitting}>
+          <Button type="submit" size="xl" variant="mint" disabled={isSubmitting} className="w-full">
             <Send aria-hidden /> {t('submit')}
           </Button>
         </form>

@@ -3,26 +3,26 @@
 @import 'tailwindcss/utilities.css';
 @import 'nativewind/theme';
 
-/* English Center — gamification tối: nền navy, thẻ slate bo góc, tím/vàng nhấn. */
+/* English Center — gamification tối sâu: nền deep navy, primary xanh dương, accent tím/teal/vàng/coral. */
 @layer theme {
   :root {
-    --primary: 139 92 246;
+    --primary: 47 168 255;
     --primary-foreground: 255 255 255;
-    --card: 30 41 59;
-    --secondary: 51 65 85;
+    --card: 18 27 56;
+    --secondary: 31 45 92;
     --secondary-foreground: 248 250 252;
-    --background: 15 23 42;
-    --popover: 30 41 59;
+    --background: 6 10 24;
+    --popover: 18 27 56;
     --popover-foreground: 248 250 252;
-    --muted: 30 41 59;
-    --muted-foreground: 148 163 184;
-    --destructive: 248 113 113;
-    --foreground: 248 250 252;
-    --border: 51 65 85;
-    --input: 71 85 105;
-    --ring: 167 139 250;
-    --accent: 76 29 149;
-    --accent-foreground: 237 233 254;
+    --muted: 18 27 56;
+    --muted-foreground: 154 168 207;
+    --destructive: 255 90 118;
+    --foreground: 244 247 255;
+    --border: 38 51 107;
+    --input: 38 51 107;
+    --ring: 47 168 255;
+    --accent: 29 78 216;
+    --accent-foreground: 219 234 254;
   }
   :root.light {
     --primary: 124 58 237;
@@ -39,7 +39,7 @@
     --foreground: 15 23 42;
     --border: 226 232 240;
     --input: 203 213 225;
-    --ring: 167 139 250;
+    --ring: 47 168 255;
     --accent: 237 233 254;
     --accent-foreground: 76 29 149;
   }

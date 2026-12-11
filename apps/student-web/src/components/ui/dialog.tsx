@@ -18,10 +18,10 @@ export function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & { closeLabel?: string }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-night-950/80 backdrop-blur-sm" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-night-950/85 backdrop-blur-md" />
       <DialogPrimitive.Content
         className={cn(
-          'ec-pop fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[min(92vw,30rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[var(--radius-card)] border border-night-700 bg-night-900 p-6 shadow-[var(--shadow-pop)]',
+          'ec-pop fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[min(92vw,30rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[var(--radius-card)] border border-night-600 bg-gradient-to-b from-night-850 to-night-900 p-6 sm:p-7 shadow-[var(--shadow-pop)]',
           className,
         )}
         {...props}
@@ -29,7 +29,7 @@ export function DialogContent({
         {children}
         <DialogPrimitive.Close
           aria-label={closeLabel}
-          className="absolute right-4 top-4 rounded-full p-1.5 text-ink-400 hover:bg-night-800 hover:text-ink-100"
+          className="absolute right-4 top-4 grid size-9 place-items-center rounded-full border border-night-600 bg-night-800 text-ink-300 hover:text-ink-100 hover:text-ink-100"
         >
           <X className="size-5" />
         </DialogPrimitive.Close>

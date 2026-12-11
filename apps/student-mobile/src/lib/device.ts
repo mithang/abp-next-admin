@@ -85,3 +85,31 @@ export async function playAudioUri(uri: string | null): Promise<boolean> {
   }
   return false;
 }
+
+/**
+ * Đọc to text (TTS): web dùng speechSynthesis; native chưa có expo-speech
+ * trong bundle nên trả false để UI hiện transcript thay thế, không crash.
+ */
+export function speakText(text: string, rate = 0.92): boolean {
+  if (!text.trim()) return false;
+  try {
+    const synth = (globalThis as { speechSynthesis?: {
+      cancel: () => void;
+      speak: (u: unknown) => void;
+    } }).speechSynthesis;
+    const Utterance = (globalThis as { SpeechSynthesisUtterance?: new (t: string) => {
+      lang: string; rate: number;
+    } }).SpeechSynthesisUtterance;
+    if (Platform.OS === 'web' && synth && Utterance) {
+      synth.cancel();
+      const u = new Utterance(text);
+      u.lang = 'en-US';
+      u.rate = rate;
+      synth.speak(u);
+      return true;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}

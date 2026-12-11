@@ -18,7 +18,7 @@ export function NotificationsFeature() {
     queryFn: endpoints.notifications,
     retry: false,
   });
-  const header = <PageHeader title={t('title')} subtitle={t('subtitle')} />;
+  const header = <PageHeader title={t('title')} subtitle={t('subtitle')} icon={Bell} tone="sky" />;
 
   if (query.isPending) {
     return (
@@ -51,15 +51,20 @@ export function NotificationsFeature() {
             const body = str(item, 'body', 'message', 'content', 'description');
             return (
               <li key={String(item['id'] ?? index)}>
-                <Card className={cn(!isRead && 'border-brand-500/50')}>
-                  <CardContent className="flex items-start gap-3 pt-4">
+                <Card className={cn('transition hover:-translate-y-0.5', !isRead && 'border-brand-400/60 bg-gradient-to-r from-brand-500/10 to-night-900')}>
+                  <CardContent className="flex items-start gap-3.5 pt-4">
                     <span
                       className={cn(
-                        'grid size-10 shrink-0 place-items-center rounded-2xl',
-                        isRead ? 'bg-night-800 text-ink-400' : 'bg-brand-500/15 text-brand-300',
+                        'relative grid size-12 shrink-0 place-items-center rounded-2xl text-white',
+                        isRead
+                          ? 'bg-night-700 text-ink-400'
+                          : 'bg-gradient-to-br from-brand-400 to-blue-600 shadow-[0_6px_18px_rgb(14_165_233/0.45)]',
                       )}
                     >
-                      <Bell className="size-5" aria-hidden />
+                      <Bell className="size-6" aria-hidden />
+                      {!isRead ? (
+                        <span className="absolute -right-1 -top-1 size-3.5 rounded-full border-2 border-night-900 bg-heart-500" aria-hidden />
+                      ) : null}
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="font-extrabold">{titleOf(item)}</p>
@@ -70,7 +75,7 @@ export function NotificationsFeature() {
                         </p>
                       ) : null}
                     </div>
-                    {!isRead ? <Badge variant="brand">●</Badge> : null}
+                    {!isRead ? <Badge variant="brand">{t('unread')}</Badge> : <Badge variant="outline">{t('read')}</Badge>}
                   </CardContent>
                 </Card>
               </li>

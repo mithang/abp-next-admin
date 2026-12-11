@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
-import { CalendarOff, CheckCircle2, FileText, Users, Wallet } from 'lucide-react';
+import { CalendarOff, CheckCircle2, FileText, Flame, Star, Users, Wallet } from 'lucide-react';
+import { Mascot } from '@/components/gamification/mascot';
+import { IconTile, SectionTitle } from '@/components/gamification/widgets';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -46,6 +48,8 @@ export function ParentFeature() {
     <PageHeader
       title={t('title')}
       subtitle={t('subtitle')}
+      icon={Users}
+      tone="mint"
       action={
         <Button asChild>
           <Link href="/tuition">
@@ -81,17 +85,19 @@ export function ParentFeature() {
       {header}
 
       <section aria-labelledby="children-heading">
-        <h2 id="children-heading" className="mb-3 flex items-center gap-2 text-xl font-extrabold">
-          <Users className="size-5 text-brand-400" aria-hidden /> {t('childrenTitle')}
-        </h2>
+        <SectionTitle icon={Users} tone="mint" id="children-heading">
+          {t('childrenTitle')}
+        </SectionTitle>
         {childItems.length === 0 ? (
           <EmptyState message={t('childrenEmpty')} />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             {childItems.map((child, index) => (
-              <Card key={idOf(child) || index}>
-                <CardContent className="grid gap-2 pt-5">
-                  <p className="text-lg font-extrabold">
+              <Card key={idOf(child) || index} className="relative overflow-hidden transition hover:-translate-y-0.5 hover:border-mint-400/50">
+                <Mascot variant="mint" mood="happy" className="absolute -bottom-4 -right-3 size-24 opacity-90" />
+                <CardContent className="relative grid gap-2 pt-5">
+                  <p className="flex items-center gap-3 text-lg font-black">
+                    <IconTile icon={Users} tone="mint" className="size-10" iconClassName="size-5" />
                     {str(child, 'studentName', 'fullName', 'name') ?? titleOf(child)}
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -102,12 +108,13 @@ export function ParentFeature() {
                       <Badge variant="gem">{str(child, 'stageName', 'stage', 'level')}</Badge>
                     ) : null}
                     {num(child, 'streakDays', 'streak') != null ? (
-                      <Badge variant="star">
+                      <Badge variant="coral">
+                        <Flame className="size-3.5" aria-hidden />
                         {num(child, 'streakDays', 'streak')} {locale === 'en' ? 'days' : 'ngày'}
                       </Badge>
                     ) : null}
                     {num(child, 'stars', 'totalStars') != null ? (
-                      <Badge variant="star">{num(child, 'stars', 'totalStars')} ★</Badge>
+                      <Badge variant="star"><Star className="size-3.5" fill="currentColor" aria-hidden />{num(child, 'stars', 'totalStars')}</Badge>
                     ) : null}
                   </div>
                 </CardContent>
@@ -118,9 +125,9 @@ export function ParentFeature() {
       </section>
 
       <section aria-labelledby="reports-heading">
-        <h2 id="reports-heading" className="mb-3 flex items-center gap-2 text-xl font-extrabold">
-          <FileText className="size-5 text-gem-300" aria-hidden /> {t('reportsTitle')}
-        </h2>
+        <SectionTitle icon={FileText} tone="violet" id="reports-heading">
+          {t('reportsTitle')}
+        </SectionTitle>
         {reportItems.length === 0 ? (
           <EmptyState message={t('reportsEmpty')} />
         ) : (
@@ -159,9 +166,9 @@ export function ParentFeature() {
       </section>
 
       <section aria-labelledby="leave-heading">
-        <h2 id="leave-heading" className="mb-3 flex items-center gap-2 text-xl font-extrabold">
-          <CalendarOff className="size-5 text-heart-400" aria-hidden /> {t('leaveTitle')}
-        </h2>
+        <SectionTitle icon={CalendarOff} tone="rose" id="leave-heading">
+          {t('leaveTitle')}
+        </SectionTitle>
         <Card>
           <CardContent className="pt-5">
             {leave.isSuccess ? (
@@ -183,7 +190,7 @@ export function ParentFeature() {
                       id="leave-child"
                       value={childId}
                       onChange={(event) => setChildId(event.target.value)}
-                      className="w-full rounded-2xl border-2 border-night-600 bg-night-800 px-4 py-3 text-base text-ink-100 focus:border-brand-400 focus:outline-none"
+                      className="w-full rounded-2xl border-2 border-night-600 bg-night-950/60 px-4 py-3 text-base font-medium text-ink-100 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/20"
                     >
                       <option value="">—</option>
                       {childItems.map((child, index) => (

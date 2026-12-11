@@ -17,7 +17,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
       role="group"
       aria-label={t('language')}
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border border-night-600 bg-night-800 p-1',
+        'inline-flex items-center gap-1 rounded-full border border-night-600/80 bg-night-900/80 p-1 backdrop-blur',
         className,
       )}
     >
@@ -31,7 +31,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
           className={cn(
             'rounded-full px-2.5 py-1 text-xs font-extrabold uppercase transition',
             locale === option
-              ? 'bg-brand-500 text-night-950'
+              ? 'bg-gradient-to-b from-brand-400 to-brand-600 text-white shadow'
               : 'text-ink-300 hover:text-ink-100',
           )}
         >

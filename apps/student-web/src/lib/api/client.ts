@@ -81,7 +81,36 @@ async function rawRequest(path: string, options: RequestOptions): Promise<Respon
  * API client tập trung: gắn token + Accept-Language, refresh một lần khi 401,
  * map lỗi ABP thành ApiError. Mọi màn hình dùng qua endpoints.ts.
  */
+/** Backend đôi khi trả HTTP 200 kèm code "409" (xung đột đồng thời khi GET tự tạo/cập nhật hồ sơ gamification). */
+export function isConcurrencyPayload(payload: unknown): boolean {
+  return Boolean(
+    payload &&
+      typeof payload === 'object' &&
+      'code' in payload &&
+      String((payload as { code: unknown }).code) === '409',
+  );
+}
+
 export async function apiRequest<T = unknown>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
+  const isGet = !options.method || options.method === 'GET';
+  const retryablePost = /(start|check-in)$/.test(path);
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await apiRequestOnce<T>(path, options);
+    } catch (error) {
+      // Chỉ retry GET (idempotent) khi xung đột đồng thời, tối đa 3 lần.
+      if ((!isGet && !retryablePost) || attempt >= 3 || !(error instanceof ApiError) || error.status !== 409) {
+        throw error;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 350 * (attempt + 1)));
+    }
+  }
+}
+
+async function apiRequestOnce<T = unknown>(
   path: string,
   options: RequestOptions = {},
 ): Promise<T> {
@@ -113,6 +142,14 @@ export async function apiRequest<T = unknown>(
     }
   }
   if (!response.ok) throw parseApiError(response.status, payload);
+  if (isConcurrencyPayload(payload)) {
+    throw new ApiError(
+      typeof (payload as { message?: unknown }).message === 'string'
+        ? ((payload as { message: string }).message as string)
+        : 'Concurrency conflict',
+      409,
+    );
+  }
   // ABP wrap: { code, message, result } — gỡ result cho UI.
   if (payload && typeof payload === 'object' && 'result' in payload && 'code' in payload) {
     return (payload as { result: T }).result;

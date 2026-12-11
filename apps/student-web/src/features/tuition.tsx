@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
-import { CheckCircle2, Copy, QrCode, Receipt, Wallet } from 'lucide-react';
+import { CheckCircle2, Copy, QrCode, Receipt, ScanLine, Wallet } from 'lucide-react';
+import { Mascot } from '@/components/gamification/mascot';
+import { IconTile, SectionTitle } from '@/components/gamification/widgets';
 import QRCode from 'react-qr-code';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -103,8 +105,13 @@ function VietQrDialog({
         ) : (
           <div className="mt-5 grid justify-items-center gap-4">
             {qrPayload ? (
-              <div className="rounded-3xl bg-white p-4" role="img" aria-label={t('qrTitle')}>
-                <QRCode value={qrPayload} size={220} />
+              <div className="grid justify-items-center gap-2">
+                <div className="rounded-[1.75rem] bg-white p-4 shadow-[0_18px_44px_rgb(0_0_0/0.45)] ring-4 ring-brand-400/40" role="img" aria-label={t('qrTitle')}>
+                  <QRCode value={qrPayload} size={220} />
+                </div>
+                <p className="flex items-center gap-1.5 text-sm font-bold text-ink-300">
+                  <ScanLine className="size-4 text-brand-300" aria-hidden /> {t('scanQr')}
+                </p>
               </div>
             ) : null}
             <dl className="grid w-full gap-2 text-sm">
@@ -187,7 +194,7 @@ export function TuitionFeature() {
   const invoices = useQuery({ queryKey: ['invoices'], queryFn: endpoints.invoices });
   const debts = useQuery({ queryKey: ['debts'], queryFn: endpoints.debts, retry: false });
 
-  const header = <PageHeader title={t('title')} subtitle={t('subtitle')} />;
+  const header = <PageHeader title={t('title')} subtitle={t('subtitle')} icon={Wallet} tone="gold" />;
   if (invoices.isPending) {
     return (
       <>
@@ -220,15 +227,19 @@ export function TuitionFeature() {
       {header}
 
       <section aria-labelledby="debts-heading">
-        <h2 id="debts-heading" className="mb-3 flex items-center gap-2 text-xl font-extrabold">
-          <Wallet className="size-5 text-star-400" aria-hidden /> {t('debtsTitle')}
-        </h2>
+        <SectionTitle icon={Wallet} tone="gold" id="debts-heading">
+          {t('debtsTitle')}
+        </SectionTitle>
         {debtItems.length === 0 && totalDebt === 0 ? (
-          <EmptyState message={t('debtsEmpty')} />
+          <EmptyState message={t('noDebt')} />
         ) : (
-          <Card className="border-star-400/40 bg-star-400/10">
-            <CardContent className="grid gap-3 pt-5">
-              <p className="text-3xl font-black text-star-300">
+          <Card className="relative overflow-hidden border-star-400/40 bg-gradient-to-br from-star-400/20 via-night-900 to-coral-500/10">
+            <Mascot variant="gold" mood="think" className="absolute -bottom-5 right-2 hidden size-28 sm:block" />
+            <CardContent className="relative grid gap-3 pt-5">
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-star-300">
+                {t('totalDebt')}
+              </p>
+              <p className="text-4xl font-black tracking-tight text-star-300">
                 {formatMoney(totalDebt, locale)}
               </p>
               <ul className="grid gap-2">
@@ -256,9 +267,9 @@ export function TuitionFeature() {
       </section>
 
       <section aria-labelledby="invoices-heading">
-        <h2 id="invoices-heading" className="mb-3 flex items-center gap-2 text-xl font-extrabold">
-          <Receipt className="size-5 text-brand-400" aria-hidden /> {t('invoicesTitle')}
-        </h2>
+        <SectionTitle icon={Receipt} tone="sky" id="invoices-heading">
+          {t('invoicesTitle')}
+        </SectionTitle>
         {invoiceItems.length === 0 ? (
           <EmptyState message={t('invoicesEmpty')} />
         ) : (
@@ -271,6 +282,7 @@ export function TuitionFeature() {
                 <li key={idOf(invoice) || index}>
                   <Card>
                     <CardContent className="flex flex-wrap items-center gap-4 pt-4">
+                      <IconTile icon={Receipt} tone={isPayable(invoice) ? 'gold' : 'mint'} className="size-11" iconClassName="size-5" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-extrabold">
                           {str(invoice, 'code', 'invoiceNumber') ?? titleOf(invoice)}
@@ -285,7 +297,7 @@ export function TuitionFeature() {
                       </div>
                       {invoiceStatusBadge(str(invoice, 'status', 'state'), t)}
                       {isPayable(invoice) ? (
-                        <Button onClick={() => setPayingInvoice(invoice)}>
+                        <Button size="lg" variant="star" onClick={() => setPayingInvoice(invoice)}>
                           <QrCode aria-hidden /> {t('payVietQr')}
                         </Button>
                       ) : null}

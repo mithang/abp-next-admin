@@ -1,1 +1,55 @@
-{"expo":{"android":{"adaptiveIcon":{"backgroundColor":"#0F172A","backgroundImage":"./assets/android-icon-background.png","foregroundImage":"./assets/android-icon-foreground.png","monochromeImage":"./assets/android-icon-monochrome.png"},"package":"com.mithang.englishcenter.student","permissions":["RECORD_AUDIO","POST_NOTIFICATIONS"]},"experiments":{"typedRoutes":false},"extra":{"englishCenter":{"apiBasePath":"/api/english-center","oidcClientId":"english-center-student-mobile","redirectUri":"englishcenter://auth"}},"icon":"./assets/icon.png","ios":{"bundleIdentifier":"com.mithang.englishcenter.student","infoPlist":{"NSMicrophoneUsageDescription":"English Center dùng micro để luyện phát âm với AI khi bạn cho phép."},"supportsTablet":true},"name":"English Center","orientation":"portrait","plugins":["expo-router","expo-web-browser","expo-secure-store"],"scheme":"englishcenter","slug":"english-center-student-mobile","userInterfaceStyle":"dark","version":"1.0.0","web":{"bundler":"metro","favicon":"./assets/favicon.png","output":"single"}}}
+{
+  "expo": {
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#060A18",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "package": "com.mithang.englishcenter.student",
+      "permissions": [
+        "RECORD_AUDIO",
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "experiments": {
+      "typedRoutes": false
+    },
+    "extra": {
+      "englishCenter": {
+        "apiBasePath": "/api/english-center",
+        "oidcClientId": "english-center-student-mobile",
+        "redirectUri": "englishcenter://auth"
+      }
+    },
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "com.mithang.englishcenter.student",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "English Center dùng micro để luyện phát âm với AI khi bạn cho phép."
+      },
+      "supportsTablet": true
+    },
+    "name": "English Center",
+    "orientation": "portrait",
+    "plugins": [
+      "expo-router",
+      "expo-web-browser",
+      "expo-secure-store"
+    ],
+    "scheme": "englishcenter",
+    "slug": "english-center-student-mobile",
+    "userInterfaceStyle": "dark",
+    "version": "1.0.0",
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png",
+      "output": "single"
+    },
+    "splash": {
+      "backgroundColor": "#060A18",
+      "resizeMode": "contain"
+    }
+  }
+}
