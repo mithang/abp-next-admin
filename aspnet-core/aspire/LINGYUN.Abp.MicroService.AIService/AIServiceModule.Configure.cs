@@ -373,6 +373,7 @@ public partial class AIServiceModule
         // Các loại ngôn ngữ bản địa hoá được hỗ trợ
         Configure<AbpLocalizationOptions>(options =>
         {
+            options.Languages.Add(new LanguageInfo("vi", "vi", "Tiếng Việt"));
             options.Languages.Add(new LanguageInfo("en", "en", "English"));
             options.Languages.Add(new LanguageInfo("zh-Hans", "zh-Hans", "Tiếng Trung giản thể"));
 

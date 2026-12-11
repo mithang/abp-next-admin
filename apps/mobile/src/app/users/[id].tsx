@@ -61,7 +61,7 @@ export default function UserDetailScreen() {
         <AppDetailField label={t('account.phone')} value={user.phoneNumber} />
         <AppDetailField label={t('users.active')} value={user.isActive ? '✓' : '—'} />
         <AppDetailField label={t('users.emailConfirmed')} value={user.emailConfirmed ? '✓' : '—'} />
-        <Text>{user.roleNames.join(', ')}</Text>
+        <Text>{(user.roleNames ?? []).join(', ')}</Text>
         <AppNavButton
           title={t('menuAllot.title')}
           href={navHref('/platform/menu-allot', {

@@ -11,6 +11,7 @@ export const overridesPreferences = defineOverridesPreferences({
     accessMode: 'backend',
     defaultHomePath: '/workspace',
     enableRefreshToken: true,
+    locale: 'vi-VN',
     name: import.meta.env.VITE_APP_TITLE,
   },
   logo: {

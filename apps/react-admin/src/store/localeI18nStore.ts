@@ -53,8 +53,8 @@ type LocaleStore = {
 const useLocaleStore = create<LocaleStore>()(
 	persist(
 		(set) => ({
-			locale: LocalEnum.en_US, // Ngôn ngữ mặc định
-			language: LANGUAGE_MAP[LocalEnum.en_US],
+			locale: LocalEnum.vi_VN, // Ngôn ngữ mặc định
+			language: LANGUAGE_MAP[LocalEnum.vi_VN],
 			localizations: {},
 			actions: {
 				setLocale: async (locale: Locale, i18n: any) => {

@@ -11,7 +11,8 @@ export interface IdentityUserDto {
   isActive: boolean;
   twoFactorEnabled: boolean;
   lockoutEnabled: boolean;
-  roleNames: string[];
+  /** Backend không trả field này ở GET /api/identity/users/{id} (chỉ có ở list) — optional. */
+  roleNames?: string[];
   tenantId?: string;
   creationTime?: string;
   concurrencyStamp?: string;

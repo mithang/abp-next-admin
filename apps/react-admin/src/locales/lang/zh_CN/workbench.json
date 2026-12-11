@@ -35,5 +35,20 @@
 				"title": "待办事项"
 			}
 		}
+	},
+	"analysis": {
+		"welcomeBack": "欢迎回来 👋",
+		"weeklySales": "每周销售额",
+		"newUsers": "新用户",
+		"newOrders": "新订单",
+		"bugReports": "错误报告",
+		"websiteVisits": "网站访问量",
+		"currentVisits": "当前访问量",
+		"conversionRates": "转化率",
+		"currentSubject": "当前主题",
+		"news": "新闻",
+		"orderTimeline": "订单时间线",
+		"trafficBySite": "各站点流量",
+		"tasks": "任务"
 	}
 }

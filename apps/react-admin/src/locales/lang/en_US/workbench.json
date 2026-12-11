@@ -35,5 +35,20 @@
 				"title": "Todo List"
 			}
 		}
+	},
+	"analysis": {
+		"welcomeBack": "Hi, Welcome back 👋",
+		"weeklySales": "Weekly Sales",
+		"newUsers": "New Users",
+		"newOrders": "New Orders",
+		"bugReports": "Bug Reports",
+		"websiteVisits": "Website Visits",
+		"currentVisits": "Current Visits",
+		"conversionRates": "Conversion Rates",
+		"currentSubject": "Current Subject",
+		"news": "News",
+		"orderTimeline": "Order Timeline",
+		"trafficBySite": "Traffic by Site",
+		"tasks": "Tasks"
 	}
 }

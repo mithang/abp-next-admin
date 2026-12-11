@@ -769,12 +769,17 @@ public partial class AllInOneModule
     {
         Configure<AbpLocalizationOptions>(options =>
         {
+            // Tiếng Việt là ngôn ngữ mặc định (đứng đầu danh sách): toàn bộ
+            // giao diện đã được việt hóa, trước đây thiếu "vi" nên backend
+            // chỉ phục vụ en/zh-Hans và frontend rơi về tiếng Trung/Anh.
+            options.Languages.Add(new LanguageInfo("vi", "vi", "Tiếng Việt"));
             options.Languages.Add(new LanguageInfo("en", "en", "English"));
             options.Languages.Add(new LanguageInfo("zh-Hans", "zh-Hans", "Tiếng Trung giản thể"));
 
             options
                 .AddLanguagesMapOrUpdate(
                     "vue-admin-element-ui",
+                    new NameValue("vi", "vi"),
                     new NameValue("zh-Hans", "zh"),
                     new NameValue("en", "en"));
 
@@ -782,6 +787,12 @@ public partial class AllInOneModule
             options
                 .AddLanguagesMapOrUpdate(
                     "vben-admin-ui",
+                    // Name = locale id phía frontend (vue legacy: vi/en/zh_CN),
+                    // Value = culture backend. Frontend merge text ABP vào
+                    // bundle mang tên Name, nên vi phải map về "vi" (không
+                    // phải vi_VN) thì text mới hiện ở locale đang active.
+                    new NameValue("vi", "vi"),
+                    new NameValue("en", "en"),
                     new NameValue("zh_CN", "zh-Hans"));
 
             options.Resources.Get<AbpSettingManagementResource>()
@@ -804,6 +815,15 @@ public partial class AllInOneModule
 
             options.CulturesMaps.Add(zhHansCultureMapInfo);
             options.UiCulturesMaps.Add(zhHansCultureMapInfo);
+
+            var viCultureMapInfo = new CultureMapInfo
+            {
+                TargetCulture = "vi",
+                SourceCultures = new string[] { "vi-VN", "vi_VN" }
+            };
+
+            options.CulturesMaps.Add(viCultureMapInfo);
+            options.UiCulturesMaps.Add(viCultureMapInfo);
         });
 
         Configure<AbpLocalizationManagementOptions>(options =>

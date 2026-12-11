@@ -10,9 +10,9 @@ export const LOCALE: { [key: string]: LocaleType } = {
 export const localeSetting: LocaleSetting = {
   showPicker: true,
   // Locale
-  locale: LOCALE.ZH_CN,
+  locale: LOCALE.VI,
   // Default locale
-  fallback: LOCALE.ZH_CN,
+  fallback: LOCALE.VI,
   // available Locales
   availableLocales: [LOCALE.ZH_CN, LOCALE.EN_US, LOCALE.VI],
 };

@@ -78,6 +78,8 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
+        // Backend trả resource texts/menu theo culture này; app mặc định tiếng Việt.
+        'Accept-Language': 'vi',
         // Backend AllInOne bật AbpWrapper nên mặc định đóng gói mọi kết quả
         // vào envelope {code, message, result} kèm HTTP 200 (kể cả lỗi).
         // Header này (AbpHttpWrapConsts.AbpDontWrapResult — chính proxy
@@ -155,6 +157,7 @@ export async function apiUploadMultipart<T>(
       method: 'POST',
       headers: {
         Accept: 'application/json',
+        'Accept-Language': 'vi',
         _AbpDontWrapResult: 'true',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },

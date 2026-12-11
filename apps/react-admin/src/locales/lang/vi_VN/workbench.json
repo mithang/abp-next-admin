@@ -35,5 +35,20 @@
         "title": "Việc cần làm"
       }
     }
+  },
+  "analysis": {
+    "welcomeBack": "Chào mừng bạn quay lại 👋",
+    "weeklySales": "Doanh số tuần",
+    "newUsers": "Người dùng mới",
+    "newOrders": "Đơn hàng mới",
+    "bugReports": "Báo cáo lỗi",
+    "websiteVisits": "Lượt truy cập website",
+    "currentVisits": "Lượt truy cập hiện tại",
+    "conversionRates": "Tỷ lệ chuyển đổi",
+    "currentSubject": "Chủ đề hiện tại",
+    "news": "Tin tức",
+    "orderTimeline": "Dòng thời gian đơn hàng",
+    "trafficBySite": "Lưu lượng theo trang",
+    "tasks": "Công việc"
   }
 }

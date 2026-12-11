@@ -18,7 +18,7 @@ import { useSessions } from "./hooks/abp/use-sessions";
 function App() {
 	const { i18n } = useTranslation();
 	const setLocale = useSetLocale();
-	const defaultLng = getStringItem(StorageEnum.I18N) || LocalEnum.en_US;
+	const defaultLng = getStringItem(StorageEnum.I18N) || LocalEnum.vi_VN;
 	useSessions();
 	useEffect(() => {
 		async function initializeI18n() {

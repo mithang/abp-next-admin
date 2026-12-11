@@ -1,7 +1,8 @@
 import { StyleProvider } from "@ant-design/cssinjs";
+import { enUSIntl, ProConfigProvider, viVNIntl, zhCNIntl } from "@ant-design/pro-provider";
 import type { ThemeConfig } from "antd";
-import { App, ConfigProvider, theme } from "antd";
-import { ThemeMode } from "#/enum";
+import { App, ConfigProvider, Empty, theme } from "antd";
+import { LocalEnum, ThemeMode } from "#/enum";
 import { baseThemeTokens } from "../tokens/base";
 import { darkColorTokens, lightColorTokens, presetsColors } from "../tokens/color";
 import type { UILibraryAdapter } from "../type";
@@ -62,9 +63,20 @@ export const AntdAdapter: UILibraryAdapter = ({ mode, children }) => {
 		},
 	};
 
+	const proIntl =
+		language.locale === LocalEnum.vi_VN ? viVNIntl : language.locale === LocalEnum.en_US ? enUSIntl : zhCNIntl;
+	const emptyText =
+		language.locale === LocalEnum.vi_VN
+			? "Không có dữ liệu"
+			: language.locale === LocalEnum.en_US
+				? "No data"
+				: "暂无数据";
+	const antdLocale = { ...language.antdLocal, Empty: { description: emptyText } };
+
 	return (
 		<ConfigProvider
-			locale={language.antdLocal}
+			locale={antdLocale}
+			renderEmpty={() => <Empty description={emptyText} />}
 			theme={{ algorithm, token, components }}
 			tag={{
 				style: {
@@ -78,7 +90,12 @@ export const AntdAdapter: UILibraryAdapter = ({ mode, children }) => {
 			}}
 		>
 			<StyleProvider hashPriority="high">
-				<App>{children}</App>
+				<ProConfigProvider intl={proIntl}>
+					{/* ProConfigProvider strips antd locale from context; re-apply it inside */}
+					<ConfigProvider locale={antdLocale} renderEmpty={() => <Empty description={emptyText} />}>
+						<App>{children}</App>
+					</ConfigProvider>
+				</ProConfigProvider>
 			</StyleProvider>
 		</ConfigProvider>
 	);

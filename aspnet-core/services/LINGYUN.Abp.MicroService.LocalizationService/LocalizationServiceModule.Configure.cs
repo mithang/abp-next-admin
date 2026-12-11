@@ -307,6 +307,7 @@ public partial class LocalizationServiceModule
         // Các loại ngôn ngữ bản địa hóa được hỗ trợ mặc định
         Configure<AbpLocalizationOptions>(options =>
         {
+            options.Languages.Add(new LanguageInfo("vi", "vi", "Tiếng Việt"));
             options.Languages.Add(new LanguageInfo("en", "en", "English"));
             options.Languages.Add(new LanguageInfo("zh-Hans", "zh-Hans", "Tiếng Trung giản thể"));
         });

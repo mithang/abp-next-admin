@@ -395,6 +395,7 @@ public partial class AdminServiceModule
         // Hỗ trợ ngôn ngữ bản địa hóa
         Configure<AbpLocalizationOptions>(options =>
         {
+            options.Languages.Add(new LanguageInfo("vi", "vi", "Tiếng Việt"));
             options.Languages.Add(new LanguageInfo("en", "en", "English"));
             options.Languages.Add(new LanguageInfo("zh-Hans", "zh-Hans", "Tiếng Trung giản thể"));
 
@@ -411,6 +412,8 @@ public partial class AdminServiceModule
             options
                 .AddLanguagesMapOrUpdate(
                     "vben-admin-ui",
+                    new NameValue("vi", "vi"),
+                    new NameValue("en", "en"),
                     new NameValue("zh_CN", "zh-Hans"));
         });
 

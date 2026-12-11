@@ -10,7 +10,7 @@ import vi_VN from "./lang/vi_VN";
 
 import { LocalEnum, StorageEnum } from "#/enum";
 
-const defaultLng = getStringItem(StorageEnum.I18N) || (LocalEnum.en_US as string);
+const defaultLng = getStringItem(StorageEnum.I18N) || (LocalEnum.vi_VN as string);
 i18n
 	// detect user language
 	// learn more: https://github.com/i18next/i18next-browser-languageDetector
@@ -23,7 +23,7 @@ i18n
 		debug: true,
 		nsSeparator: false, // Tắt dấu hai chấm làm dấu phân tách namespace, trong abp có nhiều trường hợp như vậy
 		lng: defaultLng, // localstorage -> i18nextLng: en-US
-		fallbackLng: LocalEnum.en_US,
+		fallbackLng: LocalEnum.vi_VN,
 		interpolation: {
 			escapeValue: false, // not needed for react as it escapes by default
 			prefix: "{",

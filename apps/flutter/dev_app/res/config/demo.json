@@ -12,8 +12,14 @@
     },
     "localization": {
         "useLocalResources": true,
-        "defaultLanguage": "zh-Hans",
+        "defaultLanguage": "vi",
         "translationFiles": {
+            "vi": [
+                "vi.json"
+            ],
+            "vi_VN": [
+                "vi.json"
+            ],
             "zh-Hans": [
                 "zh-Hans.json"
             ],
@@ -28,6 +34,10 @@
             ]
         },
         "supportedLocales": [
+            {
+                "cultureName": "vi",
+                "displayName": "Tiếng Việt"
+            },
             {
                 "cultureName": "en",
                 "displayName": "English"

@@ -46,7 +46,10 @@ class MyApp extends StatelessWidget {
           logger.info(text);
         }
       },
+      locale: const Locale('vi', 'VN'),
+      fallbackLocale: const Locale('vi', 'VN'),
       supportedLocales: const [
+        Locale('vi', 'VN'),
         Locale('zh', 'Hans'),
         Locale('zh', 'CN'),
         Locale('en', 'US'),

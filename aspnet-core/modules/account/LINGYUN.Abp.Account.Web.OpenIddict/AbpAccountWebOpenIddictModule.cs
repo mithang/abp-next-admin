@@ -36,6 +36,7 @@ public class AbpAccountWebOpenIddictModule : AbpModule
 
         PreConfigure<OpenIddictServerBuilder>(builder =>
         {
+            builder.AddEventHandler(ProcessSignInIdentitySession.Descriptor);
             builder.AddEventHandler(ProcessSignOutIdentitySession.Descriptor);
             builder.AddEventHandler(RevocationIdentitySession.Descriptor);
             builder.AddEventHandler(ServerValidationTokenCheckIdentitySession.Descriptor);

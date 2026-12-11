@@ -9,6 +9,7 @@ import ChartPie from "@/pages/components/chart/view/chart-pie";
 import ChartRadar from "@/pages/components/chart/view/chart-radar";
 import { themeVars } from "@/theme/theme.css";
 import { Card, Col, Row, Typography } from "antd";
+import { useTranslation } from "react-i18next";
 import AnalysisCard from "./analysis-card";
 import AnalysisNews from "./analysis-news";
 import AnalysisOrderTimeline from "./analysis-order-timeline";
@@ -16,15 +17,16 @@ import AnalysisTasks from "./analysis-tasks";
 import AnalysisTrafficCard from "./analysis-traffic-card";
 
 function Analysis() {
+	const { t } = useTranslation();
 	return (
 		<div className="p-2">
-			<Typography.Title level={2}>Hi, Welcome back 👋</Typography.Title>
+			<Typography.Title level={2}>{t("analysis.welcomeBack")}</Typography.Title>
 			<Row gutter={[16, 16]} justify="center">
 				<Col lg={6} md={12} span={24}>
 					<AnalysisCard
 						cover={glass_bag}
 						title="714k"
-						subtitle="Weekly Sales"
+						subtitle={t("analysis.weeklySales")}
 						style={{
 							color: themeVars.colors.palette.success.dark,
 							backgroundColor: `rgba(${themeVars.colors.palette.success.defaultChannel}, .2)`,
@@ -35,7 +37,7 @@ function Analysis() {
 					<AnalysisCard
 						cover={glass_users}
 						title="1.35m"
-						subtitle="New Users"
+						subtitle={t("analysis.newUsers")}
 						style={{
 							color: themeVars.colors.palette.info.dark,
 							backgroundColor: `rgba(${themeVars.colors.palette.info.defaultChannel}, .2)`,
@@ -46,7 +48,7 @@ function Analysis() {
 					<AnalysisCard
 						cover={glass_buy}
 						title="1.72m"
-						subtitle="New Orders"
+						subtitle={t("analysis.newOrders")}
 						style={{
 							color: themeVars.colors.palette.warning.dark,
 							backgroundColor: `rgba(${themeVars.colors.palette.warning.defaultChannel}, .2)`,
@@ -57,7 +59,7 @@ function Analysis() {
 					<AnalysisCard
 						cover={glass_message}
 						title="234"
-						subtitle="Bug Reports"
+						subtitle={t("analysis.bugReports")}
 						style={{
 							color: themeVars.colors.palette.error.dark,
 							backgroundColor: `rgba(${themeVars.colors.palette.error.defaultChannel}, .2)`,
@@ -68,12 +70,12 @@ function Analysis() {
 
 			<Row gutter={[16, 16]} className="mt-8" justify="center">
 				<Col span={24} lg={12} xl={16}>
-					<Card title="Website Visits">
+					<Card title={t("analysis.websiteVisits")}>
 						<ChartMixed />
 					</Card>
 				</Col>
 				<Col span={24} lg={12} xl={8}>
-					<Card title="Current Visits">
+					<Card title={t("analysis.currentVisits")}>
 						<ChartPie />
 					</Card>
 				</Col>
@@ -81,12 +83,12 @@ function Analysis() {
 
 			<Row gutter={[16, 16]} className="mt-8" justify="center">
 				<Col span={24} lg={12} xl={16}>
-					<Card title="Conversion Rates">
+					<Card title={t("analysis.conversionRates")}>
 						<ChartBar />
 					</Card>
 				</Col>
 				<Col span={24} lg={12} xl={8}>
-					<Card title="Current Subject">
+					<Card title={t("analysis.currentSubject")}>
 						<ChartRadar />
 					</Card>
 				</Col>
@@ -94,12 +96,12 @@ function Analysis() {
 
 			<Row gutter={[16, 16]} className="mt-8">
 				<Col span={24} lg={12} xl={16}>
-					<Card title="News">
+					<Card title={t("analysis.news")}>
 						<AnalysisNews />
 					</Card>
 				</Col>
 				<Col span={24} lg={12} xl={8}>
-					<Card title="Order Timeline">
+					<Card title={t("analysis.orderTimeline")}>
 						<AnalysisOrderTimeline />
 					</Card>
 				</Col>
@@ -107,7 +109,7 @@ function Analysis() {
 
 			<Row gutter={[16, 16]} className="my-8">
 				<Col span={24} lg={12} xl={8}>
-					<Card title="Traffic by Site">
+					<Card title={t("analysis.trafficBySite")}>
 						<Row gutter={[16, 16]}>
 							<Col span={12}>
 								<AnalysisTrafficCard
@@ -145,7 +147,7 @@ function Analysis() {
 				</Col>
 
 				<Col span={24} lg={12} xl={16}>
-					<Card title="Tasks">
+					<Card title={t("analysis.tasks")}>
 						<AnalysisTasks />
 					</Card>
 				</Col>

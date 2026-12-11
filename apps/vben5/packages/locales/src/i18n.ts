@@ -100,7 +100,7 @@ function setI18nLanguage(locale: Locale) {
 }
 
 async function setupI18n(app: App, options: LocaleSetupOptions = {}) {
-  const { defaultLocale = 'zh-CN' } = options;
+  const { defaultLocale = 'vi-VN' } = options;
   // App có thể tự mở rộng i18n của một số thư viện và component bên thứ ba
   loadMessages = options.loadMessages || (async () => ({}));
   app.use(i18n);
