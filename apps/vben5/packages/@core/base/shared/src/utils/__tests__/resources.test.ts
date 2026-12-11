@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { loadScript } from '../resources';
 
@@ -9,6 +9,41 @@ describe('loadScript', () => {
   beforeEach(() => {
     // Trước mỗi test, dọn sạch head để đảm bảo môi trường sạch
     document.head.innerHTML = '';
+
+    // happy-dom 21 tắt tải file JS theo mặc định và bắn sự kiện "error"
+    // đồng bộ ngay khi thẻ script được chèn vào DOM, trước cả khi test
+    // kịp mô phỏng "load"/"error" thủ công. Các test dưới đây tự mô
+    // phỏng kết quả tải nên phải ngăn môi trường tải thật: tạm đặt
+    // type không phải JS lúc chèn (happy-dom bỏ qua việc tải, giống
+    // data block ở trình duyệt thật) rồi khôi phục ngay sau khi chèn,
+    // thẻ vẫn nằm trong DOM để truy vấn và dispatch sự kiện như cũ.
+    const originalAppend = document.head.append.bind(document.head);
+    vi.spyOn(document.head, 'append').mockImplementation((...nodes) => {
+      const scripts = nodes.filter(
+        (node): node is HTMLScriptElement =>
+          typeof node !== 'string' && node.nodeName === 'SCRIPT',
+      );
+      const types = scripts.map((script) => script.getAttribute('type'));
+      for (const script of scripts) {
+        script.setAttribute('type', 'text/plain');
+      }
+      try {
+        originalAppend(...nodes);
+      } finally {
+        scripts.forEach((script, index) => {
+          const type = types[index];
+          if (type === null || type === undefined) {
+            script.removeAttribute('type');
+          } else {
+            script.setAttribute('type', type);
+          }
+        });
+      }
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('should resolve when the script loads successfully', async () => {

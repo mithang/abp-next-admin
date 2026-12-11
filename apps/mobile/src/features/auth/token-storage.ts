@@ -1,4 +1,33 @@
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
+
+/**
+ * expo-secure-store không có implementation trên web (getValueWithKeyAsync
+ * undefined) nên bản web dùng localStorage; native vẫn chỉ SecureStore
+ * (Keychain/Keystore) như cũ.
+ */
+const isWeb = Platform.OS === 'web';
+
+async function getItem(key: string): Promise<string | null> {
+  if (isWeb) return globalThis.localStorage?.getItem(key) ?? null;
+  return SecureStore.getItemAsync(key);
+}
+
+async function setItem(key: string, value: string): Promise<void> {
+  if (isWeb) {
+    globalThis.localStorage?.setItem(key, value);
+    return;
+  }
+  await SecureStore.setItemAsync(key, value);
+}
+
+async function deleteItem(key: string): Promise<void> {
+  if (isWeb) {
+    globalThis.localStorage?.removeItem(key);
+    return;
+  }
+  await SecureStore.deleteItemAsync(key);
+}
 
 /**
  * Token CHỈ lưu trong SecureStore (Keychain/Keystore), không bao giờ lưu trong
@@ -26,18 +55,18 @@ export async function saveTokens(tokens: {
   idToken?: string;
 }): Promise<void> {
   if (tokens.accessToken !== undefined)
-    await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, tokens.accessToken);
+    await setItem(ACCESS_TOKEN_KEY, tokens.accessToken);
   if (tokens.refreshToken !== undefined)
-    await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, tokens.refreshToken);
-  if (tokens.idToken !== undefined) await SecureStore.setItemAsync(ID_TOKEN_KEY, tokens.idToken);
+    await setItem(REFRESH_TOKEN_KEY, tokens.refreshToken);
+  if (tokens.idToken !== undefined) await setItem(ID_TOKEN_KEY, tokens.idToken);
 }
 
 export async function getAccessToken(): Promise<string | null> {
-  return SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
+  return getItem(ACCESS_TOKEN_KEY);
 }
 
 export async function getIdToken(): Promise<string | null> {
-  return SecureStore.getItemAsync(ID_TOKEN_KEY);
+  return getItem(ID_TOKEN_KEY);
 }
 
 export interface SavedTokenSet {
@@ -48,20 +77,20 @@ export interface SavedTokenSet {
 
 export async function getCurrentTokens(): Promise<SavedTokenSet> {
   const [accessToken, refreshToken, idToken] = await Promise.all([
-    SecureStore.getItemAsync(ACCESS_TOKEN_KEY),
-    SecureStore.getItemAsync(REFRESH_TOKEN_KEY),
-    SecureStore.getItemAsync(ID_TOKEN_KEY),
+    getItem(ACCESS_TOKEN_KEY),
+    getItem(REFRESH_TOKEN_KEY),
+    getItem(ID_TOKEN_KEY),
   ]);
   return { accessToken, refreshToken, idToken };
 }
 
 /** Phiên gốc đã lưu, hoặc null khi không mạo danh. */
 export async function getOriginalTokens(): Promise<SavedTokenSet | null> {
-  const accessToken = await SecureStore.getItemAsync(ORIGINAL_ACCESS_TOKEN_KEY);
+  const accessToken = await getItem(ORIGINAL_ACCESS_TOKEN_KEY);
   if (!accessToken) return null;
   const [refreshToken, idToken] = await Promise.all([
-    SecureStore.getItemAsync(ORIGINAL_REFRESH_TOKEN_KEY),
-    SecureStore.getItemAsync(ORIGINAL_ID_TOKEN_KEY),
+    getItem(ORIGINAL_REFRESH_TOKEN_KEY),
+    getItem(ORIGINAL_ID_TOKEN_KEY),
   ]);
   return { accessToken, refreshToken, idToken };
 }
@@ -72,29 +101,29 @@ export async function saveOriginalTokens(tokens: {
   idToken?: string | null;
 }): Promise<void> {
   if (tokens.accessToken)
-    await SecureStore.setItemAsync(ORIGINAL_ACCESS_TOKEN_KEY, tokens.accessToken);
+    await setItem(ORIGINAL_ACCESS_TOKEN_KEY, tokens.accessToken);
   if (tokens.refreshToken)
-    await SecureStore.setItemAsync(ORIGINAL_REFRESH_TOKEN_KEY, tokens.refreshToken);
-  if (tokens.idToken) await SecureStore.setItemAsync(ORIGINAL_ID_TOKEN_KEY, tokens.idToken);
+    await setItem(ORIGINAL_REFRESH_TOKEN_KEY, tokens.refreshToken);
+  if (tokens.idToken) await setItem(ORIGINAL_ID_TOKEN_KEY, tokens.idToken);
 }
 
 export async function clearOriginalTokens(): Promise<void> {
   await Promise.all([
-    SecureStore.deleteItemAsync(ORIGINAL_ACCESS_TOKEN_KEY),
-    SecureStore.deleteItemAsync(ORIGINAL_REFRESH_TOKEN_KEY),
-    SecureStore.deleteItemAsync(ORIGINAL_ID_TOKEN_KEY),
+    deleteItem(ORIGINAL_ACCESS_TOKEN_KEY),
+    deleteItem(ORIGINAL_REFRESH_TOKEN_KEY),
+    deleteItem(ORIGINAL_ID_TOKEN_KEY),
   ]);
 }
 
 export async function getRefreshToken(): Promise<string | null> {
-  return SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
+  return getItem(REFRESH_TOKEN_KEY);
 }
 
 export async function clearTokens(): Promise<void> {
   await Promise.all([
-    SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY),
-    SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY),
-    SecureStore.deleteItemAsync(ID_TOKEN_KEY),
+    deleteItem(ACCESS_TOKEN_KEY),
+    deleteItem(REFRESH_TOKEN_KEY),
+    deleteItem(ID_TOKEN_KEY),
   ]);
   // Đăng xuất trong lúc mạo danh cũng phải xóa phiên gốc, nếu không lần
   // đăng nhập sau có thể bị nhận diện nhầm là "đang mạo danh".
