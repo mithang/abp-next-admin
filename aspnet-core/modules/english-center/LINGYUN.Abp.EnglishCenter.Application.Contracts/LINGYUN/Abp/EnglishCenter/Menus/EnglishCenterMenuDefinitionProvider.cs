@@ -72,6 +72,10 @@ public class EnglishCenterMenuDefinitionProvider : NavigationDefinitionProvider
             .WithRoles(["CenterAdmin", "BranchManager", "Consultant", "Accountant", "AcademicStaff"])
             .SetProperty("RequiredPermissions", EnglishCenterPermissions.Renewals.Default)
             .SetProperty("title", "Tái đăng ký / Gia hạn"));
+        root.AddItem(new ApplicationMenu("EnglishCenterReconciliation", "Đối soát VietQR", "/english-center/reconciliation", "/english-center/reconciliation/index", icon: "lucide:graduation-cap")
+            .WithRoles(["CenterAdmin", "BranchManager", "Accountant"])
+            .SetProperty("RequiredPermissions", EnglishCenterPermissions.Reconciliation.Default)
+            .SetProperty("title", "Đối soát VietQR"));
         root.AddItem(new ApplicationMenu("EnglishCenterReports", "Báo cáo vận hành", "/english-center/reports", "/english-center/reports/index", icon: "lucide:graduation-cap")
             .WithRoles(["CenterAdmin", "BranchManager", "AcademicStaff", "Accountant", "Consultant"])
             .SetProperty("RequiredPermissions", EnglishCenterPermissions.Reports.Default)

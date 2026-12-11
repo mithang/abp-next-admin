@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { EcPaged, EcRecord, EcRenewalCandidate, EcRenewalReport } from './types';
+import type { EcOpenInvoice, EcPaged, EcRecord, EcReconciliationImportResult, EcReconciliationImportRow, EcReconciliationList, EcRenewalCandidate, EcRenewalReport } from './types';
 import { useRequest } from '@abp/request';
 
 export const EC_BASE = '/api/english-center';
@@ -99,6 +99,25 @@ export function useEnglishCenterApi() {
     remindRenewal: (sourceType: string, sourceId: string, data: EcRecord) =>
       post(`renewals/${sourceType}/${sourceId}/remind`, data),
     renewalReport: () => get<EcRenewalReport>('renewals/report'),
+    reconciliationTransactions: async (params?: Record<string, any>): Promise<EcReconciliationList> => {
+      const res: any = await get('reconciliation/transactions', params);
+      const body = res?.result ?? res ?? {};
+      if (Array.isArray(body)) return { items: body };
+      return { items: body.items ?? [], summary: body.summary };
+    },
+    importReconciliation: async (sourceName: string | undefined, rows: EcReconciliationImportRow[]): Promise<EcReconciliationImportResult> => {
+      const res: any = await post('reconciliation/import', { sourceName, rows });
+      return res?.result ?? res ?? {};
+    },
+    reconciliationOpenInvoices: async (keyword?: string): Promise<EcOpenInvoice[]> => {
+      const res: any = await get('reconciliation/open-invoices', keyword ? { keyword } : undefined);
+      const body = res?.result ?? res ?? {};
+      return Array.isArray(body) ? body : body.items ?? [];
+    },
+    matchReconciliation: (id: string, invoiceId: string) =>
+      post(`reconciliation/transactions/${id}/match`, { invoiceId }),
+    ignoreReconciliation: (id: string, reason?: string) =>
+      post(`reconciliation/transactions/${id}/ignore`, { reason }),
     getSettings: () => get<EcRecord>('settings'),
     updateSettings: (data: EcRecord) => put('settings', data),
   };

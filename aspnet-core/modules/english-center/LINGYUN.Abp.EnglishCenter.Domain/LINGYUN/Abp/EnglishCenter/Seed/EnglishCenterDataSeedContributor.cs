@@ -1,3 +1,4 @@
+using LINGYUN.Abp.EnglishCenter.Reconciliation;
 using Microsoft.Extensions.Options;
 using OpenIddict.Abstractions;
 using Volo.Abp.Authorization.Permissions;
@@ -56,7 +57,7 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
         "Courses","CourseStages","Units","Chapters","Questions","Classes","Sessions","Attendance","MakeupCredits",
         "TuitionPackages","Invoices","Payments","Debts","Receipts","Cashbook","Payroll","Memberships","Lessons",
         "Homeworks","Exams","Placement","Vocabulary","Srs","Mastery","Ai","ParentPortal","Reports","Settings",
-        "StudentPortal","TeacherPortal","Renewals"
+        "StudentPortal","TeacherPortal","Renewals","Reconciliation"
     ];
 
     private static List<string> Perms(IEnumerable<string> features, params string[] actions)
@@ -94,7 +95,7 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
                 .Concat(Perms(["Students", "Parents"], "Create"))
                 .Concat(Perms(["Renewals"], "Create", "Edit")).ToList(),
             [EnglishCenterRoles.Accountant] = Perms(["Dashboard", "Branches", "Students", "Parents", "Teachers", "Reports"])
-                .Concat(Perms(["TuitionPackages", "Invoices", "Payments", "Debts", "Receipts", "Cashbook", "Payroll", "Memberships"], "Create", "Edit", "Delete"))
+                .Concat(Perms(["TuitionPackages", "Invoices", "Payments", "Debts", "Receipts", "Cashbook", "Payroll", "Memberships", "Reconciliation"], "Create", "Edit", "Delete"))
                 .Concat(Perms(["Renewals"], "Create", "Edit"))
                 .Concat(["EnglishCenter.Payments.Confirm", "EnglishCenter.Payroll.Calculate"]).ToList(),
             // Giáo viên KHÔNG có quyền tài chính (Invoices/Payments/Debts/Cashbook/Payroll).
@@ -801,6 +802,7 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
                 StartDate = today.AddDays(-10), EndDate = today.AddDays(355), Status = "Active",
                 MemberStudentIdsJson = $"[\"{student1.Id}\",\"{student2.Id}\"]"
             });
+        await SeedReconciliationDemoAsync(branch, student2, today);
         var period = today.ToString("yyyy-MM");
         await GetOrCreateAsync(
             () => Repo<Payroll>().FirstOrDefaultAsync(x => x.TeacherId == teacher.Id && x.Period == period),
@@ -809,6 +811,78 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
                 TeacherId = teacher.Id, Period = period, SessionCount = 6, Hours = 9,
                 RatePerSession = teacher.RatePerSession, GrossAmount = 6 * teacher.RatePerSession,
                 NetAmount = 6 * teacher.RatePerSession, Status = "Draft", CalculatedAt = Clock.Now
+            });
+    }
+
+    /// <summary>
+    /// Demo đối soát VietQR (B3): 2 giao dịch chưa khớp + 1 đã khớp mẫu,
+    /// idempotent theo TransactionRef; chỉ chạy khi SeedDemoData bật
+    /// (SeedFinanceAsync chỉ được gọi trong SeedDemoDataAsync).
+    /// </summary>
+    private async Task SeedReconciliationDemoAsync(BranchProfile branch, StudentProfile student2, DateTime today)
+    {
+        async Task<Payment> GetOrCreateReconPayment(string code, string transactionRef, decimal amount,
+            string transferContent, string senderName, string status, string reason,
+            Invoice? invoice, StudentProfile? student, DateTime transactionDate)
+        {
+            return await GetOrCreateAsync(
+                () => Repo<Payment>().FirstOrDefaultAsync(x =>
+                    x.Provider == ReconciliationRules.Provider && x.TransactionRef == transactionRef),
+                () => new Payment(GuidGenerator.Create(), _currentTenant.Id)
+                {
+                    Code = code, InvoiceId = invoice?.Id, StudentId = student?.Id, Amount = amount,
+                    Method = ReconciliationRules.Method, Provider = ReconciliationRules.Provider,
+                    Status = status == ReconciliationRules.StatusMatched ? "Confirmed" : "Pending",
+                    TransactionRef = transactionRef, PaidAt = transactionDate,
+                    Note = ReconciliationRules.SerializeNote(new ReconciliationNote
+                    {
+                        TransferContent = transferContent, SenderName = senderName,
+                        SourceName = "Sao kê demo", TransactionDate = transactionDate,
+                        Status = status, MatchReason = reason
+                    })
+                });
+        }
+
+        // Chưa khớp 1: nội dung không chứa mã hóa đơn.
+        await GetOrCreateReconPayment("PAY-RECON-DEMO-001", "DEMO-RECON-UNMATCHED-001", 500000,
+            "PHU HUYNH CHUYEN TIEN HOC PHI", "TRAN THI LAN",
+            ReconciliationRules.StatusUnmatched, ReconciliationRules.NoCodeReason(),
+            null, null, today.AddDays(-1));
+        // Chưa khớp 2: mã hóa đơn không tồn tại (kế toán khớp tay sang INV-DEMO-003 còn nợ 1.500.000).
+        await GetOrCreateReconPayment("PAY-RECON-DEMO-002", "DEMO-RECON-UNMATCHED-002", 1500000,
+            "Thanh toan hoc phi INV-DEMO-999", "TRAN THI LAN",
+            ReconciliationRules.StatusUnmatched, ReconciliationRules.UnknownCodeReason("INVDEMO999"),
+            null, null, today.AddDays(-1));
+
+        // Đã khớp mẫu: hóa đơn riêng đã trả đủ + phiếu thu + sổ quỹ nhất quán.
+        var reconInvoice = await GetOrCreateAsync(
+            () => Repo<Invoice>().FirstOrDefaultAsync(x => x.Code == "INV-DEMO-RECON-001"),
+            () => new Invoice(GuidGenerator.Create(), _currentTenant.Id)
+            {
+                Code = "INV-DEMO-RECON-001", StudentId = student2.Id, BranchId = branch.Id,
+                Amount = 1200000, PaidAmount = 1200000, DueDate = today.AddDays(-2),
+                IssuedAt = today.AddDays(-9), Status = "Paid",
+                Note = "Hóa đơn demo đối soát VietQR đã khớp"
+            });
+        var matched = await GetOrCreateReconPayment("PAY-RECON-DEMO-003", "DEMO-RECON-MATCHED-001", 1200000,
+            "THANH TOAN INV-DEMO-RECON-001", "TRAN THI LAN",
+            ReconciliationRules.StatusMatched, ReconciliationRules.MatchedReason(reconInvoice.Code),
+            reconInvoice, student2, today.AddDays(-2));
+        await GetOrCreateAsync(
+            () => Repo<Receipt>().FirstOrDefaultAsync(x => x.PaymentId == matched.Id),
+            () => new Receipt(GuidGenerator.Create(), _currentTenant.Id)
+            {
+                Code = "RCPT-RECON-DEMO-001", PaymentId = matched.Id, StudentId = student2.Id,
+                Amount = matched.Amount, IssuedAt = today.AddDays(-2),
+                Note = "Đối soát VietQR demo: THANH TOAN INV-DEMO-RECON-001"
+            });
+        await GetOrCreateAsync(
+            () => Repo<CashbookEntry>().FirstOrDefaultAsync(x => x.RelatedPaymentId == matched.Id),
+            () => new CashbookEntry(GuidGenerator.Create(), _currentTenant.Id)
+            {
+                Date = today.AddDays(-2), Type = "Income", Category = "VietQR", Amount = matched.Amount,
+                Description = $"Thu tiền {matched.Code} hóa đơn {reconInvoice.Code}",
+                BranchId = branch.Id, RelatedPaymentId = matched.Id
             });
     }
 

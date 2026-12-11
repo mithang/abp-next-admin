@@ -40,3 +40,32 @@ export interface EcRenewalReport {
   withInvoice?: number; renewed?: number; renewalRate?: number;
   byClass?: EcRenewalReportRow[]; byTeacher?: EcRenewalReportRow[]; byConsultant?: EcRenewalReportRow[];
 }
+
+/** Đối soát VietQR (B3) — khớp contract reconciliation/*. */
+export type EcReconciliationStatus = 'matched' | 'partial' | 'unmatched' | 'ignored';
+export interface EcBankTransaction {
+  id: string; transactionRef: string; amount: number;
+  transferContent?: string; transactionDate?: string; senderName?: string;
+  status: EcReconciliationStatus; matchReason?: string;
+  invoiceId?: string; invoiceCode?: string; studentName?: string; createdAt?: string;
+}
+export interface EcReconciliationSummary {
+  unmatchedCount?: number; unmatchedAmount?: number;
+  matchedCount?: number; matchedAmount?: number;
+  partialCount?: number; ignoredCount?: number;
+}
+export interface EcReconciliationList { items: EcBankTransaction[]; summary?: EcReconciliationSummary }
+export interface EcReconciliationImportRow {
+  transactionRef: string; amount: number; transferContent: string;
+  transactionDate?: string; senderName?: string; senderAccount?: string;
+}
+export interface EcReconciliationImportResult {
+  total?: number; imported?: number; duplicates?: number;
+  matched?: number; partial?: number; unmatched?: number;
+  items?: EcBankTransaction[];
+}
+export interface EcOpenInvoice {
+  id: string; code?: string; studentName?: string;
+  amount?: number; paidAmount?: number; remaining?: number;
+  dueDate?: string; status?: string;
+}

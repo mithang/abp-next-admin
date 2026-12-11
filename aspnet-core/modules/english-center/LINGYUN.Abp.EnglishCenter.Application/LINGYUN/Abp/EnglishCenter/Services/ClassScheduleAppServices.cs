@@ -5,9 +5,9 @@ using Volo.Abp.Domain.Repositories;
 
 namespace LINGYUN.Abp.EnglishCenter.Services;
 
-public class ClassGroupAppService : EcCrudAppService<ClassGroup, ClassDto, ClassCreateUpdateDto>, IClassAppService
+public class ClassAppService : EcCrudAppService<ClassGroup, ClassDto, ClassCreateUpdateDto>, IClassAppService
 {
-    public ClassGroupAppService(IRepository<ClassGroup, Guid> repository) : base(repository, "Classes") { }
+    public ClassAppService(IRepository<ClassGroup, Guid> repository) : base(repository, "Classes") { }
 
     protected override async Task ValidateAsync(ClassGroup entity, ClassCreateUpdateDto input, bool isNew)
     {
@@ -105,9 +105,9 @@ public class ClassGroupAppService : EcCrudAppService<ClassGroup, ClassDto, Class
     }
 }
 
-public class ClassSessionAppService : EcCrudAppService<ClassSession, SessionDto, SessionCreateUpdateDto>, ISessionAppService
+public class SessionAppService : EcCrudAppService<ClassSession, SessionDto, SessionCreateUpdateDto>, ISessionAppService
 {
-    public ClassSessionAppService(IRepository<ClassSession, Guid> repository) : base(repository, "Sessions") { }
+    public SessionAppService(IRepository<ClassSession, Guid> repository) : base(repository, "Sessions") { }
 
     protected override async Task ValidateAsync(ClassSession entity, SessionCreateUpdateDto input, bool isNew)
     {

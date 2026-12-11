@@ -44,6 +44,8 @@ public static class EnglishCenterErrorCodes
     public const string InvalidState = Namespace + ":InvalidState";
     public const string ProfileNotFound = Namespace + ":ProfileNotFound";
     public const string RenewalAmountRequired = Namespace + ":RenewalAmountRequired";
+    public const string ReconciliationAlreadyProcessed = Namespace + ":ReconciliationAlreadyProcessed";
+    public const string ReconciliationInvoiceNotOpen = Namespace + ":ReconciliationInvoiceNotOpen";
 }
 
 /// <summary>Cấu hình module qua appsettings mục "EnglishCenter" (không chứa secret thật trong repo).</summary>

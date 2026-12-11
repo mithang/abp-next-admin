@@ -12,6 +12,8 @@
     "EnglishCenter:InvalidState": "Thao tác không hợp lệ với trạng thái hiện tại.",
     "EnglishCenter:ProfileNotFound": "Không tìm thấy hồ sơ học viên/phụ huynh/giáo viên của tài khoản hiện tại.",
     "EnglishCenter:RenewalAmountRequired": "Chưa suy được số tiền gia hạn, vui lòng nhập số tiền hoặc chọn gói học phí.",
+    "EnglishCenter:ReconciliationAlreadyProcessed": "Giao dịch sao kê này đã được xử lý (đã khớp hoặc đã bỏ qua), không thao tác lại để tránh gạch nợ hai lần.",
+    "EnglishCenter:ReconciliationInvoiceNotOpen": "Hóa đơn đã thanh toán đủ hoặc đã hủy, vui lòng chọn hóa đơn còn nợ khác.",
     "Permission:Dashboard": "Dashboard",
     "Permission:Dashboard.Create": "Dashboard - Create",
     "Permission:Dashboard.Edit": "Dashboard - Edit",
@@ -175,6 +177,10 @@
     "Permission:Renewals": "Tái đăng ký / Gia hạn",
     "Permission:Renewals.Create": "Tái đăng ký / Gia hạn - Tạo hóa đơn/nhắc",
     "Permission:Renewals.Edit": "Tái đăng ký / Gia hạn - Sửa",
-    "Permission:Renewals.Delete": "Tái đăng ký / Gia hạn - Xóa"
+    "Permission:Renewals.Delete": "Tái đăng ký / Gia hạn - Xóa",
+    "Permission:Reconciliation": "Đối soát VietQR",
+    "Permission:Reconciliation.Create": "Đối soát VietQR - Import sao kê",
+    "Permission:Reconciliation.Edit": "Đối soát VietQR - Khớp thủ công/bỏ qua",
+    "Permission:Reconciliation.Delete": "Đối soát VietQR - Xóa"
   }
 }

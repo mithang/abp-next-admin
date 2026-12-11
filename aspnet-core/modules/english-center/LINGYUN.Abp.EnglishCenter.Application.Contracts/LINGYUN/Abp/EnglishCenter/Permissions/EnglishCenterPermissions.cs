@@ -291,6 +291,13 @@ public static class EnglishCenterPermissions
         public const string Edit = Default + ".Edit";
         public const string Delete = Default + ".Delete";
     }
+    public static class Reconciliation
+    {
+        public const string Default = GroupName + ".Reconciliation";
+        public const string Create = Default + ".Create";
+        public const string Edit = Default + ".Edit";
+        public const string Delete = Default + ".Delete";
+    }
     public static class Extra
     {
         public const string PaymentsConfirm = GroupName + ".Payments.Confirm";
