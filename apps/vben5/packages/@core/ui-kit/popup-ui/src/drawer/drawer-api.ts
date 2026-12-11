@@ -60,9 +60,8 @@ export class DrawerApi {
       {
         ...defaultState,
         ...storeState,
-      },
-      {
-        onUpdate: () => {
+      });
+    this.store.subscribe(() => {
           const state = this.store.state;
           if (state?.isOpen === this.state?.isOpen) {
             this.state = state;
@@ -70,9 +69,7 @@ export class DrawerApi {
             this.state = state;
             this.api.onOpenChange?.(!!state?.isOpen);
           }
-        },
-      },
-    );
+    });
     this.state = this.store.state;
     this.api = {
       onBeforeClose,

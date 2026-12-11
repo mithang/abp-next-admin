@@ -5,8 +5,8 @@ homepage:
 publish_to: none
 
 environment:
-  sdk: '>=3.0.5 <4.0.0'
-  flutter: ">=1.17.0"
+  sdk: ^3.12.0
+  flutter: ">=3.47.0"
 
 dependencies:
   flutter:
@@ -15,17 +15,17 @@ dependencies:
     path: '../core'
   components:
     path: '../components'
-  dio: ^5.2.0+1
-  get: ^4.6.5
-  json_annotation: ^4.8.1
+  dio: ^5.11.1
+  get: ^4.7.3
+  json_annotation: ^4.12.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^2.0.0
+  flutter_lints: ^6.0.0
   
-  build_runner: ^2.4.5
-  json_serializable: ^6.7.0
+  build_runner: ^2.17.1
+  json_serializable: ^6.15.2
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

@@ -5,7 +5,6 @@ import react from "@vitejs/plugin-react";
 import { visualizer } from "rollup-plugin-visualizer";
 import { defineConfig, loadEnv } from "vite";
 import { createSvgIconsPlugin } from "vite-plugin-svg-icons";
-import tsconfigPaths from "vite-tsconfig-paths";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
@@ -16,19 +15,19 @@ export default defineConfig(({ mode }) => {
 
 	return {
 		base,
+		resolve: { tsconfigPaths: true },
 		plugins: [
 			react(),
 			vanillaExtractPlugin({
 				identifiers: ({ debugId }) => `${debugId}`,
 			}),
-			tsconfigPaths(),
 			createSvgIconsPlugin({
 				iconDirs: [path.resolve(process.cwd(), "src/assets/icons")],
 				symbolId: "icon-[dir]-[name]",
 			}),
 			isProduction &&
 				visualizer({
-					open: true,
+					open: false,
 					gzipSize: true,
 					brotliSize: true,
 				}),
@@ -75,12 +74,14 @@ export default defineConfig(({ mode }) => {
 
 			rollupOptions: {
 				output: {
-					manualChunks: {
-						"vendor-react": ["react", "react-dom", "react-router"],
-						"vendor-antd": ["antd", "@ant-design/icons", "@ant-design/cssinjs"],
-						"vendor-charts": ["apexcharts", "react-apexcharts"],
-						"vendor-utils": ["axios", "dayjs", "i18next", "zustand"],
-						"vendor-ui": ["framer-motion", "styled-components", "@iconify/react"],
+					manualChunks(id: string) {
+						if (!id.includes("node_modules")) return undefined;
+						if (/node_modules\/(react|react-dom|react-router)\//.test(id)) return "vendor-react";
+						if (/node_modules\/(antd|@ant-design)\//.test(id)) return "vendor-antd";
+						if (/node_modules\/(apexcharts|react-apexcharts)\//.test(id)) return "vendor-charts";
+						if (/node_modules\/(axios|dayjs|i18next|zustand)\//.test(id)) return "vendor-utils";
+						if (/node_modules\/(framer-motion|styled-components|@iconify)\//.test(id)) return "vendor-ui";
+						return undefined;
 					},
 				},
 			},

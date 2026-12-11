@@ -14,11 +14,15 @@ vi.mock('@vben-core/shared/store', () => {
       }
       private _state: DrawerState;
 
-      private options: any;
+      private listeners: Array<() => void> = [];
 
-      constructor(initialState: DrawerState, options: any) {
+      constructor(initialState: DrawerState) {
         this._state = initialState;
-        this.options = options;
+      }
+
+      subscribe(listener: () => void) {
+        this.listeners.push(listener);
+        return () => {};
       }
 
       batch(cb: () => void) {
@@ -27,7 +31,7 @@ vi.mock('@vben-core/shared/store', () => {
 
       setState(fn: (prev: DrawerState) => DrawerState) {
         this._state = fn(this._state);
-        this.options.onUpdate();
+        this.listeners.forEach((listener) => listener());
       }
     },
   };

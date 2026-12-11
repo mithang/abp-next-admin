@@ -18,7 +18,7 @@ import { useNotificationSerializer } from "@/utils/abp/notifications/useNotifica
 
 const MyNotificationTable: React.FC = () => {
 	const { t: $t } = useTranslation();
-	const actionRef = useRef<ActionType>();
+	const actionRef = useRef<ActionType>(undefined);
 	const [modal, contextHolder] = Modal.useModal();
 	const queryClient = useQueryClient();
 

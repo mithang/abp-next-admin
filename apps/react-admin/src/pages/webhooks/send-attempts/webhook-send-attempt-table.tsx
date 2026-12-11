@@ -20,7 +20,7 @@ import { HttpStatusCode } from "@/constants/request/http-status";
 const WebhookSendAttemptTable: React.FC = () => {
 	const { t: $t } = useTranslation();
 	const { getHttpStatusColor, httpStatusCodeMap } = useHttpStatusCodeMap();
-	const actionRef = useRef<ActionType>();
+	const actionRef = useRef<ActionType>(undefined);
 	const queryClient = useQueryClient();
 	const [modal, contextHolder] = Modal.useModal();
 

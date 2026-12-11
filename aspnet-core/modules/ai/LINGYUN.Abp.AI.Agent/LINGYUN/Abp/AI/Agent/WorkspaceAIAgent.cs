@@ -9,32 +9,25 @@ using System.Threading;
 using System.Threading.Tasks;
 
 namespace LINGYUN.Abp.AI.Agent;
-public class WorkspaceAIAgent : AIAgent
+public class WorkspaceAIAgent : DelegatingAIAgent
 {
     protected AIAgent InnerAgent { get; }
     protected WorkspaceDefinition? Workspace { get; }
     public WorkspaceAIAgent(AIAgent innerAgent, WorkspaceDefinition? workspace)
+        : base(innerAgent)
     {
         InnerAgent = innerAgent;
         Workspace = workspace;
     }
 
-    public override AgentThread DeserializeThread(JsonElement serializedThread, JsonSerializerOptions? jsonSerializerOptions = null)
-    {
-        return InnerAgent.DeserializeThread(serializedThread, jsonSerializerOptions);
-    }
 
-    public override AgentThread GetNewThread()
-    {
-        return InnerAgent.GetNewThread();
-    }
 
-    protected override Task<AgentRunResponse> RunCoreAsync(IEnumerable<ChatMessage> messages, AgentThread? thread = null, AgentRunOptions? options = null, CancellationToken cancellationToken = default)
+    protected override Task<AgentResponse> RunCoreAsync(IEnumerable<ChatMessage> messages, AgentSession? thread = null, AgentRunOptions? options = null, CancellationToken cancellationToken = default)
     {
         return InnerAgent.RunAsync(GetChatMessages(messages), thread, options, cancellationToken);
     }
 
-    protected override IAsyncEnumerable<AgentRunResponseUpdate> RunCoreStreamingAsync(IEnumerable<ChatMessage> messages, AgentThread? thread = null, AgentRunOptions? options = null, CancellationToken cancellationToken = default)
+    protected override IAsyncEnumerable<AgentResponseUpdate> RunCoreStreamingAsync(IEnumerable<ChatMessage> messages, AgentSession? thread = null, AgentRunOptions? options = null, CancellationToken cancellationToken = default)
     {
         return InnerAgent.RunStreamingAsync(GetChatMessages(messages), thread, options, cancellationToken);
     }

@@ -13,11 +13,15 @@ vi.mock('@vben-core/shared/store', () => {
       }
       private _state: ModalState;
 
-      private options: any;
+      private listeners: Array<() => void> = [];
 
-      constructor(initialState: ModalState, options: any) {
+      constructor(initialState: ModalState) {
         this._state = initialState;
-        this.options = options;
+      }
+
+      subscribe(listener: () => void) {
+        this.listeners.push(listener);
+        return () => {};
       }
 
       batch(cb: () => void) {
@@ -26,7 +30,7 @@ vi.mock('@vben-core/shared/store', () => {
 
       setState(fn: (prev: ModalState) => ModalState) {
         this._state = fn(this._state);
-        this.options.onUpdate();
+        this.listeners.forEach((listener) => listener());
       }
     },
   };

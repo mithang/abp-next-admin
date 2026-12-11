@@ -15,7 +15,7 @@ const SecuritySettings: React.FC<Props> = ({ userInfo, onChangePassword, onChang
 	const { t: $t } = useTranslation();
 	const [loading, setLoading] = useState(false);
 	const [sendMailInterval, setSendMailInterval] = useState(0);
-	let timer: NodeJS.Timeout;
+	let timer: ReturnType<typeof setTimeout>;
 
 	// Get two factor status
 	const { data: twoFactor, refetch: refetchTwoFactor } = useQuery({

@@ -19,7 +19,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.0.5 <4.0.0'
+  sdk: ^3.12.0
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -49,28 +49,28 @@ dependencies:
   platforms:
     path: '../platform'
     
-  bruno: ^3.3.0
-  dio: ^5.2.0+1
-  flutter_easyloading: ^3.0.5
+  bruno: ^3.4.3
+  dio: ^5.11.1
+  flutter_easyloading: ^4.0.2
   flutter_picker: ^2.1.0
-  flutter_logs: ^2.1.11
-  get: ^4.6.5
+  flutter_logs: ^2.2.8
+  get: ^4.7.3
   get_storage: ^2.1.1
-  rxdart: ^0.27.7
-  rxdart_ext: ^0.2.9
+  rxdart: ^0.28.0
+  rxdart_ext: ^0.4.0
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.2
-  json_annotation: ^4.8.1
-  flex_color_scheme: ^7.1.2
-  flutter_local_notifications: ^14.1.1
-  flutter_app_environment: ^1.0.1
-  signalr_netcore: ^1.3.4
-  markdown_widget: ^2.2.0
-  date_format: ^2.0.7
+  cupertino_icons: ^2.0.0
+  json_annotation: ^4.12.0
+  flex_color_scheme: ^9.0.0
+  flutter_local_notifications: ^23.0.4
+  flutter_app_environment: ^2.0.0
+  signalr_netcore: ^1.4.4
+  markdown_widget: ^2.3.2+8
+  date_format: ^2.0.9
 
 dependency_overrides:
-  dio: ^5.2.0+1
+  dio: ^5.11.1
 
 dev_dependencies:
   flutter_test:
@@ -81,10 +81,10 @@ dev_dependencies:
   # activated in the `analysis_options.yaml` file located at the root of your
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
-  flutter_lints: ^2.0.0
+  flutter_lints: ^6.0.0
 
-  build_runner: ^2.4.5
-  json_serializable: ^6.7.0
+  build_runner: ^2.17.1
+  json_serializable: ^6.15.2
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

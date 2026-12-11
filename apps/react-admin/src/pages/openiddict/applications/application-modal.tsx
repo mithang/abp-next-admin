@@ -264,12 +264,6 @@ const ApplicationModal: React.FC<Props> = ({ visible, applicationId, onClose, on
 				form.setFieldsValue(defaultModel); //Đặt cả hai cùng lúc để khi không có applicationId, trạng thái form và dữ liệu request khi handleSubmit gọi createApplication vẫn nhất quán
 			}}
 			onOk={handleSubmit}
-			onClose={() => {
-				onClose();
-				form.resetFields();
-				setFormModel(defaultModel);
-				form.resetFields();
-			}}
 			width="50%"
 			destroyOnClose
 		>

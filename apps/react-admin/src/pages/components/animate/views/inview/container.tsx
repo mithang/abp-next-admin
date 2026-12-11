@@ -26,7 +26,7 @@ export default function ContainerView({ isText, variant, isMulti }: Props) {
 			{isText ? (
 				<MotionContainer className="flex h-[480px] items-center justify-center font-bold md:text-6xl">
 					{TEXT.split("").map((letter) => (
-						<m.div key={letter} variants={varients} className="xs:ml-1">
+						<m.div key={letter} variants={varients as never} className="xs:ml-1">
 							{letter}
 						</m.div>
 					))}
@@ -44,7 +44,7 @@ export default function ContainerView({ isText, variant, isMulti }: Props) {
 								margin: "auto",
 								borderRadius: "8px",
 							}}
-							variants={varients}
+							variants={varients as never}
 						/>
 					))}
 				</MotionContainer>

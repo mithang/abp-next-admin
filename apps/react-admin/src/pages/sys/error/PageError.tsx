@@ -35,7 +35,7 @@ export default function PageError({ error, resetErrorBoundary }: FallbackProps) 
 
 					<m.div variants={varBounce().in}>
 						<Typography.Paragraph type="secondary" className="text-center">
-							{error.toString()}
+							{String(error)}
 						</Typography.Paragraph>
 					</m.div>
 

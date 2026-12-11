@@ -171,12 +171,6 @@ const ScopeModal: React.FC<Props> = ({ visible, scopeId, onClose, onChange }) =>
 				setFormModel(defaultModel);
 				form.setFieldsValue(defaultModel);
 			}}
-			onClose={() => {
-				onClose();
-				form.resetFields();
-				setFormModel(defaultModel);
-				form.setFieldsValue(defaultModel);
-			}}
 			onOk={handleSubmit}
 			width="50%"
 			destroyOnClose

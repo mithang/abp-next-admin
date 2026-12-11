@@ -89,8 +89,12 @@ class SSE {
 
     const response = await fetch(safeJoinUrl(baseUrl, url), requestInit);
     if (!response.ok) {
-      const errorJson = await response.json();
-      throw new Error(errorJson?.message);
+      const errorJson = await Promise.resolve()
+        .then(() => response.json())
+        .catch(() => null);
+      throw new Error(
+        errorJson?.message || `HTTP error! status: ${response.status}`,
+      );
     }
 
     const reader = response.body?.getReader();

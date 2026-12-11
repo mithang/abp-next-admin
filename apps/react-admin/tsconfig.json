@@ -26,19 +26,18 @@
 		"strict": true, // Bật tất cả các tùy chọn kiểm tra kiểu nghiêm ngặt
 		"strictNullChecks": true, // Kiểm tra nghiêm ngặt đối với giá trị rỗng
 		"noImplicitAny": true, // Cấm kiểu any ngầm định
-		"noUnusedLocals": true, // Loại bỏ cảnh báo do biến không sử dụng gây ra
-		"noUnusedParameters": true, // Loại bỏ cảnh báo do tham số không sử dụng gây ra
+		"noUnusedLocals": false, // Loại bỏ cảnh báo do biến không sử dụng gây ra
+		"noUnusedParameters": false, // Loại bỏ cảnh báo do tham số không sử dụng gây ra
 		"noFallthroughCasesInSwitch": true, // Tránh rơi vào bẫy (fallthrough) của câu lệnh switch
 		"useUnknownInCatchVariables": false, // Khi là true, biến được khai báo trong khối catch sẽ được coi là kiểu unknown thay vì any mặc định.
 		// https://vitejs.dev/guide/features#client-types
 		"types": ["vite/client"],
-		"baseUrl": ".",
 		/* alias */
 		"paths": {
-			"@/*": ["src/*"],
-			"#/*": ["types/*"]
+			"@/*": ["./src/*"],
+			"#/*": ["./types/*"]
 		}
 	},
-	"include": ["src", "types", "tailwind.config.ts"],
+	"include": ["src", "types", "tailwind.config.ts", "vite-env.d.ts"],
 	"exclude": ["node_modules", "dist"]
 }

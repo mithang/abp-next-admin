@@ -15,7 +15,7 @@ import { toast } from "sonner";
 
 const AuthorizationTable = () => {
 	const { t: $t } = useTranslation();
-	const actionRef = useRef<ActionType>();
+	const actionRef = useRef<ActionType>(undefined);
 	const queryClient = useQueryClient();
 	const [modal, contextHolder] = Modal.useModal();
 

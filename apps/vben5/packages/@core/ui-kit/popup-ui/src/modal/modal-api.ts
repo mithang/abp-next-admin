@@ -66,9 +66,8 @@ export class ModalApi {
       {
         ...defaultState,
         ...storeState,
-      },
-      {
-        onUpdate: () => {
+      });
+    this.store.subscribe(() => {
           const state = this.store.state;
 
           // Mỗi lần cập nhật trạng thái，đều sẽ gọi onOpenChange hàm callback
@@ -78,9 +77,7 @@ export class ModalApi {
             this.state = state;
             this.api.onOpenChange?.(!!state?.isOpen);
           }
-        },
-      },
-    );
+    });
 
     this.state = this.store.state;
 

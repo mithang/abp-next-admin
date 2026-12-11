@@ -16,8 +16,8 @@ import LoggingDrawer from "./logging-drawer";
 
 const LoggingTable: React.FC = () => {
 	const { t: $t } = useTranslation();
-	const actionRef = useRef<ActionType>();
-	const formRef = useRef<FormInstance>();
+	const actionRef = useRef<ActionType>(undefined);
+	const formRef = useRef<FormInstance>(undefined);
 	const queryClient = useQueryClient();
 
 	const [drawerVisible, setDrawerVisible] = useState(false);

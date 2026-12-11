@@ -22,7 +22,7 @@ const ClaimTable: React.FC<ClaimModalProps> = ({
 	queryKey,
 }) => {
 	const { t: $t } = useTranslation();
-	const actionRef = useRef<ActionType>();
+	const actionRef = useRef<ActionType>(undefined);
 	const queryClient = useQueryClient();
 	const [modalVisible, setModalVisible] = useState(false);
 	const [selectedClaim, setSelectedClaim] = useState<IdentityClaimDto | null>(null);

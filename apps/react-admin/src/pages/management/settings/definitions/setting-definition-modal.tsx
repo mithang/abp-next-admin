@@ -132,12 +132,6 @@ const SettingDefinitionModal: React.FC<Props> = ({ visible, settingName, onClose
 				setFormModel(defaultModel);
 				form.resetFields();
 			}}
-			onClose={() => {
-				onClose();
-				form.resetFields();
-				setFormModel(defaultModel);
-				form.resetFields();
-			}}
 			onOk={handleSubmit}
 			okButtonProps={{ disabled: formModel.isStatic }}
 			width="50%"

@@ -23,9 +23,9 @@ const LocalizationTextTable: React.FC = () => {
 	const setLocale = useSetLocale();
 	const currentLng = getStringItem(StorageEnum.I18N) || LocalEnum.en_US;
 
-	const actionRef = useRef<ActionType>();
+	const actionRef = useRef<ActionType>(undefined);
 	// 2. Fix the type here: Change <Performance> to <ProFormInstance>
-	const formRef = useRef<FormInstance>();
+	const formRef = useRef<FormInstance>(undefined);
 
 	// Modal State
 	const [modalVisible, setModalVisible] = useState(false);

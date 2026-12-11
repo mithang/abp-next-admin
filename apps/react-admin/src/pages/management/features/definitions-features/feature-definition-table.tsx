@@ -22,7 +22,7 @@ interface FeatureGroupVo extends FeatureGroupDefinitionDto {
 
 const FeatureDefinitionTable: React.FC = () => {
 	const { t: $t } = useTranslation();
-	const actionRef = useRef<ActionType>();
+	const actionRef = useRef<ActionType>(undefined);
 	const queryClient = useQueryClient();
 	const [modal, contextHolder] = Modal.useModal();
 	const { deserialize } = localizationSerializer();

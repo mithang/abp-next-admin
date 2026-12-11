@@ -44,14 +44,11 @@ export class VxeGridApi<T extends Record<string, any> = any> {
 
     const defaultState = getDefaultState();
     this.store = new Store<VxeGridProps>(
-      mergeWithArrayOverride(storeState, defaultState),
-      {
-        onUpdate: () => {
+      mergeWithArrayOverride(storeState, defaultState));
+    this.store.subscribe(() => {
           // this.prevState = this.state;
           this.state = this.store.state;
-        },
-      },
-    );
+    });
 
     this.state = this.store.state;
     this.stateHandler = new StateHandler();

@@ -52,7 +52,7 @@ export default function AccountDropdown() {
 				<div className="text-gray">{email}</div>
 			</div>
 			<Divider style={{ margin: 0 }} />
-			{React.cloneElement(menu as React.ReactElement, { style: menuStyle })}
+			{React.cloneElement(menu as React.ReactElement<{ style?: React.CSSProperties }>, { style: menuStyle })}
 		</div>
 	);
 

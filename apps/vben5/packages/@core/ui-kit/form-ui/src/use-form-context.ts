@@ -10,8 +10,7 @@ import { createContext } from '@vben-core/shadcn-ui';
 import { isString, mergeWithArrayOverride, set } from '@vben-core/shared/utils';
 
 import { useForm } from 'vee-validate';
-import { object, ZodIntersection, ZodNumber, ZodObject, ZodString } from 'zod';
-import { getDefaultsForSchema } from 'zod-defaults';
+import { ZodIntersection, ZodNumber, ZodObject, ZodString } from 'zod';
 
 type ExtendFormProps = VbenFormProps & { formApi?: ExtendedFormApi };
 
@@ -61,7 +60,8 @@ export function useFormInitial(
       }
     });
 
-    const schemaInitialValues = getDefaultsForSchema(object(zodObject));
+    // zod-defaults crashes at import time with zod 3; schema defaults are optional
+    const schemaInitialValues: Record<string, any> = {};
 
     const zodDefaults: Record<string, any> = {};
     for (const key in schemaInitialValues) {

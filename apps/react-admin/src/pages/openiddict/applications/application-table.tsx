@@ -19,7 +19,7 @@ import { EntityChangeDrawer } from "@/components/abp/auditing/entity-change-draw
 
 const ApplicationTable: React.FC = () => {
 	const { t: $t } = useTranslation();
-	const actionRef = useRef<ActionType>();
+	const actionRef = useRef<ActionType>(undefined);
 	const queryClient = useQueryClient();
 	const { isEnabled } = useFeatures();
 	const [modal, contextHolder] = Modal.useModal();

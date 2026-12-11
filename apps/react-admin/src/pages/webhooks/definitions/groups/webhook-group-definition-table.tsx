@@ -19,7 +19,7 @@ import WebhookDefinitionModal from "../webhooks/webhook-definition-modal";
 
 const WebhookGroupDefinitionTable: React.FC = () => {
 	const { t: $t } = useTranslation();
-	const actionRef = useRef<ActionType>();
+	const actionRef = useRef<ActionType>(undefined);
 	const queryClient = useQueryClient();
 	const { deserialize } = localizationSerializer();
 	const { Lr } = useLocalizer();

@@ -16,7 +16,11 @@ import {
   UserManager,
   WebStorageStateStore,
 } from 'oidc-client-ts';
-import SecureLS from 'secure-ls';
+import SecureLSModule from 'secure-ls';
+
+// secure-ls v2 UMD interop under Vite 8: constructor may be on .default
+const SecureLS: typeof SecureLSModule =
+  (SecureLSModule as any).default ?? SecureLSModule;
 
 class AbpUserManager extends UserManager {
   async _fetchUser(logger: Logger, body: URLSearchParams) {

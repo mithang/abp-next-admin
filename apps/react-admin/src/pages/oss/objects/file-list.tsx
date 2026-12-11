@@ -21,7 +21,7 @@ interface Props {
 
 const FileList: React.FC<Props> = ({ bucket, path }) => {
 	const { t: $t } = useTranslation();
-	const actionRef = useRef<ActionType>();
+	const actionRef = useRef<ActionType>(undefined);
 	const [modal, contextHolder] = Modal.useModal();
 	const [uploadModalVisible, setUploadModalVisible] = useState(false);
 

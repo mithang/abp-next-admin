@@ -44,7 +44,7 @@ interface PermissionGroupVo {
 const PermissionDefinitionTable: React.FC = () => {
 	const { t: $t } = useTranslation();
 	const [modal, contextHolder] = Modal.useModal();
-	const actionRef = useRef<ActionType>();
+	const actionRef = useRef<ActionType>(undefined);
 	const queryClient = useQueryClient();
 	const [modalVisible, setModalVisible] = useState(false);
 	const [selectedPermission, setSelectedPermission] = useState<PermissionDefinitionDto>();

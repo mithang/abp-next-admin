@@ -16,7 +16,7 @@ import DeleteModal from "@/components/abp/common/delete-modal";
 
 const SecurityLogs = () => {
 	const { t: $t } = useTranslation();
-	const actionRef = useRef<ActionType>();
+	const actionRef = useRef<ActionType>(undefined);
 	const queryClient = useQueryClient();
 	//drawer
 	const [drawerVisible, setDrawerVisible] = useState(false);

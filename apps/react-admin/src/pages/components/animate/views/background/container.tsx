@@ -21,9 +21,9 @@ export default function ContainerView({ variant }: Props) {
 		>
 			<MotionContainer className="flex h-full w-full flex-col items-center gap-6">
 				{isKenburns ? (
-					<m.img src={Cover3} className="h-full w-full object-cover" variants={varients} />
+					<m.img src={Cover3} className="h-full w-full object-cover" variants={varients as never} />
 				) : (
-					<m.div {...varients} className="h-full w-full" />
+					<m.div {...(varients as object)} className="h-full w-full" />
 				)}
 			</MotionContainer>
 		</div>

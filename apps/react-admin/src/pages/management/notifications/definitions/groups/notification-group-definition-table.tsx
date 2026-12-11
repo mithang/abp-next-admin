@@ -19,7 +19,7 @@ import NotificationDefinitionModal from "../notifications/notification-definitio
 
 const NotificationGroupDefinitionTable: React.FC = () => {
 	const { t: $t } = useTranslation();
-	const actionRef = useRef<ActionType>();
+	const actionRef = useRef<ActionType>(undefined);
 	const queryClient = useQueryClient();
 	const { deserialize } = localizationSerializer();
 	const { Lr } = useLocalizer();

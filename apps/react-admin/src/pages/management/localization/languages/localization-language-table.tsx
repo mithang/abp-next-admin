@@ -20,7 +20,7 @@ const LocalizationLanguageTable: React.FC = () => {
 	const setLocale = useSetLocale();
 	const currentLng = getStringItem(StorageEnum.I18N) || LocalEnum.en_US;
 
-	const actionRef = useRef<ActionType>();
+	const actionRef = useRef<ActionType>(undefined);
 	const [modalVisible, setModalVisible] = useState(false);
 	const [currentCulture, setCurrentCulture] = useState<string | undefined>();
 	const [modal, contextHolder] = Modal.useModal();

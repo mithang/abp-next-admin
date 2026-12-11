@@ -19,7 +19,7 @@ export default function ContainerView({ variant }: Props) {
 		>
 			{[...Array(40)].map((_, index) => (
 				// biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
-				<MotionViewport key={index} variants={varients} className="mt-4">
+				<MotionViewport key={index} variants={varients as never} className="mt-4">
 					<Card>
 						<Typography className="text-center">Item {index + 1}</Typography>
 					</Card>

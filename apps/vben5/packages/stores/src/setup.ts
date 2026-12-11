@@ -3,7 +3,11 @@ import type { Pinia } from 'pinia';
 import type { App } from 'vue';
 
 import { createPinia } from 'pinia';
-import SecureLS from 'secure-ls';
+import SecureLSModule from 'secure-ls';
+
+// secure-ls v2 UMD interop under Vite 8: constructor may be on .default
+const SecureLS: typeof SecureLSModule =
+  (SecureLSModule as any).default ?? SecureLSModule;
 
 let pinia: Pinia;
 

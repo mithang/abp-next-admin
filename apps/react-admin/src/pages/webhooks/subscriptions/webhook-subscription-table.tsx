@@ -18,7 +18,7 @@ import WebhookSubscriptionModal from "./webhook-subscription-modal";
 
 const WebhookSubscriptionTable: React.FC = () => {
 	const { t: $t } = useTranslation();
-	const actionRef = useRef<ActionType>();
+	const actionRef = useRef<ActionType>(undefined);
 	const queryClient = useQueryClient();
 	const [modal, contextHolder] = Modal.useModal();
 

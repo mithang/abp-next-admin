@@ -79,15 +79,12 @@ export class FormApi {
       {
         ...defaultState,
         ...storeState,
-      },
-      {
-        onUpdate: () => {
+      });
+    this.store.subscribe(() => {
           this.prevState = this.state;
           this.state = this.store.state;
           this.updateState();
-        },
-      },
-    );
+    });
 
     this.state = this.store.state;
     this.stateHandler = new StateHandler();

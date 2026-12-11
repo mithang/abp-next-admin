@@ -35,7 +35,7 @@ import MenuAllotModal from "@/pages/platform/menus/menu-allot-modal";
 
 const UserTable: React.FC = () => {
 	const { t: $t } = useTranslation();
-	const actionRef = useRef<ActionType>();
+	const actionRef = useRef<ActionType>(undefined);
 	const [modal, contextHolder] = Modal.useModal();
 	const queryClient = useQueryClient();
 	const abpStore = useAbpStore();

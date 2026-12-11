@@ -28,9 +28,9 @@ const TemplateDefinitionTable: React.FC = () => {
 	const { t: $t } = useTranslation();
 	const { deserialize } = localizationSerializer();
 	const { Lr } = useLocalizer();
-	const actionRef = useRef<ActionType>();
+	const actionRef = useRef<ActionType>(undefined);
 	// const queryClient = useQueryClient();
-	const formRef = useRef<FormInstance>();
+	const formRef = useRef<FormInstance>(undefined);
 	// Modal States
 	const [definitionModalVisible, setDefinitionModalVisible] = useState(false);
 	const [contentModalVisible, setContentModalVisible] = useState(false);

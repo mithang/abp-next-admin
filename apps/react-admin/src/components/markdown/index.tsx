@@ -1,12 +1,12 @@
 import ReactMarkdown from "react-markdown";
-import type { ReactMarkdownOptions } from "react-markdown/lib/react-markdown";
+import type { ComponentProps } from "react";
 import rehypeHighlight from "rehype-highlight";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm"; // add support for strikethrough, tables, tasklists and URLs directly
 import "@/utils/highlight";
 import StyledMarkdown from "./styles";
 
-type Props = ReactMarkdownOptions;
+type Props = ComponentProps<typeof ReactMarkdown>;
 export default function Markdown({ children }: Props) {
 	return (
 		<StyledMarkdown>

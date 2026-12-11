@@ -18,7 +18,7 @@ interface Props {
 
 const OrganizationUnitRoleTable: React.FC<Props> = ({ selectedKey }) => {
 	const { t: $t } = useTranslation();
-	const actionRef = useRef<ActionType>();
+	const actionRef = useRef<ActionType>(undefined);
 	const [modal, contextHolder] = Modal.useModal();
 	const [roleModalVisible, setRoleModalVisible] = useState(false);
 

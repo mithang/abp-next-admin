@@ -22,7 +22,7 @@ import MenuAllotModal from "@/pages/platform/menus/menu-allot-modal";
 
 const RoleTable: React.FC = () => {
 	const { t: $t } = useTranslation();
-	const actionRef = useRef<ActionType>();
+	const actionRef = useRef<ActionType>(undefined);
 	const queryClient = useQueryClient();
 	const abpStore = useAbpStore();
 	const [modal, contextHolder] = Modal.useModal();

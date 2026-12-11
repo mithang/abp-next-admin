@@ -19,7 +19,7 @@ interface Props {
 const DataDictionaryItemDrawer: React.FC<Props> = ({ visible, onClose, dataDto }) => {
 	const { t: $t } = useTranslation();
 	const [modal, contextHolder] = Modal.useModal();
-	const actionRef = useRef<ActionType>();
+	const actionRef = useRef<ActionType>(undefined);
 	const [modalVisible, setModalVisible] = useState(false);
 	const [selectedItem, setSelectedItem] = useState<DataItemDto | undefined>();
 	const [dataItems, setDataItems] = useState<DataItemDto[]>([]);

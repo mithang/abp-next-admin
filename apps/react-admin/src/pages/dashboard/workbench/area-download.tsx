@@ -1,4 +1,5 @@
 import { Select, Typography } from "antd";
+import type { ApexAxisChartSeries } from "apexcharts";
 import { useState } from "react";
 
 import Card from "@/components/card";

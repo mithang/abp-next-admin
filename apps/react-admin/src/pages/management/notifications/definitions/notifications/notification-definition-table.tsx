@@ -34,7 +34,7 @@ interface ExtendedGroupDto extends NotificationGroupDefinitionDto {
 
 const NotificationDefinitionTable: React.FC = () => {
 	const { t: $t } = useTranslation();
-	const actionRef = useRef<ActionType>();
+	const actionRef = useRef<ActionType>(undefined);
 	// const queryClient = useQueryClient();
 	const { deserialize } = localizationSerializer();
 	const { Lr } = useLocalizer();

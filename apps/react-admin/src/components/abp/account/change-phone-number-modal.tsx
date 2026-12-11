@@ -20,7 +20,7 @@ const ChangePhoneNumberModal: React.FC<Props> = ({ visible, onClose, onChange })
 
 	// Custom countdown logic using useEffect
 	useEffect(() => {
-		let timer: NodeJS.Timeout;
+		let timer: ReturnType<typeof setTimeout>;
 		if (countdown > 0) {
 			timer = setInterval(() => {
 				setCountdown((prev) => (prev > 0 ? prev - 1 : 0));

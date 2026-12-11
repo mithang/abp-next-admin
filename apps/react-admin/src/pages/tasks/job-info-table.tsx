@@ -39,8 +39,8 @@ import { useJobEnumsMap } from "@/hooks/abp/use-Job-enums-map";
 
 const JobInfoTable: React.FC = () => {
 	const { t: $t } = useTranslation();
-	const actionRef = useRef<ActionType>();
-	const formRef = useRef<FormInstance>(); // Ref to control the search form
+	const actionRef = useRef<ActionType>(undefined);
+	const formRef = useRef<FormInstance>(undefined); // Ref to control the search form
 	const queryClient = useQueryClient();
 	const { jobPriorityColor, jobPriorityMap, jobStatusColor, jobStatusMap, jobTypeMap } = useJobEnumsMap();
 	const [modal, contextHolder] = Modal.useModal();

@@ -16,7 +16,7 @@ import { antdOrderToAbpOrder } from "@/utils/abp/sort-order";
 
 const SmsMessageTable: React.FC = () => {
 	const { t: $t } = useTranslation();
-	const actionRef = useRef<ActionType>();
+	const actionRef = useRef<ActionType>(undefined);
 	const queryClient = useQueryClient();
 	const [modal, contextHolder] = Modal.useModal();
 
