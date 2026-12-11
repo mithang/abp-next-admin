@@ -298,6 +298,14 @@ public static class EnglishCenterPermissions
         public const string Edit = Default + ".Edit";
         public const string Delete = Default + ".Delete";
     }
+    public static class StudentRequests
+    {
+        public const string Default = GroupName + ".StudentRequests";
+        public const string Create = Default + ".Create";
+        public const string Edit = Default + ".Edit";
+        public const string Delete = Default + ".Delete";
+        public const string Approve = Default + ".Approve";
+    }
     public static class Extra
     {
         public const string PaymentsConfirm = GroupName + ".Payments.Confirm";

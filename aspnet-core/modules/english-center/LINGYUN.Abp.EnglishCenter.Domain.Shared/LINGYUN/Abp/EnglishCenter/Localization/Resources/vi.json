@@ -181,6 +181,15 @@
     "Permission:Reconciliation": "Đối soát VietQR",
     "Permission:Reconciliation.Create": "Đối soát VietQR - Import sao kê",
     "Permission:Reconciliation.Edit": "Đối soát VietQR - Khớp thủ công/bỏ qua",
-    "Permission:Reconciliation.Delete": "Đối soát VietQR - Xóa"
+    "Permission:Reconciliation.Delete": "Đối soát VietQR - Xóa",
+    "EnglishCenter:StudentRequestInvalid": "Yêu cầu học viên không hợp lệ. {Reason}",
+    "EnglishCenter:StudentRequestDuplicatePending": "Học viên đã có một yêu cầu cùng loại đang chờ duyệt, vui lòng xử lý yêu cầu đó trước.",
+    "EnglishCenter:StudentRequestNotPending": "Yêu cầu này không còn ở trạng thái chờ duyệt nên không thao tác được nữa.",
+    "EnglishCenter:ClassFull": "Lớp đích đã đủ sĩ số, không chuyển học viên vào được.",
+    "Permission:StudentRequests": "Hoàn phí / Bảo lưu / Chuyển lớp",
+    "Permission:StudentRequests.Create": "Hoàn phí / Bảo lưu / Chuyển lớp - Tạo yêu cầu",
+    "Permission:StudentRequests.Edit": "Hoàn phí / Bảo lưu / Chuyển lớp - Sửa/hủy yêu cầu",
+    "Permission:StudentRequests.Delete": "Hoàn phí / Bảo lưu / Chuyển lớp - Xóa",
+    "Permission:StudentRequests.Approve": "Hoàn phí / Bảo lưu / Chuyển lớp - Duyệt/từ chối"
   }
 }

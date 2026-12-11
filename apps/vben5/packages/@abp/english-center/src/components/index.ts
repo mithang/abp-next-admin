@@ -15,3 +15,4 @@ export { default as EcReportsPage } from './pages/ReportsPage.vue';
 export { default as EcSettingsPage } from './pages/SettingsPage.vue';
 export { default as EcRenewalsPage } from './pages/RenewalsPage.vue';
 export { default as EcReconciliationPage } from './pages/ReconciliationPage.vue';
+export { default as EcStudentRequestsPage } from './pages/StudentRequestsPage.vue';

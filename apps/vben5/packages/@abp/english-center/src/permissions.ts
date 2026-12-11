@@ -11,7 +11,9 @@ export const EcPermissions = {
   Classes: crud('Classes'), Sessions: crud('Sessions'), Attendance: crud('Attendance'),
   TuitionPackages: crud('TuitionPackages'), Invoices: crud('Invoices'),
   Payments: crud('Payments'), Payroll: crud('Payroll'), Memberships: crud('Memberships'),
-  Gamification: crud('Gamification'), Renewals: crud('Renewals'), Reconciliation: crud('Reconciliation'), Reports: 'EnglishCenter.Reports',
+  Gamification: crud('Gamification'), Renewals: crud('Renewals'), Reconciliation: crud('Reconciliation'),
+  StudentRequests: { Default: 'EnglishCenter.StudentRequests', Create: 'EnglishCenter.StudentRequests.Create', Edit: 'EnglishCenter.StudentRequests.Edit', Delete: 'EnglishCenter.StudentRequests.Delete', Approve: 'EnglishCenter.StudentRequests.Approve' },
+  Reports: 'EnglishCenter.Reports',
   Settings: 'EnglishCenter.Settings', SettingsEdit: 'EnglishCenter.Settings.Edit',
 };
 export const permPrefix = (f: string) => `EnglishCenter.${f}`;

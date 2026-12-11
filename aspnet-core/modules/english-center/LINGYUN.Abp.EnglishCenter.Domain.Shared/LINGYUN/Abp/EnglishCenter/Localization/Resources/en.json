@@ -181,6 +181,15 @@
     "Permission:Reconciliation": "VietQR Reconciliation",
     "Permission:Reconciliation.Create": "VietQR Reconciliation - Import bank statement",
     "Permission:Reconciliation.Edit": "VietQR Reconciliation - Manual match/ignore",
-    "Permission:Reconciliation.Delete": "VietQR Reconciliation - Delete"
+    "Permission:Reconciliation.Delete": "VietQR Reconciliation - Delete",
+    "EnglishCenter:StudentRequestInvalid": "The student request is invalid. {Reason}",
+    "EnglishCenter:StudentRequestDuplicatePending": "The student already has a pending request of the same type; please process that one first.",
+    "EnglishCenter:StudentRequestNotPending": "This request is no longer pending and cannot be processed.",
+    "EnglishCenter:ClassFull": "The target class is already full.",
+    "Permission:StudentRequests": "Student Requests (Refund / Reserve / Transfer)",
+    "Permission:StudentRequests.Create": "Student Requests - Create",
+    "Permission:StudentRequests.Edit": "Student Requests - Edit/cancel",
+    "Permission:StudentRequests.Delete": "Student Requests - Delete",
+    "Permission:StudentRequests.Approve": "Student Requests - Approve/reject"
   }
 }

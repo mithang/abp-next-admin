@@ -69,3 +69,33 @@ export interface EcOpenInvoice {
   amount?: number; paidAmount?: number; remaining?: number;
   dueDate?: string; status?: string;
 }
+
+/** Hoàn phí / Bảo lưu / Chuyển lớp (B4) — khớp contract student-requests/*. */
+export type EcStudentRequestType = 'Refund' | 'Reserve' | 'Transfer';
+export type EcStudentRequestStatus = 'Pending' | 'Approved' | 'Rejected' | 'Cancelled';
+export interface EcStudentRequest {
+  id: string; studentId?: string; studentName?: string;
+  type: EcStudentRequestType; status: EcStudentRequestStatus;
+  reason?: string;
+  fromClassId?: string; fromClassName?: string;
+  toClassId?: string; toClassName?: string;
+  invoiceId?: string; invoiceCode?: string;
+  requestedAmount?: number; approvedAmount?: number;
+  effectiveDate?: string; resumeDate?: string;
+  reviewedByUserId?: string; reviewNote?: string; reviewedAt?: string;
+  executedAt?: string; executionNote?: string; creationTime?: string;
+}
+export interface EcStudentRequestCreate {
+  studentId: string; type: EcStudentRequestType; reason?: string;
+  fromClassId?: string; toClassId?: string; invoiceId?: string;
+  requestedAmount?: number; effectiveDate?: string; resumeDate?: string;
+}
+/** Biên lai in/PDF (B4) — khớp contract receipts/{id}/document. */
+export interface EcReceiptDocument {
+  receiptId?: string; receiptCode?: string; issuedAt?: string;
+  amount?: number; amountInWords?: string;
+  studentName?: string; parentName?: string;
+  invoiceCode?: string; paymentCode?: string;
+  method?: string; transactionRef?: string;
+  centerName?: string; branchName?: string; note?: string;
+}

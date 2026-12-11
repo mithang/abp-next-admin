@@ -120,7 +120,8 @@ public interface IPaymentAppService : IEcCrudAppService<PaymentDto, PaymentCreat
 }
 public interface IReceiptAppService : IEcCrudAppService<ReceiptDto, ReceiptCreateUpdateDto>
 {
-    
+    /// <summary>Biên lai in được (B4): số tiền bằng chữ, học viên/phụ huynh, cơ sở.</summary>
+    Task<ReceiptDocumentDto> GetDocumentAsync(Guid id);
 }
 public interface ICashbookEntryAppService : IEcCrudAppService<CashbookEntryDto, CashbookEntryCreateUpdateDto>
 {

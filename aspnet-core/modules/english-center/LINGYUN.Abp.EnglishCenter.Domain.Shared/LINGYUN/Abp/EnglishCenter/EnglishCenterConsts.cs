@@ -46,6 +46,10 @@ public static class EnglishCenterErrorCodes
     public const string RenewalAmountRequired = Namespace + ":RenewalAmountRequired";
     public const string ReconciliationAlreadyProcessed = Namespace + ":ReconciliationAlreadyProcessed";
     public const string ReconciliationInvoiceNotOpen = Namespace + ":ReconciliationInvoiceNotOpen";
+    public const string StudentRequestInvalid = Namespace + ":StudentRequestInvalid";
+    public const string StudentRequestDuplicatePending = Namespace + ":StudentRequestDuplicatePending";
+    public const string StudentRequestNotPending = Namespace + ":StudentRequestNotPending";
+    public const string ClassFull = Namespace + ":ClassFull";
 }
 
 /// <summary>Cấu hình module qua appsettings mục "EnglishCenter" (không chứa secret thật trong repo).</summary>

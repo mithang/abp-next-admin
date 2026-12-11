@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { EcOpenInvoice, EcPaged, EcRecord, EcReconciliationImportResult, EcReconciliationImportRow, EcReconciliationList, EcRenewalCandidate, EcRenewalReport } from './types';
+import type { EcOpenInvoice, EcPaged, EcRecord, EcReconciliationImportResult, EcReconciliationImportRow, EcReconciliationList, EcReceiptDocument, EcRenewalCandidate, EcRenewalReport, EcStudentRequest, EcStudentRequestCreate } from './types';
 import { useRequest } from '@abp/request';
 
 export const EC_BASE = '/api/english-center';
@@ -118,6 +118,18 @@ export function useEnglishCenterApi() {
       post(`reconciliation/transactions/${id}/match`, { invoiceId }),
     ignoreReconciliation: (id: string, reason?: string) =>
       post(`reconciliation/transactions/${id}/ignore`, { reason }),
+    studentRequests: async (params?: Record<string, any>): Promise<EcPaged<EcStudentRequest>> =>
+      normalizePaged<EcStudentRequest>(await get('student-requests', { skipCount: 0, maxResultCount: 100, ...params })),
+    createStudentRequest: (data: EcStudentRequestCreate) => post<EcStudentRequest>('student-requests', data),
+    approveStudentRequest: (id: string, data: { approvedAmount?: number; reviewNote?: string }) =>
+      post<EcStudentRequest>(`student-requests/${id}/approve`, data),
+    rejectStudentRequest: (id: string, reviewNote: string) =>
+      post<EcStudentRequest>(`student-requests/${id}/reject`, { reviewNote }),
+    cancelStudentRequest: (id: string) => post<EcStudentRequest>(`student-requests/${id}/cancel`, {}),
+    receiptDocument: async (id: string): Promise<EcReceiptDocument> => {
+      const res: any = await get(`receipts/${id}/document`);
+      return res?.result ?? res ?? {};
+    },
     getSettings: () => get<EcRecord>('settings'),
     updateSettings: (data: EcRecord) => put('settings', data),
   };

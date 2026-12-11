@@ -558,6 +558,35 @@ public class LeaveRequest : EcEntity
     public virtual string? ReviewNote { get; set; }
 }
 
+/// <summary>
+/// Yêu cầu học viên (B4): hoàn phí (Refund) / bảo lưu (Reserve) / chuyển lớp
+/// (Transfer). Duyệt xong thực thi thật trên ClassStudent/Invoice/Payment/
+/// CashbookEntry hiện có, ghi audit Reviewed*/Executed*.
+/// </summary>
+public class StudentChangeRequest : EcEntity
+{
+    protected StudentChangeRequest() { }
+    public StudentChangeRequest(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid StudentId { get; set; }
+    /// <summary>Refund | Reserve | Transfer</summary>
+    public virtual string Type { get; set; } = string.Empty;
+    /// <summary>Pending | Approved | Rejected | Cancelled</summary>
+    public virtual string Status { get; set; } = string.Empty;
+    public virtual string Reason { get; set; } = string.Empty;
+    public virtual Guid? FromClassId { get; set; }
+    public virtual Guid? ToClassId { get; set; }
+    public virtual Guid? InvoiceId { get; set; }
+    public virtual decimal? RequestedAmount { get; set; }
+    public virtual decimal? ApprovedAmount { get; set; }
+    public virtual DateTime? EffectiveDate { get; set; }
+    public virtual DateTime? ResumeDate { get; set; }
+    public virtual Guid? ReviewedByUserId { get; set; }
+    public virtual string? ReviewNote { get; set; }
+    public virtual DateTime? ReviewedAt { get; set; }
+    public virtual DateTime? ExecutedAt { get; set; }
+    public virtual string? ExecutionNote { get; set; }
+}
+
 public class EcSetting : EcEntity
 {
     protected EcSetting() { }

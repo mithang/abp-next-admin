@@ -52,6 +52,7 @@ public partial class EnglishCenterDbContext : AbpDbContext<EnglishCenterDbContex
     public DbSet<Mastery> Masterys { get; set; } = default!;
     public DbSet<AiUsage> AiUsages { get; set; } = default!;
     public DbSet<LeaveRequest> LeaveRequests { get; set; } = default!;
+    public DbSet<StudentChangeRequest> StudentChangeRequests { get; set; } = default!;
     public DbSet<EcSetting> EcSettings { get; set; } = default!;
     public DbSet<ZaloMessageLog> ZaloMessageLogs { get; set; } = default!;
 

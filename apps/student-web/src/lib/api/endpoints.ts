@@ -98,6 +98,17 @@ export const endpoints = {
   // Nhắc tái đăng ký/gia hạn của chính học viên/phụ huynh (lớp + gói hội viên).
   // Backend cũ chưa có route này → 404; UI ẩn lặng thay vì vỡ trang.
   renewalsMy: () => api.get('renewals/my'),
+  // Biên lai chi tiết (B4) + yêu cầu của tôi: hoàn phí/bảo lưu/chuyển lớp.
+  // student-requests/my có thể 403/404 nếu backend chưa mở cổng học viên —
+  // UI hiện thông điệp liên hệ trung tâm thay vì vỡ trang.
+  receiptDocument: (id: string) => api.get(`receipts/${encodeURIComponent(id)}/document`),
+  studentRequestsMy: () => api.get('student-requests/my', { maxResultCount: 50 }),
+  createStudentRequest: (body: ApiRecord) => api.post('student-requests/my', body),
+  // Hủy yêu cầu đang chờ duyệt của chính mình (backend kiểm tra mapping portal).
+  cancelStudentRequest: (id: string) =>
+    api.post(`student-requests/${encodeURIComponent(id)}/cancel`),
+  // Lớp đích khi chuyển lớp (học viên có quyền Classes; chỉ lấy lớp Active ở UI).
+  classes: () => api.get('classes', { maxResultCount: 200 }),
 
   // Gia đình / xếp hạng / battle
   familyGroups: () => api.get('family-groups'),

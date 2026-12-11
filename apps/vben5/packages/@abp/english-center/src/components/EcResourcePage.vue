@@ -100,7 +100,8 @@ defineExpose({ load });
             <span v-else>{{ displayValue(record[c.key]) }}</span>
           </template>
         </Table.Column>
-        <Table.Column :title="t('actions')" fixed="right" :width="230">
+        <!-- Không fixed cột Thao tác: tránh đè cột nội dung ở 1440px (bài học B3), bảng scroll ngang khi hẹp. -->
+        <Table.Column :title="t('actions')" :width="230">
           <template #default="{ record }">
             <Space wrap>
               <slot name="row-actions" :record="record" :reload="load" />

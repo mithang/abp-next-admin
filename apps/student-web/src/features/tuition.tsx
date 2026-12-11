@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/dialog';
 import { EmptyState, ErrorState, LoadingState, PageHeader } from '@/components/query-state';
 import { RenewalsSection } from '@/features/renewals';
+import { ReceiptsSection, StudentRequestsSection } from '@/features/receipts-requests';
 import { endpoints } from '@/lib/api/endpoints';
 import { asList, asRecord, idOf, num, str, titleOf, type ApiRecord } from '@/lib/api/types';
 import { formatDate, formatMoney } from '@/lib/utils';
@@ -312,6 +313,10 @@ export function TuitionFeature() {
           </ul>
         )}
       </section>
+
+      <ReceiptsSection />
+
+      <StudentRequestsSection invoices={invoiceItems} />
 
       <VietQrDialog invoice={payingInvoice} onClose={() => setPayingInvoice(null)} />
     </div>

@@ -179,3 +179,18 @@ body::before {
     scroll-behavior: auto !important;
   }
 }
+
+/* In biên lai (B4): chỉ in vùng .receipt-print-area, nền trắng chữ đen. */
+@media print {
+  body { background: #fff !important; }
+  body::before { display: none !important; }
+  body * { visibility: hidden !important; }
+  .receipt-print-area, .receipt-print-area * { visibility: visible !important; }
+  .receipt-print-area {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+}

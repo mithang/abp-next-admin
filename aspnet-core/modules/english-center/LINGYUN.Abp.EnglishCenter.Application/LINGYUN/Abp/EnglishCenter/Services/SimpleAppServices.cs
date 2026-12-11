@@ -1,5 +1,8 @@
 using LINGYUN.Abp.EnglishCenter.Dtos;
+using LINGYUN.Abp.EnglishCenter.Finance;
+using LINGYUN.Abp.EnglishCenter.Permissions;
 using Volo.Abp;
+using Volo.Abp.Domain.Entities;
 using Volo.Abp.Domain.Repositories;
 
 namespace LINGYUN.Abp.EnglishCenter.Services;
@@ -113,6 +116,69 @@ public class ReceiptAppService : EcCrudAppService<Receipt, ReceiptDto, ReceiptCr
     {
         if (string.IsNullOrWhiteSpace(entity.Code)) entity.Code = NewCode("RCPT");
         return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Biên lai in được (B4). Nhân viên cần quyền Receipts.Default;
+    /// học viên/phụ huynh chỉ xem biên lai của mình/con mình (mapping portal
+    /// StudentProfile.UserId / ParentProfile.UserId + StudentParent).
+    /// </summary>
+    public async Task<ReceiptDocumentDto> GetDocumentAsync(Guid id)
+    {
+        var receipt = await Repository.GetAsync(id);
+        var payment = await Repo<Payment>().FindAsync(receipt.PaymentId);
+        var studentId = receipt.StudentId ?? payment?.StudentId;
+
+        if (IsStudentOnly || IsParentOnly)
+        {
+            var mine = IsStudentOnly
+                ? (await MyStudentAsync())?.Id is { } myId ? [myId] : new List<Guid>()
+                : await ChildStudentIdsAsync();
+            if (!studentId.HasValue || !mine.Contains(studentId.Value))
+                throw new EntityNotFoundException(typeof(Receipt), id);
+        }
+        else
+        {
+            await CheckAsync(EnglishCenterPermissions.Receipts.Default);
+        }
+
+        var student = studentId.HasValue ? await Repo<StudentProfile>().FindAsync(studentId.Value) : null;
+        var invoice = payment?.InvoiceId.HasValue == true
+            ? await Repo<Invoice>().FindAsync(payment.InvoiceId.Value)
+            : null;
+
+        string? parentName = student?.GuardianName;
+        if (student != null)
+        {
+            var links = await Repo<StudentParent>().GetListAsync(x => x.StudentId == student.Id);
+            var primary = links.FirstOrDefault(x => x.IsPrimary) ?? links.FirstOrDefault();
+            if (primary != null)
+                parentName = (await Repo<ParentProfile>().FindAsync(primary.ParentId))?.FullName ?? parentName;
+        }
+
+        var settings = await GetSettingsAsync();
+        var centerName = Setting(settings, "Center:Name") ?? Setting(settings, "CenterName")
+            ?? "Trung tâm Anh ngữ";
+        var branchId = invoice?.BranchId ?? student?.BranchId;
+        var branch = branchId.HasValue ? await Repo<BranchProfile>().FindAsync(branchId.Value) : null;
+
+        return new ReceiptDocumentDto
+        {
+            ReceiptId = receipt.Id,
+            ReceiptCode = receipt.Code,
+            IssuedAt = receipt.IssuedAt,
+            Amount = receipt.Amount,
+            AmountInWords = VietnameseMoneyWords.ToWords(receipt.Amount),
+            StudentName = student?.FullName,
+            ParentName = parentName,
+            InvoiceCode = invoice?.Code,
+            PaymentCode = payment?.Code,
+            Method = payment?.Method,
+            TransactionRef = payment?.TransactionRef,
+            CenterName = centerName,
+            BranchName = branch?.Name ?? centerName,
+            Note = receipt.Note ?? payment?.Note
+        };
     }
 }
 

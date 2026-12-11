@@ -57,7 +57,7 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
         "Courses","CourseStages","Units","Chapters","Questions","Classes","Sessions","Attendance","MakeupCredits",
         "TuitionPackages","Invoices","Payments","Debts","Receipts","Cashbook","Payroll","Memberships","Lessons",
         "Homeworks","Exams","Placement","Vocabulary","Srs","Mastery","Ai","ParentPortal","Reports","Settings",
-        "StudentPortal","TeacherPortal","Renewals","Reconciliation"
+        "StudentPortal","TeacherPortal","Renewals","Reconciliation","StudentRequests"
     ];
 
     private static List<string> Perms(IEnumerable<string> features, params string[] actions)
@@ -76,6 +76,7 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
         var all = Perms(Features, "Create", "Edit", "Delete");
         all.AddRange(["EnglishCenter.Payments.Confirm", "EnglishCenter.Attendance.Mark",
             "EnglishCenter.Sessions.Generate", "EnglishCenter.Payroll.Calculate", "EnglishCenter.Ai.Use",
+            "EnglishCenter.StudentRequests.Approve",
             "EnglishCenter.Learning", "EnglishCenter.Learning.Play",
             "EnglishCenter.Gamification", "EnglishCenter.Gamification.Play", "EnglishCenter.Gamification.Manage"]);
         var play = new[] { "EnglishCenter.Learning", "EnglishCenter.Learning.Play",
@@ -84,6 +85,7 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
             .Concat(Perms(["Students", "Parents", "Teachers", "Courses", "CourseStages", "Units", "Chapters", "Questions",
                 "Classes", "Sessions", "Attendance", "MakeupCredits", "Lessons", "Homeworks", "Exams", "Placement",
                 "Vocabulary", "Srs", "Mastery", "Branches", "Rooms", "Shifts", "AcademicTerms", "ParentPortal"], "Create", "Edit"))
+            .Concat(Perms(["StudentRequests"], "Create", "Edit"))
             .Concat(["EnglishCenter.Attendance.Mark", "EnglishCenter.Sessions.Generate", "EnglishCenter.Ai", "EnglishCenter.Ai.Use"]).ToList();
         return new Dictionary<string, List<string>>
         {
@@ -93,11 +95,11 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
             [EnglishCenterRoles.Consultant] = Perms(["Dashboard", "Branches", "Courses", "TuitionPackages", "Reports", "Placement"])
                 .Concat(Perms(["Leads", "Appointments"], "Create", "Edit", "Delete"))
                 .Concat(Perms(["Students", "Parents"], "Create"))
-                .Concat(Perms(["Renewals"], "Create", "Edit")).ToList(),
+                .Concat(Perms(["Renewals", "StudentRequests"], "Create", "Edit")).ToList(),
             [EnglishCenterRoles.Accountant] = Perms(["Dashboard", "Branches", "Students", "Parents", "Teachers", "Reports"])
-                .Concat(Perms(["TuitionPackages", "Invoices", "Payments", "Debts", "Receipts", "Cashbook", "Payroll", "Memberships", "Reconciliation"], "Create", "Edit", "Delete"))
+                .Concat(Perms(["TuitionPackages", "Invoices", "Payments", "Debts", "Receipts", "Cashbook", "Payroll", "Memberships", "Reconciliation", "StudentRequests"], "Create", "Edit", "Delete"))
                 .Concat(Perms(["Renewals"], "Create", "Edit"))
-                .Concat(["EnglishCenter.Payments.Confirm", "EnglishCenter.Payroll.Calculate"]).ToList(),
+                .Concat(["EnglishCenter.Payments.Confirm", "EnglishCenter.Payroll.Calculate", "EnglishCenter.StudentRequests.Approve"]).ToList(),
             // Giáo viên KHÔNG có quyền tài chính (Invoices/Payments/Debts/Cashbook/Payroll).
             [EnglishCenterRoles.Teacher] = Perms(["TeacherPortal", "Classes", "Sessions", "Students", "Courses", "CourseStages",
                     "Units", "Chapters", "Questions", "Exams", "Placement", "Vocabulary", "MakeupCredits"])
@@ -106,11 +108,11 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
             [EnglishCenterRoles.Student] = Perms(["StudentPortal", "Courses", "CourseStages", "Units", "Chapters", "Classes",
                     "Sessions", "Attendance", "Homeworks", "Exams", "Placement", "Vocabulary", "Lessons", "MakeupCredits",
                     "Invoices", "Payments", "Debts", "Receipts", "TuitionPackages", "Mastery"])
-                .Concat(Perms(["Srs", "Memberships", "ParentPortal"], "Create"))
+                .Concat(Perms(["Srs", "Memberships", "ParentPortal", "StudentRequests"], "Create"))
                 .Concat(["EnglishCenter.Ai", "EnglishCenter.Ai.Use"]).Concat(play).ToList(),
             [EnglishCenterRoles.Parent] = Perms(["Students", "Attendance", "Invoices", "Payments", "Debts", "Receipts", "Courses", "Classes",
                     "Sessions", "Homeworks", "Mastery", "TuitionPackages"])
-                .Concat(Perms(["ParentPortal", "Memberships"], "Create")).Concat(play).ToList()
+                .Concat(Perms(["ParentPortal", "Memberships", "StudentRequests"], "Create")).Concat(play).ToList()
         };
     }
 
@@ -217,6 +219,7 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
         var repo = Repo<EcSetting>();
         (string Key, string Value, string Description)[] defaults =
         [
+            ("Center:Name", "Trung tâm Anh ngữ", "Tên trung tâm in trên biên lai"),
             ("Ai:MonthlyQuotaPerStudent", "100", "Hạn mức AI mỗi học viên/tháng"),
             ("Ai:WorkspaceName", "english-center", "AIManagement workspace"),
             ("Ai:Model", "gpt-4o-mini", "AI Model"),
@@ -665,6 +668,7 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
             });
 
         await SeedFinanceAsync(branch1, courses[1], student1, student2, teacher, today);
+        await SeedStudentChangeRequestsDemoAsync(class1, class2, student1, student2, today);
         await SeedLearningAsync(courses[1], class1, student1, today);
     }
 
@@ -884,6 +888,43 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
                 Description = $"Thu tiền {matched.Code} hóa đơn {reconInvoice.Code}",
                 BranchId = branch.Id, RelatedPaymentId = matched.Id
             });
+    }
+
+    /// <summary>
+    /// Demo yêu cầu học viên (B4): 3 yêu cầu Pending hoàn phí/bảo lưu/chuyển
+    /// lớp gắn học viên/lớp/hóa đơn seed thật, idempotent theo học viên +
+    /// type + lý do demo (duyệt xong seed lại không tạo thêm). Chỉ chạy khi
+    /// SeedDemoData bật (gọi từ SeedDemoDataAsync).
+    /// </summary>
+    private async Task SeedStudentChangeRequestsDemoAsync(ClassGroup class1, ClassGroup class2,
+        StudentProfile student1, StudentProfile student2, DateTime today)
+    {
+        var invoice1 = await Repo<Invoice>().FirstOrDefaultAsync(x => x.Code == "INV-DEMO-001");
+        (StudentProfile Student, string Type, string Reason, Guid? From, Guid? To,
+            Guid? InvoiceId, decimal? Amount, DateTime? Effective, DateTime? Resume)[] demos =
+        [
+            (student1, "Refund", "Gia đình chuyển nơi ở, xin hoàn một phần học phí (demo B4)",
+                null, null, invoice1?.Id, 1000000m, today.AddDays(7), null),
+            (student2, "Reserve", "Về quê dài ngày, xin bảo lưu khóa học (demo B4)",
+                class1.Id, null, null, null, today.AddDays(3), today.AddDays(33)),
+            (student1, "Transfer", "Muốn chuyển sang lớp cuối tuần cho tiện lịch học (demo B4)",
+                class1.Id, class2.Id, null, null, today.AddDays(7), null)
+        ];
+        foreach (var demo in demos)
+        {
+            if (demo.Type == "Refund" && (invoice1 == null || invoice1.PaidAmount < demo.Amount))
+                continue;
+            await GetOrCreateAsync(
+                () => Repo<StudentChangeRequest>().FirstOrDefaultAsync(x =>
+                    x.StudentId == demo.Student.Id && x.Type == demo.Type && x.Reason == demo.Reason),
+                () => new StudentChangeRequest(GuidGenerator.Create(), _currentTenant.Id)
+                {
+                    StudentId = demo.Student.Id, Type = demo.Type, Status = "Pending",
+                    Reason = demo.Reason, FromClassId = demo.From, ToClassId = demo.To,
+                    InvoiceId = demo.InvoiceId, RequestedAmount = demo.Amount,
+                    EffectiveDate = demo.Effective, ResumeDate = demo.Resume
+                });
+        }
     }
 
     private async Task SeedLearningAsync(Course course, ClassGroup cls, StudentProfile student, DateTime today)

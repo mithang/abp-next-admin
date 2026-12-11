@@ -284,6 +284,7 @@ public class PaymentController : EcCrudController<IPaymentAppService, PaymentDto
 public class ReceiptController : EcCrudController<IReceiptAppService, ReceiptDto, ReceiptCreateUpdateDto>
 {
     public ReceiptController(IReceiptAppService service) : base(service) { }
+    [HttpGet("{id}/document")] public Task<ReceiptDocumentDto> GetDocumentAsync(Guid id) => Service.GetDocumentAsync(id);
 }
 
 [Controller]

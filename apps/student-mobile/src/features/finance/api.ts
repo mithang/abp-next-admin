@@ -25,6 +25,34 @@ export const renewalsMy = () =>
   apiRequest<{ items?: RenewalItem[] }>(ecPath('renewals/my'));
 export const getMyRenewals = renewalsMy;
 
+/** GET receipts → danh sách biên lai thu học phí của học viên. */
+export const getReceipts = () =>
+  apiRequest<unknown>(ecPath('receipts'), { params: { maxResultCount: 50 } });
+
+/** GET receipts/{id}/document → chi tiết biên lai (số tiền bằng chữ, mã giao dịch...). */
+export const getReceiptDocument = (id: string) =>
+  apiRequest<unknown>(ecPath(`receipts/${encodeURIComponent(id)}/document`));
+
+/**
+ * GET/POST student-requests/my → yêu cầu hoàn phí/bảo lưu/chuyển lớp của
+ * chính học viên. Backend có thể chưa mở /my cho cổng học viên (403/404) —
+ * UI ẩn form và hiện thông điệp liên hệ trung tâm.
+ */
+export const getMyStudentRequests = () =>
+  apiRequest<unknown>(ecPath('student-requests/my'), { params: { maxResultCount: 50 } });
+export const createMyStudentRequest = (body: AnyRecord) =>
+  apiRequest<unknown>(ecPath('student-requests/my'), { method: 'POST', body });
+
+/** POST student-requests/{id}/cancel → hủy yêu cầu đang chờ duyệt của chính mình. */
+export const cancelMyStudentRequest = (id: string) =>
+  apiRequest<unknown>(ecPath(`student-requests/${encodeURIComponent(id)}/cancel`), {
+    method: 'POST',
+  });
+
+/** GET classes → lớp đích khi chuyển lớp (học viên có quyền Classes). */
+export const getClasses = () =>
+  apiRequest<unknown>(ecPath('classes'), { params: { maxResultCount: 200 } });
+
 export const getMemberships = () =>
   apiRequest<unknown>(ecPath('memberships'), { params: { maxResultCount: 50 } });
 export const getTuitionPackages = () =>

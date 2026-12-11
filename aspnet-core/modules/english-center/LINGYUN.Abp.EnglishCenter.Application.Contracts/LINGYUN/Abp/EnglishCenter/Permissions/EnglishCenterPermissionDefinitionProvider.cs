@@ -178,6 +178,11 @@ public class EnglishCenterPermissionDefinitionProvider : PermissionDefinitionPro
         reconciliation.AddChild(EnglishCenterPermissions.Reconciliation.Create, L("Permission:Reconciliation.Create"));
         reconciliation.AddChild(EnglishCenterPermissions.Reconciliation.Edit, L("Permission:Reconciliation.Edit"));
         reconciliation.AddChild(EnglishCenterPermissions.Reconciliation.Delete, L("Permission:Reconciliation.Delete"));
+        var studentRequests = group.AddPermission(EnglishCenterPermissions.StudentRequests.Default, L("Permission:StudentRequests"));
+        studentRequests.AddChild(EnglishCenterPermissions.StudentRequests.Create, L("Permission:StudentRequests.Create"));
+        studentRequests.AddChild(EnglishCenterPermissions.StudentRequests.Edit, L("Permission:StudentRequests.Edit"));
+        studentRequests.AddChild(EnglishCenterPermissions.StudentRequests.Delete, L("Permission:StudentRequests.Delete"));
+        studentRequests.AddChild(EnglishCenterPermissions.StudentRequests.Approve, L("Permission:StudentRequests.Approve"));
         group.AddPermission(EnglishCenterPermissions.Extra.PaymentsConfirm, L("Permission:Payments.Edit"));
         group.AddPermission(EnglishCenterPermissions.Extra.AttendanceMark, L("Permission:Attendance.Edit"));
         group.AddPermission(EnglishCenterPermissions.Extra.SessionsGenerate, L("Permission:Sessions.Create"));

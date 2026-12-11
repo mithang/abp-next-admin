@@ -20,6 +20,7 @@ import { Icon } from '../components/design/Icon';
 import { Mascot } from '../components/design/Mascot';
 import { createVietQr, getDebts, getInvoices } from '../features/finance/api';
 import { RENEWALS_QUERY_KEY, RenewalReminderSection } from '../features/finance/RenewalCards';
+import { ReceiptsSection, StudentRequestsSection } from '../features/finance/ReceiptsRequests';
 import { asArray, asRecord, formatDate, formatMoney, idOf, pickNum, pickStr } from '../lib/normalize';
 
 /** Học phí & công nợ: hóa đơn, hạn đóng, thanh toán VietQR. */
@@ -59,6 +60,8 @@ export default function TuitionScreen() {
         void invoices.refetch();
         void debts.refetch();
         void qc.invalidateQueries({ queryKey: RENEWALS_QUERY_KEY });
+        void qc.invalidateQueries({ queryKey: ['ec', 'receipts'] });
+        void qc.invalidateQueries({ queryKey: ['ec', 'student-requests-my'] });
       }}
     >
       <FadeIn>
@@ -213,6 +216,10 @@ export default function TuitionScreen() {
           </Card>
         </FadeIn>
       ) : null}
+
+      <ReceiptsSection />
+
+      <StudentRequestsSection invoices={items} />
     </Screen>
   );
 }
