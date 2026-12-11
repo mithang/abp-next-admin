@@ -1,0 +1,1 @@
+{"$schema":"https://json.schemastore.org/tsconfig","exclude":["node_modules"],"extends":"@vben/tsconfig/web.json","include":["src"]}

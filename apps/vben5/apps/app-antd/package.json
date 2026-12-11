@@ -35,6 +35,7 @@
     "@abp/core": "workspace:*",
     "@abp/data-protection": "workspace:*",
     "@abp/demo": "workspace:*",
+    "@abp/english-center": "workspace:*",
     "@abp/features": "workspace:*",
     "@abp/identity": "workspace:*",
     "@abp/localization": "workspace:*",

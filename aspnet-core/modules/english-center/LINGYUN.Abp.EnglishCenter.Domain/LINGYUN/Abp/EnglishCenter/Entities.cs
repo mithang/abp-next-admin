@@ -1,0 +1,580 @@
+using Volo.Abp.Domain.Entities.Auditing;
+using Volo.Abp.MultiTenancy;
+
+namespace LINGYUN.Abp.EnglishCenter;
+
+/// <summary>Base entity English Center: audit đầy đủ, soft-delete, multi-tenant.</summary>
+public abstract class EcEntity : FullAuditedAggregateRoot<Guid>, IMultiTenant
+{
+    public virtual Guid? TenantId { get; protected set; }
+    protected EcEntity() { }
+    protected EcEntity(Guid id, Guid? tenantId = null) : base(id) { TenantId = tenantId; }
+}
+
+public class BranchProfile : EcEntity
+{
+    protected BranchProfile() { }
+    public BranchProfile(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid OrganizationUnitId { get; set; }
+    public virtual string Code { get; set; } = string.Empty;
+    public virtual string Name { get; set; } = string.Empty;
+    public virtual string? Address { get; set; }
+    public virtual string? Phone { get; set; }
+    public virtual string? Email { get; set; }
+    public virtual Guid? ManagerUserId { get; set; }
+    public virtual string? OpeningHours { get; set; }
+    public virtual string? VietQrBankBin { get; set; }
+    public virtual string? VietQrAccountNo { get; set; }
+    public virtual string? VietQrAccountName { get; set; }
+    public virtual bool IsActive { get; set; }
+}
+
+public class Room : EcEntity
+{
+    protected Room() { }
+    public Room(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid BranchId { get; set; }
+    public virtual string Code { get; set; } = string.Empty;
+    public virtual string Name { get; set; } = string.Empty;
+    public virtual int Capacity { get; set; }
+    public virtual string? Floor { get; set; }
+    public virtual bool IsActive { get; set; }
+}
+
+public class Shift : EcEntity
+{
+    protected Shift() { }
+    public Shift(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid? BranchId { get; set; }
+    public virtual string Name { get; set; } = string.Empty;
+    public virtual int StartMinutes { get; set; }
+    public virtual int EndMinutes { get; set; }
+    public virtual bool IsActive { get; set; }
+}
+
+public class AcademicTerm : EcEntity
+{
+    protected AcademicTerm() { }
+    public AcademicTerm(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual string Code { get; set; } = string.Empty;
+    public virtual string Name { get; set; } = string.Empty;
+    public virtual DateTime StartDate { get; set; }
+    public virtual DateTime EndDate { get; set; }
+    public virtual bool IsCurrent { get; set; }
+}
+
+public class Lead : EcEntity
+{
+    protected Lead() { }
+    public Lead(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual string FullName { get; set; } = string.Empty;
+    public virtual string Phone { get; set; } = string.Empty;
+    public virtual string? Email { get; set; }
+    public virtual string Source { get; set; } = string.Empty;
+    public virtual string Stage { get; set; } = string.Empty;
+    public virtual Guid? BranchId { get; set; }
+    public virtual Guid? CourseId { get; set; }
+    public virtual Guid? AssignedToUserId { get; set; }
+    public virtual string? Note { get; set; }
+    public virtual DateTime? ExpectedStartDate { get; set; }
+    public virtual Guid? ConvertedStudentId { get; set; }
+    public virtual string? LostReason { get; set; }
+}
+
+public class Appointment : EcEntity
+{
+    protected Appointment() { }
+    public Appointment(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid? LeadId { get; set; }
+    public virtual string FullName { get; set; } = string.Empty;
+    public virtual string Phone { get; set; } = string.Empty;
+    public virtual Guid? BranchId { get; set; }
+    public virtual string Type { get; set; } = string.Empty;
+    public virtual DateTime ScheduledAt { get; set; }
+    public virtual int DurationMinutes { get; set; }
+    public virtual string Status { get; set; } = string.Empty;
+    public virtual Guid? TeacherId { get; set; }
+    public virtual string? ResultNote { get; set; }
+    public virtual Guid? ConvertedStudentId { get; set; }
+}
+
+public class StudentProfile : EcEntity
+{
+    protected StudentProfile() { }
+    public StudentProfile(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid? UserId { get; set; }
+    public virtual string Code { get; set; } = string.Empty;
+    public virtual string FullName { get; set; } = string.Empty;
+    public virtual string? Phone { get; set; }
+    public virtual string? Email { get; set; }
+    public virtual DateTime? DateOfBirth { get; set; }
+    public virtual Guid? BranchId { get; set; }
+    public virtual string CefrLevel { get; set; } = string.Empty;
+    public virtual string Status { get; set; } = string.Empty;
+    public virtual string? Goal { get; set; }
+    public virtual int RemainingSessions { get; set; }
+    public virtual int TotalSessions { get; set; }
+    public virtual string? GuardianName { get; set; }
+    public virtual string? GuardianPhone { get; set; }
+    public virtual bool ConsentMedia { get; set; }
+    public virtual bool ConsentData { get; set; }
+    public virtual DateTime? EnrollmentDate { get; set; }
+}
+
+public class ParentProfile : EcEntity
+{
+    protected ParentProfile() { }
+    public ParentProfile(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid? UserId { get; set; }
+    public virtual string FullName { get; set; } = string.Empty;
+    public virtual string Phone { get; set; } = string.Empty;
+    public virtual string? Email { get; set; }
+    public virtual string? Address { get; set; }
+    public virtual string? Occupation { get; set; }
+}
+
+public class StudentParent : EcEntity
+{
+    protected StudentParent() { }
+    public StudentParent(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid StudentId { get; set; }
+    public virtual Guid ParentId { get; set; }
+    public virtual string Relationship { get; set; } = string.Empty;
+    public virtual bool IsPrimary { get; set; }
+    public virtual bool CanViewFinance { get; set; }
+    public virtual bool CanViewReports { get; set; }
+}
+
+public class TeacherProfile : EcEntity
+{
+    protected TeacherProfile() { }
+    public TeacherProfile(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid? UserId { get; set; }
+    public virtual string Code { get; set; } = string.Empty;
+    public virtual string FullName { get; set; } = string.Empty;
+    public virtual string? Phone { get; set; }
+    public virtual string? Email { get; set; }
+    public virtual Guid? BranchId { get; set; }
+    public virtual string? Specialties { get; set; }
+    public virtual string CefrLevel { get; set; } = string.Empty;
+    public virtual decimal HourlyRate { get; set; }
+    public virtual decimal RatePerSession { get; set; }
+    public virtual string Status { get; set; } = string.Empty;
+    public virtual string? Bio { get; set; }
+}
+
+public class Course : EcEntity
+{
+    protected Course() { }
+    public Course(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual string Code { get; set; } = string.Empty;
+    public virtual string Name { get; set; } = string.Empty;
+    public virtual string CefrLevel { get; set; } = string.Empty;
+    public virtual string? StageName { get; set; }
+    public virtual string? Description { get; set; }
+    public virtual int TotalSessions { get; set; }
+    public virtual int DurationWeeks { get; set; }
+    public virtual decimal TuitionFee { get; set; }
+    public virtual bool IsActive { get; set; }
+}
+
+public class CourseStage : EcEntity
+{
+    protected CourseStage() { }
+    public CourseStage(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid? CourseId { get; set; }
+    public virtual string Code { get; set; } = string.Empty;
+    public virtual string Name { get; set; } = string.Empty;
+    public virtual string CefrLevel { get; set; } = string.Empty;
+    public virtual int Order { get; set; }
+    public virtual string? Description { get; set; }
+    public virtual bool IsActive { get; set; }
+}
+
+public class CourseUnit : EcEntity
+{
+    protected CourseUnit() { }
+    public CourseUnit(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid? CourseId { get; set; }
+    public virtual Guid? StageId { get; set; }
+    public virtual string Code { get; set; } = string.Empty;
+    public virtual string Name { get; set; } = string.Empty;
+    public virtual int Order { get; set; }
+    public virtual string? Description { get; set; }
+    public virtual bool IsActive { get; set; }
+}
+
+public class CourseChapter : EcEntity
+{
+    protected CourseChapter() { }
+    public CourseChapter(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid UnitId { get; set; }
+    public virtual string Code { get; set; } = string.Empty;
+    public virtual string Name { get; set; } = string.Empty;
+    public virtual int Order { get; set; }
+    public virtual string? Description { get; set; }
+    public virtual bool IsActive { get; set; }
+}
+
+public class Question : EcEntity
+{
+    protected Question() { }
+    public Question(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid? CourseId { get; set; }
+    public virtual Guid? ChapterId { get; set; }
+    public virtual string Type { get; set; } = string.Empty;
+    public virtual string CefrLevel { get; set; } = string.Empty;
+    public virtual string Skill { get; set; } = string.Empty;
+    public virtual string Content { get; set; } = string.Empty;
+    public virtual string OptionsJson { get; set; } = string.Empty;
+    public virtual string CorrectAnswer { get; set; } = string.Empty;
+    public virtual string? Explanation { get; set; }
+    public virtual string? AudioUrl { get; set; }
+    public virtual string? ImageUrl { get; set; }
+    public virtual decimal Score { get; set; }
+    public virtual bool IsActive { get; set; }
+}
+
+public class ClassGroup : EcEntity
+{
+    protected ClassGroup() { }
+    public ClassGroup(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual string Code { get; set; } = string.Empty;
+    public virtual string Name { get; set; } = string.Empty;
+    public virtual Guid CourseId { get; set; }
+    public virtual Guid BranchId { get; set; }
+    public virtual Guid? RoomId { get; set; }
+    public virtual Guid TeacherId { get; set; }
+    public virtual Guid? AcademicTermId { get; set; }
+    public virtual DateTime StartDate { get; set; }
+    public virtual DateTime EndDate { get; set; }
+    public virtual int MaxStudents { get; set; }
+    public virtual string Status { get; set; } = string.Empty;
+    public virtual string DaysOfWeek { get; set; } = string.Empty;
+    public virtual int StartMinutes { get; set; }
+    public virtual int EndMinutes { get; set; }
+}
+
+public class ClassStudent : EcEntity
+{
+    protected ClassStudent() { }
+    public ClassStudent(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid ClassId { get; set; }
+    public virtual Guid StudentId { get; set; }
+    public virtual DateTime EnrolledAt { get; set; }
+    public virtual string Status { get; set; } = string.Empty;
+    public virtual int RemainingSessions { get; set; }
+}
+
+public class ClassSession : EcEntity
+{
+    protected ClassSession() { }
+    public ClassSession(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid ClassId { get; set; }
+    public virtual Guid BranchId { get; set; }
+    public virtual Guid? RoomId { get; set; }
+    public virtual Guid TeacherId { get; set; }
+    public virtual DateTime Date { get; set; }
+    public virtual int StartMinutes { get; set; }
+    public virtual int EndMinutes { get; set; }
+    public virtual string? Topic { get; set; }
+    public virtual string Status { get; set; } = string.Empty;
+    public virtual Guid? LessonId { get; set; }
+    public virtual string? Note { get; set; }
+}
+
+public class Attendance : EcEntity
+{
+    protected Attendance() { }
+    public Attendance(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid SessionId { get; set; }
+    public virtual Guid StudentId { get; set; }
+    public virtual string Status { get; set; } = string.Empty;
+    public virtual string? Note { get; set; }
+    public virtual Guid? MarkedByUserId { get; set; }
+    public virtual bool Deducted { get; set; }
+}
+
+public class MakeupCredit : EcEntity
+{
+    protected MakeupCredit() { }
+    public MakeupCredit(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid StudentId { get; set; }
+    public virtual Guid? SourceSessionId { get; set; }
+    public virtual string? Reason { get; set; }
+    public virtual string Status { get; set; } = string.Empty;
+    public virtual DateTime? ExpiresAt { get; set; }
+    public virtual Guid? UsedSessionId { get; set; }
+}
+
+public class TuitionPackage : EcEntity
+{
+    protected TuitionPackage() { }
+    public TuitionPackage(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual string Code { get; set; } = string.Empty;
+    public virtual string Name { get; set; } = string.Empty;
+    public virtual Guid? CourseId { get; set; }
+    public virtual string Type { get; set; } = string.Empty;
+    public virtual int SessionCount { get; set; }
+    public virtual decimal Price { get; set; }
+    public virtual int DurationDays { get; set; }
+    public virtual string? Description { get; set; }
+    public virtual bool IsActive { get; set; }
+}
+
+public class Invoice : EcEntity
+{
+    protected Invoice() { }
+    public Invoice(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual string Code { get; set; } = string.Empty;
+    public virtual Guid StudentId { get; set; }
+    public virtual Guid? BranchId { get; set; }
+    public virtual Guid? TuitionPackageId { get; set; }
+    public virtual Guid? MembershipId { get; set; }
+    public virtual decimal Amount { get; set; }
+    public virtual decimal Discount { get; set; }
+    public virtual decimal PaidAmount { get; set; }
+    public virtual DateTime DueDate { get; set; }
+    public virtual string Status { get; set; } = string.Empty;
+    public virtual string? Note { get; set; }
+    public virtual DateTime IssuedAt { get; set; }
+}
+
+public class Payment : EcEntity
+{
+    protected Payment() { }
+    public Payment(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual string Code { get; set; } = string.Empty;
+    public virtual Guid? InvoiceId { get; set; }
+    public virtual Guid? StudentId { get; set; }
+    public virtual Guid? MembershipId { get; set; }
+    public virtual decimal Amount { get; set; }
+    public virtual string Method { get; set; } = string.Empty;
+    public virtual string Status { get; set; } = string.Empty;
+    public virtual string? Provider { get; set; }
+    public virtual string? TransactionRef { get; set; }
+    public virtual string? QrPayload { get; set; }
+    public virtual DateTime? PaidAt { get; set; }
+    public virtual Guid? ConfirmedByUserId { get; set; }
+    public virtual string? Note { get; set; }
+}
+
+public class Receipt : EcEntity
+{
+    protected Receipt() { }
+    public Receipt(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual string Code { get; set; } = string.Empty;
+    public virtual Guid PaymentId { get; set; }
+    public virtual Guid? StudentId { get; set; }
+    public virtual decimal Amount { get; set; }
+    public virtual DateTime IssuedAt { get; set; }
+    public virtual Guid? IssuedByUserId { get; set; }
+    public virtual string? Note { get; set; }
+}
+
+public class CashbookEntry : EcEntity
+{
+    protected CashbookEntry() { }
+    public CashbookEntry(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual DateTime Date { get; set; }
+    public virtual string Type { get; set; } = string.Empty;
+    public virtual string Category { get; set; } = string.Empty;
+    public virtual decimal Amount { get; set; }
+    public virtual string? Description { get; set; }
+    public virtual Guid? BranchId { get; set; }
+    public virtual Guid? RelatedPaymentId { get; set; }
+}
+
+public class Payroll : EcEntity
+{
+    protected Payroll() { }
+    public Payroll(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid TeacherId { get; set; }
+    public virtual string Period { get; set; } = string.Empty;
+    public virtual int SessionCount { get; set; }
+    public virtual double Hours { get; set; }
+    public virtual decimal RatePerSession { get; set; }
+    public virtual decimal GrossAmount { get; set; }
+    public virtual decimal Bonus { get; set; }
+    public virtual decimal Deduction { get; set; }
+    public virtual decimal NetAmount { get; set; }
+    public virtual string Status { get; set; } = string.Empty;
+    public virtual DateTime CalculatedAt { get; set; }
+}
+
+public class Membership : EcEntity
+{
+    protected Membership() { }
+    public Membership(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid? StudentId { get; set; }
+    public virtual Guid? ParentId { get; set; }
+    public virtual string PlanName { get; set; } = string.Empty;
+    public virtual string Type { get; set; } = string.Empty;
+    public virtual decimal Price { get; set; }
+    public virtual DateTime StartDate { get; set; }
+    public virtual DateTime EndDate { get; set; }
+    public virtual string Status { get; set; } = string.Empty;
+    public virtual string? MemberStudentIdsJson { get; set; }
+}
+
+public class Lesson : EcEntity
+{
+    protected Lesson() { }
+    public Lesson(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid? CourseId { get; set; }
+    public virtual Guid? UnitId { get; set; }
+    public virtual Guid? ChapterId { get; set; }
+    public virtual string Title { get; set; } = string.Empty;
+    public virtual string? Content { get; set; }
+    public virtual string? VideoUrl { get; set; }
+    public virtual string? MaterialUrl { get; set; }
+    public virtual int Order { get; set; }
+    public virtual string CefrLevel { get; set; } = string.Empty;
+}
+
+public class Homework : EcEntity
+{
+    protected Homework() { }
+    public Homework(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid? ClassId { get; set; }
+    public virtual Guid? LessonId { get; set; }
+    public virtual string Title { get; set; } = string.Empty;
+    public virtual string? Description { get; set; }
+    public virtual DateTime DueAt { get; set; }
+    public virtual decimal MaxScore { get; set; }
+    public virtual string? AttachmentUrl { get; set; }
+}
+
+public class HomeworkSubmission : EcEntity
+{
+    protected HomeworkSubmission() { }
+    public HomeworkSubmission(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid HomeworkId { get; set; }
+    public virtual Guid StudentId { get; set; }
+    public virtual string? Content { get; set; }
+    public virtual string? AttachmentUrl { get; set; }
+    public virtual DateTime SubmittedAt { get; set; }
+    public virtual decimal? Score { get; set; }
+    public virtual string? Feedback { get; set; }
+    public virtual string Status { get; set; } = string.Empty;
+}
+
+public class Exam : EcEntity
+{
+    protected Exam() { }
+    public Exam(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual string Title { get; set; } = string.Empty;
+    public virtual string Type { get; set; } = string.Empty;
+    public virtual Guid? CourseId { get; set; }
+    public virtual int DurationMinutes { get; set; }
+    public virtual decimal TotalScore { get; set; }
+    public virtual string QuestionIdsJson { get; set; } = string.Empty;
+    public virtual bool IsActive { get; set; }
+}
+
+public class ExamAttempt : EcEntity
+{
+    protected ExamAttempt() { }
+    public ExamAttempt(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid? ExamId { get; set; }
+    public virtual Guid StudentId { get; set; }
+    public virtual string Type { get; set; } = string.Empty;
+    public virtual DateTime StartedAt { get; set; }
+    public virtual DateTime? SubmittedAt { get; set; }
+    public virtual decimal Score { get; set; }
+    public virtual decimal MaxScore { get; set; }
+    public virtual string? CefrResult { get; set; }
+    public virtual string AnswersJson { get; set; } = string.Empty;
+    public virtual string Status { get; set; } = string.Empty;
+    public virtual string? CurrentLevel { get; set; }
+}
+
+public class Vocabulary : EcEntity
+{
+    protected Vocabulary() { }
+    public Vocabulary(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual string Word { get; set; } = string.Empty;
+    public virtual string MeaningVi { get; set; } = string.Empty;
+    public virtual string? Pronunciation { get; set; }
+    public virtual string? Example { get; set; }
+    public virtual string CefrLevel { get; set; } = string.Empty;
+    public virtual string? AudioUrl { get; set; }
+    public virtual string? Topic { get; set; }
+}
+
+public class SrsCard : EcEntity
+{
+    protected SrsCard() { }
+    public SrsCard(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid StudentId { get; set; }
+    public virtual Guid? VocabularyId { get; set; }
+    public virtual string Front { get; set; } = string.Empty;
+    public virtual string Back { get; set; } = string.Empty;
+    public virtual double Stability { get; set; }
+    public virtual double Difficulty { get; set; }
+    public virtual DateTime DueAt { get; set; }
+    public virtual DateTime? LastReviewAt { get; set; }
+    public virtual int Reps { get; set; }
+    public virtual int Lapses { get; set; }
+    public virtual string State { get; set; } = string.Empty;
+}
+
+public class Mastery : EcEntity
+{
+    protected Mastery() { }
+    public Mastery(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid StudentId { get; set; }
+    public virtual string Skill { get; set; } = string.Empty;
+    public virtual string Topic { get; set; } = string.Empty;
+    public virtual string CefrLevel { get; set; } = string.Empty;
+    public virtual double Score { get; set; }
+}
+
+public class AiUsage : EcEntity
+{
+    protected AiUsage() { }
+    public AiUsage(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid? UserId { get; set; }
+    public virtual Guid? StudentId { get; set; }
+    public virtual string Feature { get; set; } = string.Empty;
+    public virtual int TokensUsed { get; set; }
+    public virtual decimal Cost { get; set; }
+    public virtual bool Success { get; set; }
+    public virtual string? Note { get; set; }
+}
+
+public class LeaveRequest : EcEntity
+{
+    protected LeaveRequest() { }
+    public LeaveRequest(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid StudentId { get; set; }
+    public virtual Guid? ParentId { get; set; }
+    public virtual Guid? SessionId { get; set; }
+    public virtual DateTime FromDate { get; set; }
+    public virtual DateTime ToDate { get; set; }
+    public virtual string Reason { get; set; } = string.Empty;
+    public virtual string Status { get; set; } = string.Empty;
+    public virtual Guid? ReviewedByUserId { get; set; }
+    public virtual string? ReviewNote { get; set; }
+}
+
+public class EcSetting : EcEntity
+{
+    protected EcSetting() { }
+    public EcSetting(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual string Key { get; set; } = string.Empty;
+    public virtual string? Value { get; set; }
+    public virtual string? Description { get; set; }
+    public virtual bool IsSecret { get; set; }
+}
+
+public class ZaloMessageLog : EcEntity
+{
+    protected ZaloMessageLog() { }
+    public ZaloMessageLog(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual string Recipient { get; set; } = string.Empty;
+    public virtual string? TemplateId { get; set; }
+    public virtual string Content { get; set; } = string.Empty;
+    public virtual string Status { get; set; } = string.Empty;
+    public virtual string? Error { get; set; }
+}

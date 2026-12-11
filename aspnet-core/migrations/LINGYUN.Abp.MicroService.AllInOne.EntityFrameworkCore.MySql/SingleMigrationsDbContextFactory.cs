@@ -12,8 +12,18 @@ public class SingleMigrationsDbContextFactory : IDesignTimeDbContextFactory<Sing
         var configuration = BuildConfiguration();
         var connectionString = configuration.GetConnectionString("Default");
 
+        ServerVersion serverVersion;
+        try
+        {
+            serverVersion = ServerVersion.AutoDetect(connectionString);
+        }
+        catch
+        {
+            // Design-time (tạo migration) không cần MySQL chạy thật.
+            serverVersion = new MySqlServerVersion(new System.Version(8, 0, 36));
+        }
         var builder = new DbContextOptionsBuilder<SingleMigrationsDbContext>()
-            .UseMySql(connectionString, ServerVersion.AutoDetect(connectionString), b => b.MigrationsAssembly("LINGYUN.Abp.MicroService.AllInOne.EntityFrameworkCore.MySql"));
+            .UseMySql(connectionString, serverVersion, b => b.MigrationsAssembly("LINGYUN.Abp.MicroService.AllInOne.EntityFrameworkCore.MySql"));
 
         return new SingleMigrationsDbContext(builder!.Options);
     }

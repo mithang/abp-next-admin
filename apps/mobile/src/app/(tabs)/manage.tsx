@@ -12,6 +12,11 @@ import { Text } from '@/components/ui/text';
  */
 const ENTRIES = [
   {
+    route: '/english-center',
+    titleKey: 'Trung tâm tiếng Anh (English Center)',
+    descKey: 'Điểm danh, lịch dạy, lead tuyển sinh, báo cáo nhanh',
+  },
+  {
     route: '/openiddict/applications',
     titleKey: 'manage.openiddictApplications',
     descKey: 'manage.openiddictApplicationsDesc',

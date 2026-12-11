@@ -10,6 +10,10 @@ using LINGYUN.Abp.DataProtectionManagement.EntityFrameworkCore;
 using LINGYUN.Abp.Demo.Authors;
 using LINGYUN.Abp.Demo.Books;
 using LINGYUN.Abp.Demo.EntityFrameworkCore;
+using LINGYUN.Abp.EnglishCenter;
+using LINGYUN.Abp.EnglishCenter.EntityFrameworkCore;
+using LINGYUN.Abp.EnglishCenter.Gamification;
+using LINGYUN.Abp.EnglishCenter.Learning;
 using LINGYUN.Abp.Gdpr;
 using LINGYUN.Abp.Gdpr.EntityFrameworkCore;
 using LINGYUN.Abp.Identity.EntityFrameworkCore;
@@ -76,10 +80,11 @@ namespace LINGYUN.Abp.MicroService.AllInOne.EntityFrameworkCore;
 //[ReplaceDbContext(typeof(IGdprDbContext))]
 //[ReplaceDbContext(typeof(IDemoDbContext))]
 //[ReplaceDbContext(typeof(IAIManagementDbContext))]
+//[ReplaceDbContext(typeof(IEnglishCenterDbContext))]
 //[ReplaceDbContext(typeof(IBlobManagementDbContext))]
 
 [ConnectionStringName("Default")]
-public class SingleMigrationsDbContext : 
+public partial class SingleMigrationsDbContext : 
     AbpDbContext<SingleMigrationsDbContext>,
     IAuditLoggingDbContext,
     IIdentityDbContext,
@@ -100,7 +105,8 @@ public class SingleMigrationsDbContext :
     IGdprDbContext,
     IDemoDbContext,
     IAIManagementDbContext,
-    IBlobManagementDbContext
+    IBlobManagementDbContext,
+    IEnglishCenterDbContext
 {
     public SingleMigrationsDbContext(DbContextOptions<SingleMigrationsDbContext> options)
         : base(options)
@@ -260,6 +266,68 @@ public class SingleMigrationsDbContext :
 
     public DbSet<Blob> Blobs { get; set; }
 
+    public DbSet<BranchProfile> BranchProfiles { get; set; }
+    public DbSet<Room> Rooms { get; set; }
+    public DbSet<Shift> Shifts { get; set; }
+    public DbSet<AcademicTerm> AcademicTerms { get; set; }
+    public DbSet<Lead> Leads { get; set; }
+    public DbSet<Appointment> Appointments { get; set; }
+    public DbSet<StudentProfile> StudentProfiles { get; set; }
+    public DbSet<ParentProfile> ParentProfiles { get; set; }
+    public DbSet<StudentParent> StudentParents { get; set; }
+    public DbSet<TeacherProfile> TeacherProfiles { get; set; }
+    public DbSet<Course> Courses { get; set; }
+    public DbSet<CourseStage> CourseStages { get; set; }
+    public DbSet<CourseUnit> CourseUnits { get; set; }
+    public DbSet<CourseChapter> CourseChapters { get; set; }
+    public DbSet<Question> Questions { get; set; }
+    public DbSet<ClassGroup> Classes { get; set; }
+    public DbSet<ClassStudent> ClassStudents { get; set; }
+    public DbSet<ClassSession> ClassSessions { get; set; }
+    public DbSet<Attendance> Attendances { get; set; }
+    public DbSet<MakeupCredit> MakeupCredits { get; set; }
+    public DbSet<TuitionPackage> TuitionPackages { get; set; }
+    public DbSet<Invoice> Invoices { get; set; }
+    public DbSet<Payment> Payments { get; set; }
+    public DbSet<Receipt> Receipts { get; set; }
+    public DbSet<CashbookEntry> CashbookEntrys { get; set; }
+    public DbSet<Payroll> Payrolls { get; set; }
+    public DbSet<Membership> Memberships { get; set; }
+    public DbSet<Lesson> Lessons { get; set; }
+    public DbSet<Homework> Homeworks { get; set; }
+    public DbSet<HomeworkSubmission> HomeworkSubmissions { get; set; }
+    public DbSet<Exam> Exams { get; set; }
+    public DbSet<ExamAttempt> ExamAttempts { get; set; }
+    public DbSet<Vocabulary> Vocabularys { get; set; }
+    public DbSet<SrsCard> SrsCards { get; set; }
+    public DbSet<Mastery> Masterys { get; set; }
+    public DbSet<AiUsage> AiUsages { get; set; }
+    public DbSet<LeaveRequest> LeaveRequests { get; set; }
+    public DbSet<EcSetting> EcSettings { get; set; }
+    public DbSet<ZaloMessageLog> ZaloMessageLogs { get; set; }
+
+    public DbSet<LearningAttempt> LearningAttempts { get; set; }
+    public DbSet<AttemptAnswer> AttemptAnswers { get; set; }
+    public DbSet<ChapterProgress> ChapterProgresses { get; set; }
+    public DbSet<WrongAnswer> WrongAnswers { get; set; }
+    public DbSet<GamificationConfig> GamificationConfigs { get; set; }
+    public DbSet<LearnerProfile> LearnerProfiles { get; set; }
+    public DbSet<LevelDefinition> LevelDefinitions { get; set; }
+    public DbSet<PetDefinition> PetDefinitions { get; set; }
+    public DbSet<UserPet> UserPets { get; set; }
+    public DbSet<ShopItem> ShopItems { get; set; }
+    public DbSet<UserInventoryItem> UserInventoryItems { get; set; }
+    public DbSet<AchievementDefinition> AchievementDefinitions { get; set; }
+    public DbSet<UserAchievement> UserAchievements { get; set; }
+    public DbSet<DailyCheckIn> DailyCheckIns { get; set; }
+    public DbSet<DailyChallenge> DailyChallenges { get; set; }
+    public DbSet<UserDailyChallengeProgress> UserDailyChallengeProgresses { get; set; }
+    public DbSet<Battle> Battles { get; set; }
+    public DbSet<LearnerFriendship> LearnerFriendships { get; set; }
+    public DbSet<FamilyGroup> FamilyGroups { get; set; }
+    public DbSet<FamilyMember> FamilyMembers { get; set; }
+    public DbSet<LearnerMembership> LearnerMemberships { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -288,6 +356,9 @@ public class SingleMigrationsDbContext :
 
         modelBuilder.ConfigureBlobManagement();
 
+        modelBuilder.ConfigureEnglishCenter();
+        ConfigureLearningGamification(modelBuilder);
+
         modelBuilder.ConfigureIdentityUserInactive();
 
         modelBuilder.Entity<ResourcePermissionGrant>(b =>
@@ -299,4 +370,5 @@ public class SingleMigrationsDbContext :
             b.Property(x => x.ResourceKey).HasMaxLength(maxResourceKeyLength).IsRequired();
         });
     }
+    partial void ConfigureLearningGamification(ModelBuilder modelBuilder);
 }

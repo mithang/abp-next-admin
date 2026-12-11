@@ -1,0 +1,57 @@
+namespace LINGYUN.Abp.EnglishCenter;
+
+public static class EnglishCenterConsts
+{
+    public const string ModuleName = "english-center";
+    public const string RemoteServiceName = "EnglishCenter";
+    public const string DbTablePrefix = "Ec";
+    public const string DbSchema = null!;
+    public const string ConnectionStringName = "Default";
+    public static readonly string[] CefrLevels = ["A1", "A2", "B1", "B2", "C1", "C2"];
+    public static readonly string[] LeadStages = ["New", "Contacted", "PlacementBooked", "Trial", "Negotiating", "Enrolled", "Lost"];
+    public static readonly string[] AttendanceStatuses = ["Present", "Late", "Online", "AbsentExcused", "AbsentUnexcused"];
+    public static readonly string[] QuestionTypes =
+    [
+        "VocabularyMeaningMatch", "VocabularyChoice", "MeaningChoice", "DialogueCompletion",
+        "ListeningComprehension", "GrammarTense", "SentenceBuilding", "ReadingComprehension",
+        "SituationResponse", "InteractiveStory"
+    ];
+}
+
+public static class EnglishCenterRoles
+{
+    public const string CenterAdmin = "CenterAdmin";
+    public const string BranchManager = "BranchManager";
+    public const string AcademicStaff = "AcademicStaff";
+    public const string Consultant = "Consultant";
+    public const string Accountant = "Accountant";
+    public const string Teacher = "Teacher";
+    public const string Student = "Student";
+    public const string Parent = "Parent";
+    public static readonly string[] All = [CenterAdmin, BranchManager, AcademicStaff, Consultant, Accountant, Teacher, Student, Parent];
+    public static readonly string[] Staff = [CenterAdmin, BranchManager, AcademicStaff, Consultant, Accountant, Teacher];
+}
+
+public static class EnglishCenterErrorCodes
+{
+    public const string Namespace = "EnglishCenter";
+    public const string AiNotConfigured = Namespace + ":AiNotConfigured";
+    public const string AiQuotaExceeded = Namespace + ":AiQuotaExceeded";
+    public const string VietQrNotConfigured = Namespace + ":VietQrNotConfigured";
+    public const string PaymentProviderNotConfigured = Namespace + ":PaymentProviderNotConfigured";
+    public const string ZaloNotConfigured = Namespace + ":ZaloNotConfigured";
+    public const string ScheduleConflict = Namespace + ":ScheduleConflict";
+    public const string InvalidState = Namespace + ":InvalidState";
+    public const string ProfileNotFound = Namespace + ":ProfileNotFound";
+}
+
+/// <summary>Cấu hình module qua appsettings mục "EnglishCenter" (không chứa secret thật trong repo).</summary>
+public class EnglishCenterOptions
+{
+    public bool SeedEnabled { get; set; } = true;
+    public bool SeedDemoData { get; set; }
+    public string DemoPassword { get; set; } = "EnglishCenter@123";
+    public string StudentWebRootUrl { get; set; } = "http://localhost:3200";
+    public string StudentMobileRedirectUri { get; set; } = "englishcenter://auth";
+    public string ApiScope { get; set; } = "lingyun-abp-application";
+}

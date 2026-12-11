@@ -2,6 +2,8 @@ using LINGYUN.Abp.AIManagement.EntityFrameworkCore;
 using LINGYUN.Abp.AuditLogging.EntityFrameworkCore;
 using LINGYUN.Abp.BlobManagement.EntityFrameworkCore;
 using LINGYUN.Abp.Data.DbMigrator;
+using LINGYUN.Abp.EnglishCenter;
+using LINGYUN.Abp.EnglishCenter.EntityFrameworkCore;
 using LINGYUN.Abp.Gdpr.EntityFrameworkCore;
 using LINGYUN.Abp.Identity.EntityFrameworkCore;
 using LINGYUN.Abp.LocalizationManagement.EntityFrameworkCore;
@@ -44,6 +46,8 @@ namespace LINGYUN.Abp.MicroService.AllInOne.EntityFrameworkCore;
     typeof(AbpGdprEntityFrameworkCoreModule),
     typeof(AbpUINavigationVueVbenAdmin5Module),
     typeof(AbpWeChatModule),
+    typeof(AbpEnglishCenterEntityFrameworkCoreModule),
+    typeof(AbpEnglishCenterApplicationContractsModule),
     typeof(AbpDataDbMigratorModule)
     )]
 public class SingleMigrationsEntityFrameworkCoreModule : AbpModule

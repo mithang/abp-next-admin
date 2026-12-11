@@ -1,0 +1,15 @@
+export { default as EcResourcePage } from './EcResourcePage.vue';
+export { default as EcDataView } from './EcDataView.vue';
+export { default as EcDashboardPage } from './pages/DashboardPage.vue';
+export { default as EcCrmPage } from './pages/CrmPage.vue';
+export { default as EcStudentsPage } from './pages/StudentsPage.vue';
+export { default as EcOrganizationPage } from './pages/OrganizationPage.vue';
+export { default as EcCoursesPage } from './pages/CoursesPage.vue';
+export { default as EcClassesPage } from './pages/ClassesPage.vue';
+export { default as EcAttendancePage } from './pages/AttendancePage.vue';
+export { default as EcFinancePage } from './pages/FinancePage.vue';
+export { default as EcPayrollPage } from './pages/PayrollPage.vue';
+export { default as EcMembershipsPage } from './pages/MembershipsPage.vue';
+export { default as EcGamificationPage } from './pages/GamificationPage.vue';
+export { default as EcReportsPage } from './pages/ReportsPage.vue';
+export { default as EcSettingsPage } from './pages/SettingsPage.vue';

@@ -50,6 +50,8 @@ global using LINGYUN.Abp.Demo;
 global using LINGYUN.Abp.Demo.Books;
 global using LINGYUN.Abp.Demo.EntityFrameworkCore;
 global using LINGYUN.Abp.Demo.Localization;
+global using LINGYUN.Abp.EnglishCenter;
+global using LINGYUN.Abp.EnglishCenter.EntityFrameworkCore;
 global using LINGYUN.Abp.Dynamic.Definitions;
 global using LINGYUN.Abp.Elsa;
 global using LINGYUN.Abp.Elsa.Activities;

@@ -1,0 +1,107 @@
+import { api } from './client';
+import type { ApiRecord } from './types';
+
+/**
+ * Endpoint English Center đúng CONTRACT.md (base: /api/english-center).
+ * Chỉ khai báo phần student-web dùng; admin/teacher dùng app riêng.
+ */
+
+export const GAME_TYPES = [
+  'daily-listening',
+  'sentence-builder',
+  'word-match',
+  'vocab-challenge',
+  'grammar-battle',
+] as const;
+export type GameType = (typeof GAME_TYPES)[number];
+
+export const endpoints = {
+  // Công khai (SEO/SSG + form học thử)
+  publicCourses: () => api.getAnonymous('courses', { maxResultCount: 50 }),
+  bookTrial: (body: ApiRecord) => api.postAnonymous('appointments', body),
+
+  // Dashboard / gamification
+  studentDashboard: () => api.get('dashboard/student'),
+  parentDashboard: () => api.get('dashboard/parent'),
+  gamificationProfile: () => api.get('gamification/profile'),
+  checkIn: () => api.post('gamification/check-in'),
+  feedPet: () => api.post('gamification/pet/feed'),
+  redeemShop: (body: ApiRecord) => api.post('gamification/shop/redeem', body),
+  achievements: () => api.get('achievements'),
+  learningHistory: (period: 'week' | 'month') =>
+    api.get('learning-history', { period }),
+
+  // Lộ trình & học chương
+  learningPath: () => api.get('learning/path'),
+  startChapter: (chapterId: string) => api.post(`learning/chapters/${chapterId}/start`),
+  submitAttempt: (body: ApiRecord) => api.post('learning/attempts', body),
+  wrongAnswers: (type?: string) =>
+    api.get('wrong-answers', { type, maxResultCount: 100 }),
+  practiceWrongAnswers: (body: ApiRecord) => api.post('wrong-answers/practice', body),
+
+  // Trò chơi: start rồi nộp đáp án qua learning/attempts.
+  // CONTRACT không ghi method của start — thử POST, backend chỉ nhận GET thì fallback.
+  startGame: async (game: GameType) => {
+    try {
+      return await api.post(`games/${game}/start`);
+    } catch (error) {
+      if (error instanceof Error && 'status' in error && (error as { status: number }).status === 405) {
+        return api.get(`games/${game}/start`);
+      }
+      throw error;
+    }
+  },
+
+  // SRS / homework / exams / placement
+  srsQueue: () => api.get('srs/queue'),
+  srsReview: (body: ApiRecord) => api.post('srs/review', body),
+  vocabulary: () => api.get('vocabulary', { maxResultCount: 100 }),
+  homeworks: () => api.get('homeworks', { maxResultCount: 100 }),
+  submitHomework: (body: ApiRecord) => api.post('homeworks/submit', body),
+  exams: () => api.get('exams', { maxResultCount: 50 }),
+  placementStart: () => api.post('placement/start'),
+  placementAnswer: (id: string, body: ApiRecord) =>
+    api.post(`placement/${id}/answer`, body),
+  placementResult: (id: string) => api.get(`placement/${id}/result`),
+
+  // AI (chưa cấu hình key → lỗi EnglishCenter:AiNotConfigured)
+  aiQuota: () => api.get('ai/quota'),
+  aiPronunciationText: (body: ApiRecord) => api.post('ai/pronunciation', body),
+  aiPronunciationAudio: (formData: FormData) => api.postForm('ai/pronunciation', formData),
+  aiWriting: (body: ApiRecord) => api.post('ai/writing', body),
+  aiExplain: (body: ApiRecord) => api.post('ai/explain', body),
+
+  // Lịch / điểm danh
+  sessions: (from: string, to: string) => api.get('sessions', { from, to }),
+  scheduleWeek: () => api.get('schedule/week'),
+  attendanceOfStudent: (studentId: string) => api.get(`attendance/student/${studentId}`),
+  makeupCredits: () => api.get('makeup-credits'),
+
+  // Học phí / VietQR / hội viên
+  invoices: () => api.get('invoices', { maxResultCount: 100 }),
+  debts: () => api.get('debts'),
+  receipts: () => api.get('receipts', { maxResultCount: 50 }),
+  createVietQr: (body: ApiRecord) => api.post('payments/vietqr', body),
+  confirmPayment: (paymentId: string) => api.post(`payments/${paymentId}/confirm`),
+  memberships: () => api.get('memberships'),
+  purchaseMembership: (body: ApiRecord) => api.post('memberships/purchase', body),
+
+  // Gia đình / xếp hạng / battle
+  familyGroups: () => api.get('family-groups'),
+  createFamilyGroup: (body: ApiRecord) => api.post('family-groups', body),
+  inviteFamily: (id: string, body: ApiRecord) => api.post(`family-groups/${id}/invite`, body),
+  familyReport: (id: string) => api.get(`family-groups/${id}/report`),
+  leaderboard: (type: 'stars' | 'days' | 'friends') => api.get('leaderboards', { type }),
+  createBattle: (body: ApiRecord) => api.post('battles', body),
+  joinBattle: (body: ApiRecord) => api.post('battles/join', body),
+  battleLeaderboard: () => api.get('battles/leaderboard'),
+
+  // Thông báo & phụ huynh.
+  // CONTRACT chưa liệt kê endpoint notifications riêng cho EC — dùng route
+  // notifications dưới base EC (module Notifications sẵn có); lỗi sẽ hiện
+  // empty/error state thân thiện thay vì màn hình trắng.
+  notifications: () => api.get('../notifications/my-notifilers', { maxResultCount: 50 }),
+  parentChildren: () => api.get('parent/children'),
+  parentReports: () => api.get('parent/reports'),
+  parentLeaveRequest: (body: ApiRecord) => api.post('parent/leave-requests', body),
+};

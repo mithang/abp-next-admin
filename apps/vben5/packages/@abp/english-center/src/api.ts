@@ -1,0 +1,96 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { EcPaged, EcRecord } from './types';
+import { useRequest } from '@abp/request';
+
+export const EC_BASE = '/api/english-center';
+export function normalizePaged<T = EcRecord>(res: any): EcPaged<T> {
+  if (Array.isArray(res)) return { totalCount: res.length, items: res };
+  if (res?.items) return res as EcPaged<T>;
+  if (res?.result?.items) return res.result;
+  return { totalCount: 0, items: [] };
+}
+export function ecErrorMessage(e: any, fallback = 'Đã xảy ra lỗi'): string {
+  return e?.response?.data?.error?.message || e?.data?.error?.message || e?.error?.message || e?.message || fallback;
+}
+export function formatMoney(v: any): string {
+  const n = Number(v); if (!Number.isFinite(n)) return v ?? '—';
+  return `${n.toLocaleString('vi-VN')} ₫`;
+}
+export function formatDate(v: any): string {
+  if (!v) return '—'; const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? String(v) : d.toLocaleString('vi-VN');
+}
+export function displayValue(v: any): string {
+  if (v === null || v === undefined || v === '') return '—';
+  if (typeof v === 'boolean') return v ? 'Có' : 'Không';
+  if (Array.isArray(v)) return v.map((x) => (typeof x === 'object' ? (x.name ?? x.displayName ?? x.title ?? JSON.stringify(x)) : x)).join(', ') || '—';
+  if (typeof v === 'object') return v.name ?? v.displayName ?? v.title ?? JSON.stringify(v);
+  return String(v);
+}
+
+/** API client đúng CONTRACT: mọi route dưới /api/english-center. */
+export function useEnglishCenterApi() {
+  const { cancel, request } = useRequest();
+  const get = <T = any>(path: string, params?: Record<string, any>) =>
+    request<T>(`${EC_BASE}/${path}`, { method: 'GET', params });
+  const post = <T = any>(path: string, data?: any) =>
+    request<T>(`${EC_BASE}/${path}`, { method: 'POST', data });
+  const put = <T = any>(path: string, data?: any) =>
+    request<T>(`${EC_BASE}/${path}`, { method: 'PUT', data });
+  const del = (path: string) => request(`${EC_BASE}/${path}`, { method: 'DELETE' });
+
+  async function list(resource: string, params?: Record<string, any>): Promise<EcPaged> {
+    return normalizePaged(await get(resource, { skipCount: 0, maxResultCount: 20, ...params }));
+  }
+  const crud = (resource: string) => ({
+    list: (params?: Record<string, any>) => list(resource, params),
+    get: (id: string) => get<EcRecord>(`${resource}/${id}`),
+    create: (data: EcRecord) => post<EcRecord>(resource, data),
+    update: (id: string, data: EcRecord) => put<EcRecord>(`${resource}/${id}`, data),
+    remove: (id: string) => del(`${resource}/${id}`),
+  });
+
+  return {
+    cancel, get, post, put, del, list, crud,
+    dashboardAdmin: () => get('dashboard/admin'),
+    funnel: () => get('crm/funnel'),
+    moveLeadStage: (id: string, stage: string) =>
+      post(`leads/${id}/move-stage`, { stage, status: stage, newStage: stage, pipelineStage: stage }),
+    convertAppointment: (id: string, data: EcRecord = {}) =>
+      post(`appointments/${id}/convert-to-student`, data),
+    studentOverview: (id: string) => get(`students/${id}/overview`),
+    linkParent: (studentId: string, parentId: string, relation?: string) =>
+      post(`students/${studentId}/parents`, { parentId, relation, relationship: relation }),
+    questionPreview: (id: string) => get(`questions/${id}/preview`),
+    bulkQuestions: (items: any) =>
+      post('questions/bulk', Array.isArray(items) ? { items, questions: items } : items),
+    generateSessions: (data: EcRecord) => post('sessions/generate', data),
+    rescheduleSession: (id: string, startTime: string, endTime?: string) =>
+      put(`sessions/${id}/reschedule`, { startTime, newStartTime: startTime, endTime, newEndTime: endTime }),
+    cancelSession: (id: string, reason?: string) => put(`sessions/${id}/cancel`, { reason }),
+    weekSchedule: (params?: Record<string, any>) => get('schedule/week', params),
+    attendanceOfSession: (sessionId: string) => get('attendance', { sessionId, maxResultCount: 200 }),
+    markAttendance: (sessionId: string, items: EcRecord[]) =>
+      post('attendance/mark', { sessionId, items: items.map((i) => ({ ...i, attendanceStatus: i.status })) }),
+    payInvoice: (id: string, data: EcRecord) => post(`invoices/${id}/pay`, data),
+    createVietQr: (data: EcRecord) => post('payments/vietqr', data),
+    confirmPayment: (id: string, data: EcRecord = {}) => post(`payments/${id}/confirm`, data),
+    calculatePayroll: async (data: EcRecord) => {
+      try { return await post('payroll/calculate', data); }
+      catch (e: any) { if (e?.response?.status === 404) return post('payroll', data); throw e; }
+    },
+    purchaseMembership: async (id: string, data: EcRecord) => {
+      try { return await post(`memberships/${id}/purchase`, data); }
+      catch (e: any) {
+        if (e?.response?.status === 404) return post('memberships/purchase', { ...data, membershipId: id, packageId: id });
+        throw e;
+      }
+    },
+    reports: (kind: 'overview' | 'revenue' | 'attendance' | 'at-risk', params?: Record<string, any>) =>
+      get(`reports/${kind}`, params),
+    leaderboards: (type = 'stars') => get('leaderboards', { type }),
+    getSettings: () => get<EcRecord>('settings'),
+    updateSettings: (data: EcRecord) => put('settings', data),
+  };
+}
+export type EnglishCenterApi = ReturnType<typeof useEnglishCenterApi>;

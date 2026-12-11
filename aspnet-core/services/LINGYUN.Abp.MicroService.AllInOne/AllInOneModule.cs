@@ -276,6 +276,12 @@ namespace LINGYUN.Abp.MicroService.AllInOne;
     typeof(AbpDemoHttpApiModule),
     // Module Demo Entity Framework
     typeof(AbpDemoEntityFrameworkCoreModule),
+    // Module English Center dịch vụ ứng dụng
+    typeof(AbpEnglishCenterApplicationModule),
+    // Module English Center bộ điều khiển
+    typeof(AbpEnglishCenterHttpApiModule),
+    // Module English Center Entity Framework
+    typeof(AbpEnglishCenterEntityFrameworkCoreModule),
 
     // Module Dapr máy khách
     typeof(AbpDaprClientModule),
