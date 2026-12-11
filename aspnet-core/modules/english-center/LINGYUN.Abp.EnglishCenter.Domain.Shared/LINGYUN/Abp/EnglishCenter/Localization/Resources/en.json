@@ -10,6 +10,7 @@
     "EnglishCenter:ZaloNotConfigured": "Zalo OA/ZBS channel is not configured.",
     "EnglishCenter:ScheduleConflict": "Schedule conflicts with teacher, room or student.",
     "EnglishCenter:InvalidState": "Operation is not valid for the current state.",
+    "EnglishCenter:DuplicateLeadPhone": "This phone number already exists on lead {ExistingLeadName} (stage {ExistingStage}); please work that lead instead of creating a new one.",
     "EnglishCenter:ProfileNotFound": "No student/parent/teacher profile found for the current account.",
     "EnglishCenter:RenewalAmountRequired": "Could not determine the renewal amount, please enter an amount or choose a tuition package.",
     "EnglishCenter:ReconciliationAlreadyProcessed": "This bank statement transaction has already been processed (matched or ignored); it cannot be processed again to avoid double-counting.",

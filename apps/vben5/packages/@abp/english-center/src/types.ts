@@ -16,6 +16,57 @@ export const QUESTION_TYPES = [
   'SituationResponse','InteractiveStory',
 ] as const;
 export const LEAD_STAGES = ['New','Contacted','Appointment','Tested','Trial','Enrolled','Lost'] as const;
+export const LEAD_STAGE_LABELS: Record<string, EcLabel> = {
+  New: { vi: 'Mới', en: 'New' }, Contacted: { vi: 'Đã liên hệ', en: 'Contacted' },
+  Appointment: { vi: 'Đã hẹn', en: 'Appointment booked' }, Tested: { vi: 'Đã test', en: 'Tested' },
+  Trial: { vi: 'Học thử', en: 'Trial class' }, Enrolled: { vi: 'Đã nhập học', en: 'Enrolled' },
+  Lost: { vi: 'Đã mất', en: 'Lost' },
+};
+/** Nguồn lead chuẩn (B5 CRM) — legacy "Giới thiệu" = Referral. */
+export const LEAD_SOURCES = ['Facebook','Zalo','Website','Referral','WalkIn','Hotline','Google','TikTok','Other'] as const;
+export type EcLeadSource = typeof LEAD_SOURCES[number];
+export const LEAD_SOURCE_LABELS: Record<string, EcLabel> = {
+  Facebook: { vi: 'Facebook', en: 'Facebook' }, Zalo: { vi: 'Zalo', en: 'Zalo' },
+  Website: { vi: 'Website', en: 'Website' }, Referral: { vi: 'Giới thiệu', en: 'Referral' },
+  WalkIn: { vi: 'Đến trực tiếp', en: 'Walk-in' }, Hotline: { vi: 'Hotline', en: 'Hotline' },
+  Google: { vi: 'Google', en: 'Google' }, TikTok: { vi: 'TikTok', en: 'TikTok' },
+  Other: { vi: 'Khác', en: 'Other' },
+};
+export function normalizeLeadSource(v?: string | null): string {
+  if (!v) return 'Other';
+  if (v === 'Giới thiệu') return 'Referral';
+  if (v === 'Đến trực tiếp' || v === 'Walk-in') return 'WalkIn';
+  if (v === 'Khác') return 'Other';
+  return (LEAD_SOURCES as readonly string[]).includes(v) ? v : v;
+}
+export type EcLeadSlaStatus = 'Met' | 'Breached' | 'DueSoon' | 'Pending' | 'NotApplicable';
+export interface EcLead extends EcRecord {
+  id: string; fullName?: string; phone?: string; normalizedPhone?: string;
+  email?: string; source?: string; stage?: string;
+  branchId?: string; branchName?: string; courseId?: string;
+  assignedToUserId?: string; assignedToUserName?: string;
+  note?: string; lostReason?: string; expectedStartDate?: string;
+  firstContactedAt?: string; lastContactedAt?: string;
+  nextFollowUpAt?: string; followUpNote?: string;
+  contactAttempts?: number; slaDueAt?: string; slaStatus?: EcLeadSlaStatus;
+  creationTime?: string; createdAt?: string;
+}
+export interface EcLeadLogContact {
+  channel?: string; note?: string;
+  nextFollowUpAt?: string; clearNextFollowUp?: boolean;
+}
+export type EcLeadFollowUpFilter = 'overdue' | 'today' | 'upcoming' | 'all';
+export interface EcLeadConversionRow {
+  key?: string; label?: string; total?: number; enrolled?: number; lost?: number;
+  conversionRate?: number; avgFirstResponseMinutes?: number; slaBreached?: number;
+}
+export interface EcLeadConversionReport {
+  bySource?: EcLeadConversionRow[]; byAssignee?: EcLeadConversionRow[];
+}
+export interface EcLeadDuplicateCheck {
+  isDuplicate?: boolean; normalizedPhone?: string;
+  existingLeadId?: string; existingLeadName?: string; existingStage?: string;
+}
 export const ATTENDANCE_STATUSES = ['Present','Absent','Late','Excused'] as const;
 
 /** Tái đăng ký / Gia hạn (B1) — khớp contract renewals/*. */

@@ -3986,6 +3986,9 @@ namespace LINGYUN.Abp.MicroService.AllInOne.EntityFrameworkCore.MySql.Migrations
                         .HasColumnType("varchar(40)")
                         .HasColumnName("ConcurrencyStamp");
 
+                    b.Property<int>("ContactAttempts")
+                        .HasColumnType("int");
+
                     b.Property<Guid?>("ConvertedStudentId")
                         .HasColumnType("char(36)");
 
@@ -4020,6 +4023,13 @@ namespace LINGYUN.Abp.MicroService.AllInOne.EntityFrameworkCore.MySql.Migrations
                         .HasColumnType("longtext")
                         .HasColumnName("ExtraProperties");
 
+                    b.Property<DateTime?>("FirstContactedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("FollowUpNote")
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(512)
@@ -4030,6 +4040,9 @@ namespace LINGYUN.Abp.MicroService.AllInOne.EntityFrameworkCore.MySql.Migrations
                         .HasColumnType("tinyint(1)")
                         .HasDefaultValue(false)
                         .HasColumnName("IsDeleted");
+
+                    b.Property<DateTime?>("LastContactedAt")
+                        .HasColumnType("datetime(6)");
 
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime(6)")
@@ -4042,6 +4055,13 @@ namespace LINGYUN.Abp.MicroService.AllInOne.EntityFrameworkCore.MySql.Migrations
                     b.Property<string>("LostReason")
                         .HasMaxLength(512)
                         .HasColumnType("varchar(512)");
+
+                    b.Property<DateTime?>("NextFollowUpAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("NormalizedPhone")
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
 
                     b.Property<string>("Note")
                         .HasMaxLength(4000)
@@ -4068,9 +4088,15 @@ namespace LINGYUN.Abp.MicroService.AllInOne.EntityFrameworkCore.MySql.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AssignedToUserId");
+
                     b.HasIndex("BranchId");
 
                     b.HasIndex("CourseId");
+
+                    b.HasIndex("NextFollowUpAt");
+
+                    b.HasIndex("NormalizedPhone");
 
                     b.HasIndex("Phone");
 

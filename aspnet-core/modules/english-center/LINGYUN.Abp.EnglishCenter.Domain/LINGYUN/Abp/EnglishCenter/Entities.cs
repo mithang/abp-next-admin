@@ -79,6 +79,13 @@ public class Lead : EcEntity
     public virtual DateTime? ExpectedStartDate { get; set; }
     public virtual Guid? ConvertedStudentId { get; set; }
     public virtual string? LostReason { get; set; }
+    /// <summary>SĐT chuẩn hoá VN (B5) để chống trùng; tự tính khi lưu/seed.</summary>
+    public virtual string? NormalizedPhone { get; set; }
+    public virtual DateTime? FirstContactedAt { get; set; }
+    public virtual DateTime? LastContactedAt { get; set; }
+    public virtual DateTime? NextFollowUpAt { get; set; }
+    public virtual string? FollowUpNote { get; set; }
+    public virtual int ContactAttempts { get; set; }
 }
 
 public class Appointment : EcEntity

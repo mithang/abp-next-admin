@@ -10,6 +10,7 @@
     "EnglishCenter:ZaloNotConfigured": "Kênh Zalo OA/ZBS chưa được cấu hình.",
     "EnglishCenter:ScheduleConflict": "Lịch bị trùng giáo viên, phòng học hoặc học viên.",
     "EnglishCenter:InvalidState": "Thao tác không hợp lệ với trạng thái hiện tại.",
+    "EnglishCenter:DuplicateLeadPhone": "Số điện thoại đã tồn tại ở lead {ExistingLeadName} (trạng thái {ExistingStage}); vui lòng xử lý lead đó thay vì tạo mới.",
     "EnglishCenter:ProfileNotFound": "Không tìm thấy hồ sơ học viên/phụ huynh/giáo viên của tài khoản hiện tại.",
     "EnglishCenter:RenewalAmountRequired": "Chưa suy được số tiền gia hạn, vui lòng nhập số tiền hoặc chọn gói học phí.",
     "EnglishCenter:ReconciliationAlreadyProcessed": "Giao dịch sao kê này đã được xử lý (đã khớp hoặc đã bỏ qua), không thao tác lại để tránh gạch nợ hai lần.",

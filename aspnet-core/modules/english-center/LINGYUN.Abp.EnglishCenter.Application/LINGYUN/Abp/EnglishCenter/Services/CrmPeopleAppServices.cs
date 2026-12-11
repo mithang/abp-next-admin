@@ -1,31 +1,92 @@
+using LINGYUN.Abp.EnglishCenter.Crm;
 using LINGYUN.Abp.EnglishCenter.Dtos;
+using LINGYUN.Abp.EnglishCenter.Permissions;
 using Volo.Abp;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Domain.Repositories;
+using Volo.Abp.Identity;
 
 namespace LINGYUN.Abp.EnglishCenter.Services;
 
+/// <summary>
+/// CRM lead (B5): nguồn chuẩn + chống trùng SĐT chuẩn hoá, SLA liên hệ đầu
+/// tiên 4 giờ, ghi nhận liên hệ, danh sách follow-up và báo cáo chuyển đổi
+/// theo nguồn/tư vấn. Mọi mốc SLA/follow-up tính theo UTC.
+/// </summary>
 public class LeadAppService : EcCrudAppService<Lead, LeadDto, LeadCreateUpdateDto>, ILeadAppService
 {
     public LeadAppService(IRepository<Lead, Guid> repository) : base(repository, "Leads") { }
 
-    protected override Task ValidateAsync(Lead entity, LeadCreateUpdateDto input, bool isNew)
+    protected override async Task ValidateAsync(Lead entity, LeadCreateUpdateDto input, bool isNew)
     {
         if (string.IsNullOrWhiteSpace(entity.Stage)) entity.Stage = "New";
         if (!EnglishCenterConsts.LeadStages.Contains(entity.Stage))
             throw new BusinessException(EnglishCenterErrorCodes.InvalidState).WithData("Stage", entity.Stage);
-        return Task.CompletedTask;
+        var source = LeadRules.NormalizeSource(entity.Source);
+        if (source == null)
+            throw new BusinessException(EnglishCenterErrorCodes.InvalidState).WithData("Source", entity.Source);
+        entity.Source = source;
+        entity.NormalizedPhone = LeadRules.NormalizePhone(entity.Phone);
+        var duplicate = await FindDuplicateAsync(entity.NormalizedPhone, entity.Id);
+        if (duplicate != null)
+            throw new BusinessException(EnglishCenterErrorCodes.DuplicateLeadPhone)
+                .WithData("ExistingLeadId", duplicate.Id.ToString())
+                .WithData("ExistingLeadName", duplicate.FullName)
+                .WithData("ExistingStage", duplicate.Stage);
+    }
+
+    /// <summary>Lead khác cùng SĐT chuẩn hoá, Stage != Lost. Lead cũ chưa có
+    /// NormalizedPhone (trước migration B5) được so qua Phone chuẩn hoá tại chỗ.</summary>
+    private async Task<Lead?> FindDuplicateAsync(string normalizedPhone, Guid? excludeLeadId)
+    {
+        if (string.IsNullOrEmpty(normalizedPhone)) return null;
+        var candidates = await Repository.GetListAsync(x =>
+            x.Stage != "Lost" &&
+            (x.NormalizedPhone == normalizedPhone || x.NormalizedPhone == null || x.NormalizedPhone == ""));
+        return candidates.FirstOrDefault(x =>
+            x.Id != excludeLeadId &&
+            (x.NormalizedPhone == normalizedPhone
+             || LeadRules.NormalizePhone(x.Phone) == normalizedPhone));
     }
 
     protected override async Task EnrichAsync(List<LeadDto> dtos)
     {
         var branches = await Repo<BranchProfile>().GetListAsync();
-        foreach (var dto in dtos) dto.BranchName = branches.FirstOrDefault(x => x.Id == dto.BranchId)?.Name;
+        var assigneeIds = dtos.Where(x => x.AssignedToUserId.HasValue)
+            .Select(x => x.AssignedToUserId!.Value).Distinct().ToList();
+        var users = assigneeIds.Count == 0
+            ? new List<IdentityUser>()
+            : await Repo<IdentityUser>().GetListAsync(x => assigneeIds.Contains(x.Id));
+        var names = users.ToDictionary(x => x.Id,
+            x => string.IsNullOrWhiteSpace($"{x.Surname} {x.Name}".Trim()) ? x.UserName : $"{x.Surname} {x.Name}".Trim());
+        var now = DateTime.UtcNow;
+        foreach (var dto in dtos)
+        {
+            dto.BranchName = branches.FirstOrDefault(x => x.Id == dto.BranchId)?.Name;
+            dto.AssignedToUserName = dto.AssignedToUserId.HasValue
+                ? names.GetValueOrDefault(dto.AssignedToUserId.Value) : null;
+            FillSla(dto, now);
+        }
+    }
+
+    internal static void FillSla(LeadDto dto, DateTime nowUtc)
+    {
+        if (string.IsNullOrEmpty(dto.NormalizedPhone))
+            dto.NormalizedPhone = LeadRules.NormalizePhone(dto.Phone);
+        dto.SlaDueAt = LeadRules.SlaDueAt(dto.CreationTime);
+        dto.SlaStatus = LeadRules.SlaStatus(dto.CreationTime, dto.FirstContactedAt, dto.Stage, nowUtc);
+    }
+
+    private async Task<LeadDto> ToDtoAsync(Lead lead)
+    {
+        var dto = EcMap.Map<LeadDto>(lead);
+        await EnrichAsync([dto]);
+        return dto;
     }
 
     public async Task<LeadDto> MoveStageAsync(Guid id, MoveStageDto input)
     {
-        await CheckAsync("EnglishCenter.Leads.Edit");
+        await CheckAsync(EnglishCenterPermissions.Leads.Edit);
         if (!EnglishCenterConsts.LeadStages.Contains(input.Stage))
             throw new BusinessException(EnglishCenterErrorCodes.InvalidState).WithData("Stage", input.Stage);
         var lead = await Repository.GetAsync(id);
@@ -33,7 +94,105 @@ public class LeadAppService : EcCrudAppService<Lead, LeadDto, LeadCreateUpdateDt
         if (!string.IsNullOrWhiteSpace(input.Note)) lead.Note = input.Note;
         if (input.Stage == "Lost" && !string.IsNullOrWhiteSpace(input.Note)) lead.LostReason = input.Note;
         await Repository.UpdateAsync(lead, autoSave: true);
-        return EcMap.Map<LeadDto>(lead);
+        return await ToDtoAsync(lead);
+    }
+
+    public async Task<LeadDto> LogContactAsync(Guid id, LogLeadContactDto input)
+    {
+        await CheckAsync(EnglishCenterPermissions.Leads.Edit);
+        var lead = await Repository.GetAsync(id);
+        var now = DateTime.UtcNow;
+        lead.ContactAttempts++;
+        lead.FirstContactedAt ??= now;
+        lead.LastContactedAt = now;
+        if (input.ClearNextFollowUp) lead.NextFollowUpAt = null;
+        else if (input.NextFollowUpAt.HasValue) lead.NextFollowUpAt = input.NextFollowUpAt;
+        if (!string.IsNullOrWhiteSpace(input.Note))
+        {
+            lead.FollowUpNote = input.Note.Trim().Length > 2000
+                ? input.Note.Trim()[..2000] : input.Note.Trim();
+            // Note gốc không bị ghi đè: nối dòng nhật ký (giờ VN = UTC+7).
+            lead.Note = LeadRules.AppendContactNote(lead.Note, input.Channel, input.Note, now.AddHours(7));
+        }
+        if (lead.Stage == "New") lead.Stage = "Contacted";
+        await Repository.UpdateAsync(lead, autoSave: true);
+        return await ToDtoAsync(lead);
+    }
+
+    public async Task<ListResultDto<LeadDto>> GetFollowUpsAsync(GetLeadFollowUpsInput input)
+    {
+        await CheckAsync(EnglishCenterPermissions.Leads.Default);
+        var now = DateTime.UtcNow;
+        var leads = await Repository.GetListAsync(x =>
+            x.Stage != "Lost" && x.Stage != "Enrolled" &&
+            (!input.BranchId.HasValue || x.BranchId == input.BranchId) &&
+            (!input.MineOnly || x.AssignedToUserId == CurrentUser.Id));
+        var matched = leads
+            .Where(x => LeadRules.IsFollowUpMatch(input.Filter, x.Stage, x.CreationTime,
+                x.FirstContactedAt, x.NextFollowUpAt, now))
+            .OrderBy(x => LeadRules.FollowUpSortKey(x.CreationTime, x.FirstContactedAt, x.NextFollowUpAt))
+            .ToList();
+        var dtos = matched.Select(EcMap.Map<LeadDto>).ToList();
+        await EnrichAsync(dtos);
+        return new ListResultDto<LeadDto>(dtos);
+    }
+
+    public async Task<LeadConversionReportDto> GetConversionReportAsync(GetLeadConversionReportInput input)
+    {
+        await CheckAsync(EnglishCenterPermissions.Leads.Default);
+        var leads = await Repository.GetListAsync(x =>
+            (!input.BranchId.HasValue || x.BranchId == input.BranchId) &&
+            (!input.FromDate.HasValue || x.CreationTime >= input.FromDate) &&
+            (!input.ToDate.HasValue || x.CreationTime <= input.ToDate));
+        var items = leads.Select(x => new LeadConversionInput
+        {
+            Source = x.Source,
+            AssignedToUserId = x.AssignedToUserId,
+            Stage = x.Stage,
+            CreationTimeUtc = x.CreationTime,
+            FirstContactedAtUtc = x.FirstContactedAt
+        }).ToList();
+        var now = DateTime.UtcNow;
+
+        var bySource = LeadRules.AggregateConversion(items, x =>
+        {
+            var key = LeadRules.NormalizeSource(x.Source) ?? "Other";
+            return (key, LeadRules.SourceLabelVi(key));
+        }, now);
+
+        // Tên tư vấn lấy từ IdentityUser (như báo cáo gia hạn B1).
+        var assigneeIds = items.Where(x => x.AssignedToUserId.HasValue)
+            .Select(x => x.AssignedToUserId!.Value).Distinct().ToList();
+        var users = assigneeIds.Count == 0
+            ? new List<IdentityUser>()
+            : await Repo<IdentityUser>().GetListAsync(x => assigneeIds.Contains(x.Id));
+        var names = users.ToDictionary(x => x.Id,
+            x => string.IsNullOrWhiteSpace($"{x.Surname} {x.Name}".Trim()) ? x.UserName : $"{x.Surname} {x.Name}".Trim());
+        var byAssignee = LeadRules.AggregateConversion(items, x =>
+            x.AssignedToUserId.HasValue
+                ? (x.AssignedToUserId.Value.ToString(),
+                   names.GetValueOrDefault(x.AssignedToUserId.Value,
+                       x.AssignedToUserId.Value.ToString()[..8]))
+                : ("Unassigned", "Chưa phân công"), now);
+
+        static List<LeadConversionRowDto> Map(List<LeadConversionRow> rows) =>
+            rows.Select(r => EcMap.Map<LeadConversionRowDto>(r)).ToList();
+        return new LeadConversionReportDto { BySource = Map(bySource), ByAssignee = Map(byAssignee) };
+    }
+
+    public async Task<LeadDuplicateCheckDto> CheckDuplicateAsync(string phone)
+    {
+        await CheckAsync(EnglishCenterPermissions.Leads.Default);
+        var normalized = LeadRules.NormalizePhone(phone);
+        var duplicate = await FindDuplicateAsync(normalized, excludeLeadId: null);
+        return new LeadDuplicateCheckDto
+        {
+            IsDuplicate = duplicate != null,
+            NormalizedPhone = normalized,
+            ExistingLeadId = duplicate?.Id,
+            ExistingLeadName = duplicate?.FullName,
+            ExistingStage = duplicate?.Stage
+        };
     }
 
     public async Task<FunnelDto> GetFunnelAsync(EcListInput input)

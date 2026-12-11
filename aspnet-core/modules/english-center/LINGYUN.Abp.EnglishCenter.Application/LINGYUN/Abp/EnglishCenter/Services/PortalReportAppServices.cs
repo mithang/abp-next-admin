@@ -43,7 +43,8 @@ public class DashboardAppService : EcAppServiceBase, IDashboardAppService
             OutstandingInvoices = invoices.Where(x => x.Status is "Overdue" or "Partial" or "Unpaid")
                 .OrderBy(x => x.DueDate).Take(10)
                 .Select(x => { var d = EcMap.Map<InvoiceDto>(x); d.RemainingAmount = x.Amount - x.Discount - x.PaidAmount; return d; }).ToList(),
-            RecentLeads = leads.OrderByDescending(x => x.CreationTime).Take(10).Select(EcMap.Map<LeadDto>).ToList(),
+            RecentLeads = leads.OrderByDescending(x => x.CreationTime).Take(10)
+                .Select(x => { var d = EcMap.Map<LeadDto>(x); LeadAppService.FillSla(d, DateTime.UtcNow); return d; }).ToList(),
             AtRiskStudents = students.Where(x => x.Status == "Active" && x.RemainingSessions <= 2).Take(10)
                 .Select(EcMap.Map<StudentProfileDto>).ToList()
         };

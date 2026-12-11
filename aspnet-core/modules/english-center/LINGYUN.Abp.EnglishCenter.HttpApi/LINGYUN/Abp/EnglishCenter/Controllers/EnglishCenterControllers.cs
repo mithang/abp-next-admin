@@ -79,6 +79,10 @@ public class LeadController : EcCrudController<ILeadAppService, LeadDto, LeadCre
 {
     public LeadController(ILeadAppService service) : base(service) { }
     [HttpPost("{id}/move-stage")] public Task<LeadDto> MoveStageAsync(Guid id, MoveStageDto input) => Service.MoveStageAsync(id, input);
+    [HttpPost("{id}/log-contact")] public Task<LeadDto> LogContactAsync(Guid id, LogLeadContactDto input) => Service.LogContactAsync(id, input);
+    [HttpGet("follow-ups")] public Task<ListResultDto<LeadDto>> GetFollowUpsAsync([FromQuery] GetLeadFollowUpsInput input) => Service.GetFollowUpsAsync(input);
+    [HttpGet("conversion-report")] public Task<LeadConversionReportDto> GetConversionReportAsync([FromQuery] GetLeadConversionReportInput input) => Service.GetConversionReportAsync(input);
+    [HttpGet("check-duplicate")] public Task<LeadDuplicateCheckDto> CheckDuplicateAsync([FromQuery] string phone) => Service.CheckDuplicateAsync(phone);
 }
 
 [Controller]

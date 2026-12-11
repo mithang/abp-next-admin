@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { EcOpenInvoice, EcPaged, EcRecord, EcReconciliationImportResult, EcReconciliationImportRow, EcReconciliationList, EcReceiptDocument, EcRenewalCandidate, EcRenewalReport, EcStudentRequest, EcStudentRequestCreate } from './types';
+import type { EcLead, EcLeadConversionReport, EcLeadDuplicateCheck, EcLeadFollowUpFilter, EcLeadLogContact, EcOpenInvoice, EcPaged, EcRecord, EcReconciliationImportResult, EcReconciliationImportRow, EcReconciliationList, EcReceiptDocument, EcRenewalCandidate, EcRenewalReport, EcStudentRequest, EcStudentRequestCreate } from './types';
 import { useRequest } from '@abp/request';
 
 export const EC_BASE = '/api/english-center';
@@ -56,6 +56,24 @@ export function useEnglishCenterApi() {
     funnel: () => get('crm/funnel'),
     moveLeadStage: (id: string, stage: string) =>
       post(`leads/${id}/move-stage`, { stage, status: stage, newStage: stage, pipelineStage: stage }),
+    /** CRM nâng cao (B5) — khớp contract leads/*. */
+    logLeadContact: async (id: string, data: EcLeadLogContact): Promise<EcLead> => {
+      const res: any = await post(`leads/${id}/log-contact`, data);
+      return res?.result ?? res ?? {};
+    },
+    leadFollowUps: async (filter: EcLeadFollowUpFilter = 'all', mineOnly = false): Promise<EcLead[]> => {
+      const res: any = await get('leads/follow-ups', { filter, mineOnly });
+      const body = res?.result ?? res ?? {};
+      return Array.isArray(body) ? body : body.items ?? [];
+    },
+    leadConversionReport: async (): Promise<EcLeadConversionReport> => {
+      const res: any = await get('leads/conversion-report');
+      return res?.result ?? res ?? {};
+    },
+    checkLeadDuplicate: async (phone: string): Promise<EcLeadDuplicateCheck> => {
+      const res: any = await get('leads/check-duplicate', { phone });
+      return res?.result ?? res ?? {};
+    },
     convertAppointment: (id: string, data: EcRecord = {}) =>
       post(`appointments/${id}/convert-to-student`, data),
     studentOverview: (id: string) => get(`students/${id}/overview`),

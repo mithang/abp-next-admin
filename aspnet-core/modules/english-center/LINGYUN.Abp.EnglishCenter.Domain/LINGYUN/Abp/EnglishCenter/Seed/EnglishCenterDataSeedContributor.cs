@@ -1,3 +1,4 @@
+using LINGYUN.Abp.EnglishCenter.Crm;
 using LINGYUN.Abp.EnglishCenter.Reconciliation;
 using Microsoft.Extensions.Options;
 using OpenIddict.Abstractions;
@@ -338,6 +339,19 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
         return entity;
     }
 
+    /// <summary>Demo seed: lùi CreationTime để SLA/báo cáo chuyển đổi có dữ
+    /// liệu thật (setter protected nên dùng reflection, lỗi thì bỏ qua).</summary>
+    private static T BackdateCreation<T>(T entity, DateTime creationTime) where T : EcEntity
+    {
+        try
+        {
+            typeof(T).GetProperty(nameof(EcEntity.CreationTime))
+                ?.GetSetMethod(nonPublic: true)?.Invoke(entity, [creationTime]);
+        }
+        catch { /* giữ CreationTime mặc định */ }
+        return entity;
+    }
+
     private async Task SeedDemoDataAsync(BranchProfile branch1, BranchProfile branch2)
     {
         var today = Clock.Now.Date;
@@ -346,6 +360,7 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
         var student2User = await GetOrCreateUserAsync("student2", "Lê Hoàng Nam", EnglishCenterRoles.Student, branch1.OrganizationUnitId);
         var parentUser = await GetOrCreateUserAsync("parent1", "Trần Thị Lan", EnglishCenterRoles.Parent, branch1.OrganizationUnitId);
         var consultantUser = await GetOrCreateUserAsync("consultant1", "Phạm Thu Hằng", EnglishCenterRoles.Consultant, branch1.OrganizationUnitId);
+        var consultant2User = await GetOrCreateUserAsync("consultant2", "Nguyễn Quốc Bảo", EnglishCenterRoles.Consultant, branch2.OrganizationUnitId);
         await GetOrCreateUserAsync("accountant1", "Vũ Đức Kế", EnglishCenterRoles.Accountant, branch1.OrganizationUnitId);
 
         var teacher = await GetOrCreateAsync(
@@ -507,22 +522,67 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
         }
         await SeedQuestionsAsync(courses, chapters);
 
-        // CRM: lead mọi trạng thái + lịch hẹn
-        var leadNames = new[] { "Đỗ Văn An", "Bùi Thị Bình", "Hoàng Văn Cường", "Ngô Thị Dung", "Đặng Văn Em", "Lý Thị Phương", "Trịnh Văn Giang" };
-        for (var i = 0; i < EnglishCenterConsts.LeadStages.Length; i++)
+        // CRM (B5): 12 lead đa nguồn chuẩn, đủ trạng thái; có follow-up quá
+        // hạn/hôm nay/sắp tới, SLA đạt/trễ và tư vấn phụ trách khác nhau để
+        // màn CRM + báo cáo chuyển đổi có dữ liệu thật khi DB trống.
+        // GetOrCreate theo Phone: DB cũ giữ nguyên lead đã có, chỉ thêm lead mới.
+        var seedNow = Clock.Now;
+        // (tên, nguồn, trạng thái, cơ sở 1/2, tư vấn 1/2/0=chưa phân công,
+        //  tạo cách đây giờ, liên hệ đầu sau phút (null=chưa), số lần liên hệ,
+        //  follow-up lệch ngày (null=không hẹn, 0=hôm nay))
+        var leadSeeds = new (string Name, string Source, string Stage, int Branch, int Assignee,
+            double CreatedHoursAgo, double? FirstContactAfterMinutes, int Attempts, double? FollowUpInDays)[]
         {
-            var stage = EnglishCenterConsts.LeadStages[i];
-            var phone = $"094000000{i}";
+            ("Đỗ Văn An", "Facebook", "New", 1, 1, 50, null, 0, -1),          // SLA trễ + follow-up quá hạn
+            ("Bùi Thị Bình", "Zalo", "New", 1, 1, 3.5, null, 0, null),        // SLA sắp đến hạn
+            ("Hoàng Văn Cường", "TikTok", "New", 2, 0, 1, null, 0, 2),        // SLA đang chờ, chưa phân công
+            ("Ngô Thị Dung", "Facebook", "Contacted", 1, 1, 72, 25, 2, 0),    // follow-up hôm nay
+            ("Đặng Văn Em", "Referral", "Contacted", 2, 2, 96, 90, 3, -2),    // follow-up quá hạn
+            ("Lý Thị Phương", "Website", "Contacted", 1, 2, 30, 320, 1, 1),   // liên hệ đầu trễ SLA
+            ("Trịnh Văn Giang", "Hotline", "PlacementBooked", 1, 1, 120, 15, 2, 0),
+            ("Vũ Thị Hạnh", "Google", "Trial", 2, 2, 144, 45, 4, 3),
+            ("Phan Văn Khánh", "Facebook", "Negotiating", 1, 1, 168, 60, 5, 1),
+            ("Tạ Thị Lan", "Zalo", "Enrolled", 2, 2, 240, 20, 3, null),
+            ("Chu Văn Minh", "Referral", "Enrolled", 1, 1, 336, 35, 2, null),
+            ("Đinh Thị Nga", "WalkIn", "Lost", 2, 0, 192, 180, 2, null)
+        };
+        for (var i = 0; i < leadSeeds.Length; i++)
+        {
+            var seed = leadSeeds[i];
+            var phone = $"09400000{i:00}";
+            var createdAt = seedNow.AddHours(-seed.CreatedHoursAgo);
+            var firstContactedAt = seed.FirstContactAfterMinutes.HasValue
+                ? createdAt.AddMinutes(seed.FirstContactAfterMinutes.Value) : (DateTime?)null;
             await GetOrCreateAsync(
                 () => Repo<Lead>().FirstOrDefaultAsync(x => x.Phone == phone),
-                () => new Lead(GuidGenerator.Create(), _currentTenant.Id)
+                () => BackdateCreation(new Lead(GuidGenerator.Create(), _currentTenant.Id)
                 {
-                    FullName = leadNames[i], Phone = phone, Email = $"lead{i}@example.local",
-                    Source = i % 3 == 0 ? "Facebook" : i % 3 == 1 ? "Giới thiệu" : "Website",
-                    Stage = stage, BranchId = branch1.Id, CourseId = courses[1].Id,
-                    AssignedToUserId = consultantUser.Id, Note = $"Lead demo trạng thái {stage}",
-                    ExpectedStartDate = today.AddDays(7 + i)
-                });
+                    FullName = seed.Name, Phone = phone,
+                    NormalizedPhone = LeadRules.NormalizePhone(phone),
+                    Email = $"lead{i}@example.local",
+                    Source = seed.Source, Stage = seed.Stage,
+                    BranchId = seed.Branch == 1 ? branch1.Id : branch2.Id,
+                    CourseId = courses[seed.Branch].Id,
+                    AssignedToUserId = seed.Assignee switch
+                    {
+                        1 => consultantUser.Id,
+                        2 => consultant2User.Id,
+                        _ => null
+                    },
+                    Note = $"Lead demo trạng thái {seed.Stage} (nguồn {LeadRules.SourceLabelVi(seed.Source)})",
+                    ExpectedStartDate = today.AddDays(7 + i),
+                    FirstContactedAt = firstContactedAt,
+                    LastContactedAt = firstContactedAt?.AddHours(Math.Max(0, seed.Attempts - 1) * 5),
+                    ContactAttempts = seed.Attempts,
+                    NextFollowUpAt = seed.FollowUpInDays.HasValue
+                        ? (seed.FollowUpInDays.Value == 0
+                            ? today.AddHours(15)
+                            : seedNow.AddDays(seed.FollowUpInDays.Value))
+                        : null,
+                    FollowUpNote = seed.FollowUpInDays.HasValue
+                        ? "Gọi lại tư vấn lộ trình và lịch học thử" : null,
+                    LostReason = seed.Stage == "Lost" ? "Chưa sắp xếp được thời gian" : null
+                }, createdAt));
         }
         await GetOrCreateAsync(
             () => Repo<Appointment>().FirstOrDefaultAsync(x => x.Phone == "0955555555"),
@@ -635,13 +695,16 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
         // Lead đã chuyển đổi gắn tư vấn phụ trách để báo cáo gia hạn theo tư vấn có dữ liệu.
         await GetOrCreateAsync(
             () => Repo<Lead>().FirstOrDefaultAsync(x => x.ConvertedStudentId == student1.Id),
-            () => new Lead(GuidGenerator.Create(), _currentTenant.Id)
+            () => BackdateCreation(new Lead(GuidGenerator.Create(), _currentTenant.Id)
             {
                 FullName = student1.FullName, Phone = student1.GuardianPhone ?? "0933333333",
-                Source = "Giới thiệu", Stage = "Enrolled", BranchId = branch1.Id, CourseId = courses[1].Id,
+                NormalizedPhone = LeadRules.NormalizePhone(student1.GuardianPhone ?? "0933333333"),
+                Source = "Referral", Stage = "Enrolled", BranchId = branch1.Id, CourseId = courses[1].Id,
                 AssignedToUserId = consultantUser.Id, ConvertedStudentId = student1.Id,
-                Note = "Lead demo đã chuyển đổi thành học viên HV001"
-            });
+                Note = "Lead demo đã chuyển đổi thành học viên HV001",
+                FirstContactedAt = Clock.Now.AddDays(-13).AddMinutes(40),
+                LastContactedAt = Clock.Now.AddDays(-12), ContactAttempts = 3
+            }, Clock.Now.AddDays(-13)));
 
         var sessions = await SeedSessionsAsync(class1);
         await SeedSessionsAsync(class2);

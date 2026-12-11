@@ -8,6 +8,7 @@ public static class EnglishCenterConsts
     public const string DbSchema = null!;
     public const string ConnectionStringName = "Default";
     public static readonly string[] CefrLevels = ["A1", "A2", "B1", "B2", "C1", "C2"];
+    public static readonly string[] LeadSources = ["Facebook", "Zalo", "Website", "Referral", "WalkIn", "Hotline", "Google", "TikTok", "Other"];
     public static readonly string[] LeadStages = ["New", "Contacted", "PlacementBooked", "Trial", "Negotiating", "Enrolled", "Lost"];
     public static readonly string[] AttendanceStatuses = ["Present", "Late", "Online", "AbsentExcused", "AbsentUnexcused"];
     public static readonly string[] QuestionTypes =
@@ -49,6 +50,7 @@ public static class EnglishCenterErrorCodes
     public const string StudentRequestInvalid = Namespace + ":StudentRequestInvalid";
     public const string StudentRequestDuplicatePending = Namespace + ":StudentRequestDuplicatePending";
     public const string StudentRequestNotPending = Namespace + ":StudentRequestNotPending";
+    public const string DuplicateLeadPhone = Namespace + ":DuplicateLeadPhone";
     public const string ClassFull = Namespace + ":ClassFull";
 }
 

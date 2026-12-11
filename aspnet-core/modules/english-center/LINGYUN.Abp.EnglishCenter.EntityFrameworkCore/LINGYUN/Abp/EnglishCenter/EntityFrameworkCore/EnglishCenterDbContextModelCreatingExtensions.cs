@@ -72,6 +72,11 @@ public static class EnglishCenterDbContextModelCreatingExtensions
             b.HasIndex(x => x.CourseId);
             b.Property(x => x.Note).HasMaxLength(4000);
             b.Property(x => x.LostReason).HasMaxLength(512);
+            b.Property(x => x.NormalizedPhone).HasMaxLength(64);
+            b.HasIndex(x => x.NormalizedPhone);
+            b.Property(x => x.FollowUpNote).HasMaxLength(2000);
+            b.HasIndex(x => x.NextFollowUpAt);
+            b.HasIndex(x => x.AssignedToUserId);
         });
 
         builder.Entity<Appointment>(b =>

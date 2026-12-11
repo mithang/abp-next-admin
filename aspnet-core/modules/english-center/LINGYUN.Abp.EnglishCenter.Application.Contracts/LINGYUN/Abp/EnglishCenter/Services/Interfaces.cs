@@ -33,6 +33,10 @@ public interface ILeadAppService : IEcCrudAppService<LeadDto, LeadCreateUpdateDt
 {
     Task<LeadDto> MoveStageAsync(Guid id, MoveStageDto input);
     Task<FunnelDto> GetFunnelAsync(EcListInput input);
+    Task<LeadDto> LogContactAsync(Guid id, LogLeadContactDto input);
+    Task<ListResultDto<LeadDto>> GetFollowUpsAsync(GetLeadFollowUpsInput input);
+    Task<LeadConversionReportDto> GetConversionReportAsync(GetLeadConversionReportInput input);
+    Task<LeadDuplicateCheckDto> CheckDuplicateAsync(string phone);
 }
 public interface IAppointmentAppService : IEcCrudAppService<AppointmentDto, AppointmentCreateUpdateDto>
 {

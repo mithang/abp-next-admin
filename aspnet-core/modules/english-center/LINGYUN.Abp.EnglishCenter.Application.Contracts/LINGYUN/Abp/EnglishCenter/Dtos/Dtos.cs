@@ -125,6 +125,17 @@ public class LeadDto : AuditedEntityDto<Guid>
     public Guid? ConvertedStudentId { get; set; }
     public string? LostReason { get; set; }
     public string? BranchName { get; set; }
+    public string? AssignedToUserName { get; set; }
+    public string? NormalizedPhone { get; set; }
+    public DateTime? FirstContactedAt { get; set; }
+    public DateTime? LastContactedAt { get; set; }
+    public DateTime? NextFollowUpAt { get; set; }
+    public string? FollowUpNote { get; set; }
+    public int ContactAttempts { get; set; }
+    /// <summary>Hạn SLA liên hệ đầu tiên = CreationTime + 4 giờ (UTC).</summary>
+    public DateTime SlaDueAt { get; set; }
+    /// <summary>Met | Breached | DueSoon | Pending | NotApplicable.</summary>
+    public string SlaStatus { get; set; } = string.Empty;
 }
 public class LeadCreateUpdateDto
 {
@@ -140,6 +151,8 @@ public class LeadCreateUpdateDto
     public DateTime? ExpectedStartDate { get; set; }
     public Guid? ConvertedStudentId { get; set; }
     public string? LostReason { get; set; }
+    public DateTime? NextFollowUpAt { get; set; }
+    public string? FollowUpNote { get; set; }
 }
 
 public class AppointmentDto : AuditedEntityDto<Guid>
