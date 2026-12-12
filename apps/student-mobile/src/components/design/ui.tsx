@@ -9,12 +9,13 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
   View,
   type StyleProp,
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import { AppText as Text } from './AppText';
+import { fonts } from './fonts';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -939,14 +940,15 @@ export function Avatar({
   );
 }
 
+/** Thang chữ §5.4: tiêu đề Baloo 2, body Be Vietnam Pro (xem fonts.ts). */
 export const textStyles = {
-  h1: { color: colors.text, fontSize: 26, fontWeight: '900', letterSpacing: -0.3 } as TextStyle,
-  h2: { color: colors.text, fontSize: 20, fontWeight: '800' } as TextStyle,
-  h3: { color: colors.text, fontSize: 16.5, fontWeight: '800' } as TextStyle,
-  body: { color: colors.text, fontSize: 15, lineHeight: 21 } as TextStyle,
-  muted: { color: colors.muted, fontSize: 13.5, lineHeight: 19 } as TextStyle,
-  small: { color: colors.muted, fontSize: 12.5 } as TextStyle,
-  caption: { color: colors.faint, fontSize: 11.5, fontWeight: '700', letterSpacing: 0.6 } as TextStyle,
+  h1: { color: colors.text, fontSize: 26, fontWeight: '900', fontFamily: fonts.display, letterSpacing: -0.3 } as TextStyle,
+  h2: { color: colors.text, fontSize: 20, fontWeight: '800', fontFamily: fonts.display } as TextStyle,
+  h3: { color: colors.text, fontSize: 16.5, fontWeight: '800', fontFamily: fonts.display } as TextStyle,
+  body: { color: colors.text, fontSize: 15, lineHeight: 21, fontFamily: fonts.body } as TextStyle,
+  muted: { color: colors.muted, fontSize: 13.5, lineHeight: 19, fontFamily: fonts.body } as TextStyle,
+  small: { color: colors.muted, fontSize: 12.5, fontFamily: fonts.body } as TextStyle,
+  caption: { color: colors.faint, fontSize: 11.5, fontWeight: '700', fontFamily: fonts.bodyBold, letterSpacing: 0.6 } as TextStyle,
 };
 
 const styles = StyleSheet.create({

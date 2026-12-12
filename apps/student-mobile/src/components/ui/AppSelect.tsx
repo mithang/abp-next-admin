@@ -3,6 +3,7 @@ import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { VStack } from '@/components/ui/vstack';
 import { Text } from '@/components/ui/text';
+import { fonts } from '../design/fonts';
 
 export interface AppSelectOption {
   value: string;
@@ -116,7 +117,7 @@ export function AppSelect({
               placeholder={t('appSelect.search')}
               autoCapitalize="none"
               testID={testID ? `${testID}-search` : undefined}
-              style={{ paddingHorizontal: 12, paddingVertical: 10 }}
+              style={{ paddingHorizontal: 12, paddingVertical: 10, fontFamily: fonts.body }}
             />
           ) : null}
           <ScrollView style={{ maxHeight: 240 }}>

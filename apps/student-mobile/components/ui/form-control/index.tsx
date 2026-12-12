@@ -112,7 +112,7 @@ const formControlLabelTextStyle = tva({
 });
 
 const formControlLabelAstrickStyle = tva({
-  base: 'font-medium text-foreground text-base',
+  base: 'font-medium text-foreground text-base font-body',
   variants: {
     isTruncated: {
       true: 'web:truncate',

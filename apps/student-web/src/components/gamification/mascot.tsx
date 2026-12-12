@@ -1,24 +1,36 @@
 import { cn } from '@/lib/utils';
 
 /**
- * Mascot "Miu Miu" — sinh vật biển đêm sao vẽ bằng SVG thuần (không asset ngoài).
+ * Mascot "Kiko" — cáo nhỏ cam ấm, khăn quàng xanh sky, tai to, mắt đen to,
+ * má hồng (spec UIUX-STUDENT-REDESIGN.md §4.1), vẽ bằng SVG thuần.
  * Dùng ở home, lesson feedback, empty/error, login, kết quả.
  * mood: happy | cheer | sad | sleep | think
+ *
+ * NGUỒN SỰ THẬT PATH DATA DÙNG CHUNG: apps/student-mobile/src/components/design/Mascot.tsx
+ * (viewBox 0 0 120 120). Web và mobile copy cùng path data, không shared package —
+ * sửa hình Kiko thì sửa cả hai file, giữ nguyên chuỗi `d` khớp nhau.
+ * Khác biệt có chủ đích phía web: (1) thêm khăn quàng sky (2 path cuối phần thân)
+ * vì mobile chưa có khăn; (2) palette mặc định là cáo cam ấm + khăn sky theo spec
+ * (mobile mặc định teal, chưa đúng spec — vòng sau nên đồng bộ phía mobile);
+ * (3) không port accessory crown/leaf/headphones và mood love vì API web không có.
  */
 export type MascotMood = 'happy' | 'cheer' | 'sad' | 'sleep' | 'think';
 
-const BODY: Record<string, [string, string]> = {
-  aqua: ['#38bdf8', '#0ea5e9'],
-  mint: ['#34d399', '#059669'],
-  violet: ['#a78bfa', '#7c3aed'],
-  coral: ['#fb923c', '#ea580c'],
-  rose: ['#fb7185', '#e11d48'],
-  gold: ['#fcd34d', '#d97706'],
+// [sáng, đậm, tai trong, khăn sáng, khăn đậm] — map variant web sang palette mobile gần nhất:
+// aqua→blue, mint→teal, violet→violet, rose→pink, gold→amber;
+// coral giữ cam ấm web cũ làm màu mặc định Kiko theo spec (mobile không có variant cam).
+const BODY: Record<string, [string, string, string, string, string]> = {
+  aqua: ['#7DD3FC', '#2563EB', '#BAE6FD', '#FB923C', '#EA580C'],
+  mint: ['#5EEAD4', '#14B8A6', '#99F6E4', '#38BDF8', '#0284C7'],
+  violet: ['#C4B5FD', '#8B5CF6', '#DDD6FE', '#38BDF8', '#0284C7'],
+  coral: ['#FB923C', '#EA580C', '#FED7AA', '#38BDF8', '#0284C7'],
+  rose: ['#F9A8D4', '#EC4899', '#FBCFE8', '#38BDF8', '#0284C7'],
+  gold: ['#FCD34D', '#F59E0B', '#FDE68A', '#38BDF8', '#0284C7'],
 };
 
 export function Mascot({
   mood = 'happy',
-  variant = 'aqua',
+  variant = 'coral',
   className,
   title,
 }: {
@@ -27,11 +39,12 @@ export function Mascot({
   className?: string;
   title?: string;
 }) {
-  const [light, deep] = BODY[variant] ?? ['#38bdf8', '#0ea5e9'];
+  const [light, deep, inner, scarf, scarfDeep] =
+    BODY[variant] ?? (['#FB923C', '#EA580C', '#FED7AA', '#38BDF8', '#0284C7'] as const);
   const uid = `${variant}-${mood}`;
   return (
     <svg
-      viewBox="0 0 200 190"
+      viewBox="0 0 120 120"
       role={title ? 'img' : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : true}
@@ -42,91 +55,89 @@ export function Mascot({
           <stop offset="0%" stopColor={light} />
           <stop offset="100%" stopColor={deep} />
         </linearGradient>
-        <radialGradient id={`belly-${uid}`} cx="0.5" cy="0.35" r="0.8">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
-          <stop offset="100%" stopColor="#dbeafe" stopOpacity="0.85" />
-        </radialGradient>
       </defs>
 
-      {/* vây / tai */}
-      <path d="M38 78 Q8 62 14 34 Q40 38 52 62 Z" fill={deep} opacity="0.9" />
-      <path d="M162 78 Q192 62 186 34 Q160 38 148 62 Z" fill={deep} opacity="0.9" />
-      {/* ăng-ten sao */}
-      <path d="M100 34 Q100 16 112 10" stroke={deep} strokeWidth="6" fill="none" strokeLinecap="round" />
-      <path
-        d="M118 2 l3.2 7.4 8 .8 -6 5.4 1.8 7.8 -7 -4.2 -7 4.2 1.8-7.8 -6-5.4 8-.8 Z"
-        fill="#fcd34d"
-        stroke="#d97706"
-        strokeWidth="1.5"
-      />
-      {/* thân */}
-      <path
-        d="M100 30 C142 30 168 62 168 104 C168 148 140 176 100 176 C60 176 32 148 32 104 C32 62 58 30 100 30 Z"
-        fill={`url(#body-${uid})`}
-      />
-      {/* đốm sáng */}
-      <circle cx="58" cy="72" r="5" fill="#fff" opacity="0.35" />
-      <circle cx="146" cy="88" r="4" fill="#fff" opacity="0.3" />
-      <circle cx="132" cy="52" r="3" fill="#fff" opacity="0.4" />
-      {/* bụng */}
-      <ellipse cx="100" cy="140" rx="40" ry="32" fill={`url(#belly-${uid})`} />
-      {/* tay */}
-      {mood === 'cheer' ? (
-        <>
-          <path d="M36 118 Q14 104 16 82" stroke={deep} strokeWidth="13" fill="none" strokeLinecap="round" />
-          <path d="M164 118 Q186 104 184 82" stroke={deep} strokeWidth="13" fill="none" strokeLinecap="round" />
-        </>
-      ) : (
-        <>
-          <path d="M36 122 Q20 132 24 148" stroke={deep} strokeWidth="13" fill="none" strokeLinecap="round" />
-          <path d="M164 122 Q180 132 176 148" stroke={deep} strokeWidth="13" fill="none" strokeLinecap="round" />
-        </>
-      )}
+      {/* đuôi cong */}
+      <path d="M92 92q22-4 18-26-14 12-24 10 8 8 6 16Z" fill={deep} opacity="0.85" />
+      <path d="M104 74q6-3 6-8-6 4-10 4 3 2 4 4Z" fill="#FFF7E6" />
+      {/* tai */}
+      <path d="M30 38 24 10l26 14Z" fill={`url(#body-${uid})`} />
+      <path d="M90 38l6-28-26 14Z" fill={`url(#body-${uid})`} />
+      <path d="M32 31 29 17l14 8Z" fill={inner} />
+      <path d="M88 31l3-14-14 8Z" fill={inner} />
+      {/* thân tròn */}
+      <ellipse cx="60" cy="66" rx="38" ry="40" fill={`url(#body-${uid})`} />
+      {/* bụng/mõm kem */}
+      <ellipse cx="60" cy="84" rx="22" ry="19" fill="#FFF7E6" />
+      <ellipse cx="60" cy="70" rx="17" ry="12" fill="#FFF7E6" opacity="0.9" />
       {/* má hồng */}
-      <ellipse cx="56" cy="112" rx="11" ry="7" fill="#fda4af" opacity="0.75" />
-      <ellipse cx="144" cy="112" rx="11" ry="7" fill="#fda4af" opacity="0.75" />
+      <ellipse cx="33" cy="70" rx="7" ry="4.5" fill="#FDA4AF" opacity="0.85" />
+      <ellipse cx="87" cy="70" rx="7" ry="4.5" fill="#FDA4AF" opacity="0.85" />
       {/* mắt theo mood */}
-      {mood === 'sleep' ? (
-        <>
-          <path d="M58 96 Q70 104 82 96" stroke="#0b1020" strokeWidth="5" fill="none" strokeLinecap="round" />
-          <path d="M118 96 Q130 104 142 96" stroke="#0b1020" strokeWidth="5" fill="none" strokeLinecap="round" />
-          <text x="152" y="52" fontSize="26" fontWeight="900" fill="#93a3d4">z</text>
-          <text x="166" y="34" fontSize="19" fontWeight="900" fill="#93a3d4">z</text>
-        </>
-      ) : mood === 'cheer' ? (
-        <>
-          <path d="M56 100 Q70 84 84 100" stroke="#0b1020" strokeWidth="6" fill="none" strokeLinecap="round" />
-          <path d="M116 100 Q130 84 144 100" stroke="#0b1020" strokeWidth="6" fill="none" strokeLinecap="round" />
-        </>
-      ) : (
-        <>
-          <ellipse cx="70" cy="94" rx="10" ry={mood === 'sad' ? 9 : 13} fill="#0b1020" />
-          <ellipse cx="130" cy="94" rx="10" ry={mood === 'sad' ? 9 : 13} fill="#0b1020" />
-          <circle cx="74" cy="88" r="3.6" fill="#fff" />
-          <circle cx="134" cy="88" r="3.6" fill="#fff" />
-          {mood === 'sad' ? (
-            <>
-              <path d="M56 74 L82 82" stroke="#0b1020" strokeWidth="5" strokeLinecap="round" />
-              <path d="M144 74 L118 82" stroke="#0b1020" strokeWidth="5" strokeLinecap="round" />
-            </>
-          ) : null}
-          {mood === 'think' ? (
-            <path d="M56 76 Q70 68 84 76" stroke="#0b1020" strokeWidth="5" fill="none" strokeLinecap="round" />
-          ) : null}
-        </>
-      )}
-      {/* miệng */}
       {mood === 'cheer' ? (
-        <path d="M82 116 Q100 140 118 116 Q100 126 82 116 Z" fill="#7f1d1d" />
+        <>
+          <path d="M38 58q6-7 12 0" stroke="#0B2233" strokeWidth="4" fill="none" strokeLinecap="round" />
+          <path d="M70 58q6-7 12 0" stroke="#0B2233" strokeWidth="4" fill="none" strokeLinecap="round" />
+        </>
       ) : mood === 'sad' ? (
-        <path d="M86 128 Q100 116 114 128" stroke="#0b1020" strokeWidth="5" fill="none" strokeLinecap="round" />
+        <>
+          <circle cx="44" cy="60" r="4.5" fill="#0B2233" />
+          <circle cx="76" cy="60" r="4.5" fill="#0B2233" />
+          <path d="M36 50l14 4M84 50l-14 4" stroke="#0B2233" strokeWidth="3.5" strokeLinecap="round" />
+        </>
       ) : mood === 'sleep' ? (
-        <circle cx="100" cy="120" r="6" fill="#0b1020" opacity="0.8" />
+        <>
+          <path d="M37 59q7 5 14 0" stroke="#0B2233" strokeWidth="4" fill="none" strokeLinecap="round" />
+          <path d="M69 59q7 5 14 0" stroke="#0B2233" strokeWidth="4" fill="none" strokeLinecap="round" />
+          <path d="M88 30h9l-9 9h9" stroke="#9AA8CF" strokeWidth="3.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </>
       ) : mood === 'think' ? (
-        <path d="M88 122 Q100 118 112 122" stroke="#0b1020" strokeWidth="5" fill="none" strokeLinecap="round" />
+        <>
+          <circle cx="46" cy="58" r="5" fill="#0B2233" />
+          <circle cx="78" cy="58" r="5" fill="#0B2233" />
+          <circle cx="47.8" cy="56.2" r="1.7" fill="#FFFFFF" />
+          <circle cx="79.8" cy="56.2" r="1.7" fill="#FFFFFF" />
+          <path d="M36 49q8-4 15-1M69 48q8-3 15 1" stroke="#0B2233" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+        </>
       ) : (
-        <path d="M84 114 Q100 130 116 114" stroke="#0b1020" strokeWidth="5.5" fill="none" strokeLinecap="round" />
+        <>
+          <circle cx="44" cy="58" r="5.5" fill="#0B2233" />
+          <circle cx="76" cy="58" r="5.5" fill="#0B2233" />
+          <circle cx="46" cy="56" r="1.9" fill="#FFFFFF" />
+          <circle cx="78" cy="56" r="1.9" fill="#FFFFFF" />
+        </>
       )}
+      {/* mũi */}
+      <path d="M56.5 66h7l-3.5 4Z" fill="#0B2233" />
+      {/* miệng theo mood */}
+      {mood === 'cheer' ? (
+        <path d="M50 72q10 10 20 0q-2 10-10 10t-10-10Z" fill="#0B2233" />
+      ) : mood === 'sad' ? (
+        <path d="M51 79q9-6 18 0" stroke="#0B2233" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+      ) : mood === 'sleep' ? (
+        <circle cx="60" cy="75" r="3.4" fill="#0B2233" />
+      ) : mood === 'think' ? (
+        <path d="M53 76h14" stroke="#0B2233" strokeWidth="3.5" strokeLinecap="round" />
+      ) : (
+        <path d="M50 71q10 9 20 0" stroke="#0B2233" strokeWidth="4" fill="none" strokeLinecap="round" />
+      )}
+      {/* khăn quàng sky theo spec §4.1 (web bổ sung, mobile chưa có) */}
+      <path d="M28 92q32 12 64 0l0 8q-32 12-64 0Z" fill={scarf} />
+      <path d="M78 98l10 0-2 16-10-2Z" fill={scarfDeep} />
+      {/* tay */}
+      <ellipse cx="24" cy="82" rx="7" ry="10" fill={deep} transform="rotate(18 24 82)" />
+      <ellipse cx="96" cy="82" rx="7" ry="10" fill={deep} transform="rotate(-18 96 82)" />
+      {/* chân */}
+      <ellipse cx="44" cy="107" rx="10" ry="5.5" fill={deep} />
+      <ellipse cx="76" cy="107" rx="10" ry="5.5" fill={deep} />
+      {/* sao nhỏ trên đầu (accessory mặc định phía mobile) */}
+      <path
+        d="M60 14l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7L60 14Z"
+        fill="#FFC531"
+        stroke="#B45309"
+        strokeWidth="1"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -134,7 +145,7 @@ export function Mascot({
 /** Bong bóng thoại của mascot. */
 export function MascotBubble({
   mood = 'happy',
-  variant = 'aqua',
+  variant = 'coral',
   children,
   mascotClassName = 'size-20',
   className,
@@ -158,8 +169,8 @@ export function MascotBubble({
 /** Chọn màu thú cưng theo mã/loại từ API để mỗi pet có nhận diện riêng. */
 export function petVariant(seed: string | undefined): keyof typeof BODY {
   const keys = Object.keys(BODY) as (keyof typeof BODY)[];
-  if (!seed) return 'aqua';
+  if (!seed) return 'coral';
   let hash = 0;
   for (let i = 0; i < seed.length; i += 1) hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
-  return keys[hash % keys.length] ?? 'aqua';
+  return keys[hash % keys.length] ?? 'coral';
 }

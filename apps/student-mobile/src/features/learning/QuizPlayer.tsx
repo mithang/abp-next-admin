@@ -4,10 +4,11 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from 'react-native';
+import { AppText as Text } from '../../components/design/AppText';
+import { fonts } from '../../components/design/fonts';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import {
@@ -1284,6 +1285,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     color: colors.text,
     fontSize: 16,
+    fontFamily: fonts.bodyMedium,
     padding: 14,
     textAlignVertical: 'top',
   },

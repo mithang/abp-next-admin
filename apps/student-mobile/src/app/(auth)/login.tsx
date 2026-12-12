@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import * as AuthSession from 'expo-auth-session';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { AppText as Text } from '../../components/design/AppText';
 import { useTranslation } from 'react-i18next';
 import {
   Card,

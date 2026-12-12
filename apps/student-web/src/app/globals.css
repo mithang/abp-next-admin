@@ -36,8 +36,13 @@
   --color-gem-500: #8b5cf6;
   --color-sky-accent: #38bdf8;
 
-  --font-sans: ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  /* §5.4: Be Vietnam Pro là font body/UI chính, Baloo 2 là font display
+     (tiêu đề/nút/số HUD). Biến --font-be-vietnam/--font-baloo do next/font
+     gắn trên <html> ở [locale]/layout.tsx; stack hệ thống chỉ còn là fallback. */
+  --font-sans: var(--font-be-vietnam), ui-sans-system, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-display: var(--font-baloo), var(--font-be-vietnam), ui-sans-system,
+    system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   --radius-card: 1.75rem;
   --shadow-pop: 0 18px 44px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.06);
@@ -60,6 +65,26 @@ body {
   font-family: var(--font-sans);
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * Phủ font display Baloo 2 (§5.4) theo cách ít xâm lấn nhất:
+ * - h1/h2/h3: mọi tiêu đề màn hình + SectionTitle dùng chung.
+ * - .tabular-nums: quy ước hiện tại của codebase — mọi số HUD/chỉ số
+ *   (streak/tim/sao/linh thạch/XP, %, KPI) đều gắn tabular-nums.
+ * Nút CTA chính phủ qua component Button (font-display trong button.tsx);
+ * nút đáp án/chip/tab thô cố ý giữ Be Vietnam Pro theo thang chữ §5.4.
+ */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-family: var(--font-display);
+  }
 }
 
 body::before {

@@ -185,7 +185,7 @@ export function StatCard({
     >
       <IconTile icon={Icon} tone={tone} className="size-11" iconClassName="size-6" />
       <div className="min-w-0">
-        <p className="truncate text-2xl font-black leading-none tracking-tight">
+        <p className="truncate font-display text-2xl font-black leading-none tracking-tight">
           {value}
           {suffix ? <span className="ml-1 text-sm font-bold text-ink-400">{suffix}</span> : null}
         </p>

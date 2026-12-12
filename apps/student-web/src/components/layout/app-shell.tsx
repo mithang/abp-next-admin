@@ -132,7 +132,7 @@ function StatsBar() {
           key={stat.label}
           title={stat.label}
           className={cn(
-            'flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-sm font-black tabular-nums backdrop-blur',
+            'flex items-center gap-1 rounded-full border px-2 py-1.5 text-sm font-black tabular-nums backdrop-blur sm:gap-1.5 sm:px-2.5',
             stat.ring,
           )}
         >

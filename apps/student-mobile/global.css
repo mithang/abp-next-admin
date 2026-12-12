@@ -46,6 +46,15 @@
 }
 
 @theme inline {
+  /* Typography §5.4: tên family khớp key useFonts ở root layout +
+     token src/components/design/fonts.ts. font-sans/body = Be Vietnam
+     Pro, display/heading = Baloo 2. Mỗi weight là file riêng nên
+     class font-* ở đây chỉ chọn họ mặc định; weight chính xác do
+     AppText map theo fontWeight. */
+  --font-sans: BeVietnamPro_400Regular;
+  --font-body: BeVietnamPro_400Regular;
+  --font-display: Baloo2_800ExtraBold;
+  --font-heading: Baloo2_800ExtraBold;
   --color-primary: rgb(var(--primary));
   --color-primary-foreground: rgb(var(--primary-foreground));
   --color-card: rgb(var(--card));

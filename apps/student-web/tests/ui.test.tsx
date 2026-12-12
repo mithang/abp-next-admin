@@ -21,8 +21,11 @@ import { StarsRow, XpRing } from '@/components/gamification/widgets';
 
 describe('Gamification widgets', () => {
   it('Mascot render SVG có nhãn', () => {
-    const { container } = render(<Mascot mood="cheer" title="Miu Miu" />);
-    expect(container.querySelector('svg[aria-label="Miu Miu"]')).toBeTruthy();
+    const { container } = render(<Mascot mood="cheer" title="Kiko" />);
+    const svg = container.querySelector('svg[aria-label="Kiko"]');
+    expect(svg).toBeTruthy();
+    // Path data dùng chung với mobile Mascot.tsx: cùng viewBox 0 0 120 120.
+    expect(svg?.getAttribute('viewBox')).toBe('0 0 120 120');
   });
 
   it('XpRing và StarsRow có aria đúng', () => {

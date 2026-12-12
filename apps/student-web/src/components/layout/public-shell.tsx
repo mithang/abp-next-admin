@@ -20,13 +20,13 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
       </span>
       {!compact ? (
         <span className="leading-tight">
-          <span className="block text-lg font-black tracking-tight">
+          <span className="block whitespace-nowrap font-display text-lg font-black tracking-tight">
             English <span className="ec-gradient-text">Center</span>
           </span>
-          <span className="block text-xs font-bold text-ink-400">{t('tagline')}</span>
+          <span className="hidden whitespace-nowrap text-xs font-bold text-ink-400 sm:block">{t('tagline')}</span>
         </span>
       ) : (
-        <span className="hidden text-base font-black tracking-tight min-[420px]:block">
+        <span className="hidden font-display text-base font-black tracking-tight min-[420px]:block">
           English <span className="ec-gradient-text">Center</span>
         </span>
       )}
@@ -83,7 +83,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
           </nav>
           <div className="flex items-center gap-2">
             <LanguageSwitcher />
-            <Button asChild size="sm" className="h-10 px-4">
+            <Button asChild size="sm" className="h-10 px-3 sm:px-4">
               <Link href={session ? '/dashboard' : '/login'}>
                 {session ? t('dashboard') : tc('login')}
                 <ArrowRight aria-hidden />

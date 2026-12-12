@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
+import { AppText as Text } from './AppText';
 import { colors, radius } from './theme';
+import { fonts } from './fonts';
 import { Icon, type IconName } from './Icon';
 
 /** Ô nhập tối bo góc lớn, viền sáng khi focus, nhãn rõ, chạm dễ. */
@@ -67,6 +69,6 @@ const styles = StyleSheet.create({
   },
   wrapFocused: { borderColor: colors.primary },
   wrapMultiline: { alignItems: 'flex-start', paddingVertical: 6 },
-  input: { flex: 1, color: colors.text, fontSize: 15.5, paddingVertical: 13 },
+  input: { flex: 1, color: colors.text, fontSize: 15.5, fontFamily: fonts.bodyMedium, paddingVertical: 13 },
   inputMultiline: { minHeight: 96, textAlignVertical: 'top' },
 });
