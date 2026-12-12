@@ -82,7 +82,8 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
             "EnglishCenter.Gamification", "EnglishCenter.Gamification.Play", "EnglishCenter.Gamification.Manage"]);
         var play = new[] { "EnglishCenter.Learning", "EnglishCenter.Learning.Play",
             "EnglishCenter.Gamification", "EnglishCenter.Gamification.Play" };
-        var academic = Perms(["Dashboard", "Reports", "TuitionPackages", "Memberships", "Leads", "Appointments", "Renewals"])
+        var academic = Perms(["Dashboard", "TuitionPackages", "Memberships", "Leads", "Appointments", "Renewals"])
+            .Concat(Perms(["Reports"], "Create", "Edit"))
             .Concat(Perms(["Students", "Parents", "Teachers", "Courses", "CourseStages", "Units", "Chapters", "Questions",
                 "Classes", "Sessions", "Attendance", "MakeupCredits", "Lessons", "Homeworks", "Exams", "Placement",
                 "Vocabulary", "Srs", "Mastery", "Branches", "Rooms", "Shifts", "AcademicTerms", "ParentPortal"], "Create", "Edit"))
@@ -93,7 +94,8 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
             [EnglishCenterRoles.CenterAdmin] = all,
             [EnglishCenterRoles.BranchManager] = all.Where(p => !p.StartsWith("EnglishCenter.Settings") && p != "EnglishCenter.Gamification.Manage").ToList(),
             [EnglishCenterRoles.AcademicStaff] = academic,
-            [EnglishCenterRoles.Consultant] = Perms(["Dashboard", "Branches", "Courses", "TuitionPackages", "Reports", "Placement"])
+            [EnglishCenterRoles.Consultant] = Perms(["Dashboard", "Branches", "Courses", "TuitionPackages", "Placement"])
+                .Concat(Perms(["Reports"], "Create", "Edit"))
                 .Concat(Perms(["Leads", "Appointments"], "Create", "Edit", "Delete"))
                 .Concat(Perms(["Students", "Parents"], "Create"))
                 .Concat(Perms(["Renewals", "StudentRequests"], "Create", "Edit")).ToList(),

@@ -207,6 +207,12 @@ public interface IReportAppService : IApplicationService
     Task<ReportDto> GetRevenueAsync(EcListInput input);
     Task<ReportDto> GetAttendanceAsync(EcListInput input);
     Task<ReportDto> GetAtRiskAsync(EcListInput input);
+    /// <summary>Danh sách học viên nguy cơ chấm điểm (B8), chỉ Active và score &gt; 0.</summary>
+    Task<ListResultDto<AtRiskStudentDto>> GetAtRiskStudentsAsync(Guid? branchId, string? level, string? search);
+    Task<StudentCareTaskDto> CreateCareTaskAsync(CreateStudentCareTaskDto input);
+    Task<ListResultDto<StudentCareTaskDto>> GetCareTasksAsync(string? status, bool mineOnly, Guid? studentId);
+    Task<StudentCareTaskDto> UpdateCareTaskAsync(Guid id, UpdateStudentCareTaskDto input);
+    Task<GenerateStudentCareTasksResultDto> GenerateCareTasksAsync(GenerateStudentCareTasksDto? input);
 }
 public interface IAiAppService : IApplicationService
 {

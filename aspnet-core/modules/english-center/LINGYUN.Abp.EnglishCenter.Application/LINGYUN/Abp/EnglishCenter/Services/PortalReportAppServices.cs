@@ -140,7 +140,7 @@ public class DashboardAppService : EcAppServiceBase, IDashboardAppService
     }
 }
 
-public class ReportAppService : EcAppServiceBase, IReportAppService
+public partial class ReportAppService : EcAppServiceBase, IReportAppService
 {
     public ReportAppService() => LocalizationResource = typeof(Localization.EnglishCenterResource);
 

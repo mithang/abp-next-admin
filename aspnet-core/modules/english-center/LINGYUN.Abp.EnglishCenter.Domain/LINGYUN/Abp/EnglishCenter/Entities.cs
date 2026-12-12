@@ -594,6 +594,35 @@ public class StudentChangeRequest : EcEntity
     public virtual string? ExecutionNote { get; set; }
 }
 
+/// <summary>
+/// Việc chăm sóc học viên nguy cơ bỏ học (B8): tạo tay từ danh sách at-risk
+/// hoặc sinh hàng loạt theo ngưỡng; ReasonCodes phân tách ";" chống tạo trùng
+/// cùng tập lý do khi còn việc đang mở.
+/// </summary>
+public class StudentCareTask : EcEntity
+{
+    protected StudentCareTask() { }
+    public StudentCareTask(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid StudentId { get; set; }
+    public virtual string Title { get; set; } = string.Empty;
+    /// <summary>Mã lý do nguy cơ tại thời điểm tạo, phân tách ";".</summary>
+    public virtual string ReasonCodes { get; set; } = string.Empty;
+    public virtual int RiskScore { get; set; }
+    /// <summary>low | medium | high | critical</summary>
+    public virtual string RiskLevel { get; set; } = string.Empty;
+    /// <summary>Low | Normal | High | Urgent</summary>
+    public virtual string Priority { get; set; } = string.Empty;
+    /// <summary>Open | InProgress | Done | Cancelled</summary>
+    public virtual string Status { get; set; } = string.Empty;
+    public virtual Guid? AssigneeUserId { get; set; }
+    public virtual string? AssigneeName { get; set; }
+    public virtual DateTime? DueAt { get; set; }
+    public virtual string? Note { get; set; }
+    public virtual string? Outcome { get; set; }
+    public virtual DateTime? CompletedAt { get; set; }
+    public virtual Guid? CompletedByUserId { get; set; }
+}
+
 public class EcSetting : EcEntity
 {
     protected EcSetting() { }

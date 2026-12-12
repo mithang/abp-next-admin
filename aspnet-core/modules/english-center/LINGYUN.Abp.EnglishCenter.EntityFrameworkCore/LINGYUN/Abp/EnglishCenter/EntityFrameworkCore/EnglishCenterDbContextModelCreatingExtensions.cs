@@ -525,6 +525,25 @@ public static class EnglishCenterDbContextModelCreatingExtensions
             b.Property(x => x.ExecutionNote).HasMaxLength(4000);
         });
 
+        builder.Entity<StudentCareTask>(b =>
+        {
+            b.ToTable(EnglishCenterConsts.DbTablePrefix + "StudentCareTasks");
+            b.ConfigureByConvention();
+            b.HasIndex(x => x.StudentId);
+            b.Property(x => x.Title).HasMaxLength(512);
+            b.Property(x => x.ReasonCodes).HasMaxLength(1024);
+            b.Property(x => x.RiskLevel).HasMaxLength(32);
+            b.Property(x => x.Priority).HasMaxLength(32);
+            b.HasIndex(x => x.Priority);
+            b.Property(x => x.Status).HasMaxLength(32);
+            b.HasIndex(x => x.Status);
+            b.HasIndex(x => x.AssigneeUserId);
+            b.Property(x => x.AssigneeName).HasMaxLength(512);
+            b.HasIndex(x => x.DueAt);
+            b.Property(x => x.Note).HasMaxLength(4000);
+            b.Property(x => x.Outcome).HasMaxLength(4000);
+        });
+
         builder.Entity<EcSetting>(b =>
         {
             b.ToTable(EnglishCenterConsts.DbTablePrefix + "Settings");

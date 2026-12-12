@@ -304,6 +304,7 @@ public partial class SingleMigrationsDbContext :
     public DbSet<AiUsage> AiUsages { get; set; }
     public DbSet<LeaveRequest> LeaveRequests { get; set; }
     public DbSet<StudentChangeRequest> StudentChangeRequests { get; set; }
+    public DbSet<StudentCareTask> StudentCareTasks { get; set; }
     public DbSet<EcSetting> EcSettings { get; set; }
     public DbSet<ZaloMessageLog> ZaloMessageLogs { get; set; }
 

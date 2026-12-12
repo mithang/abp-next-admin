@@ -5,6 +5,7 @@ import { Alert, Button, Card, Spin, TabPane, Tabs } from 'ant-design-vue';
 import { ecErrorMessage, useEnglishCenterApi } from '../../api';
 import { useEcI18n } from '../../locales';
 import EcDataView from '../EcDataView.vue';
+import AtRiskTab from './AtRiskTab.vue';
 import ParentReportsTab from './ParentReportsTab.vue';
 
 const { t, isEn } = useEcI18n(); const api = useEnglishCenterApi();
@@ -13,7 +14,6 @@ const kinds = [
   { key: 'overview', tab: () => tx('Tổng quan', 'Overview') },
   { key: 'revenue', tab: () => tx('Doanh thu / Công nợ', 'Revenue / Debt') },
   { key: 'attendance', tab: () => tx('Chuyên cần', 'Attendance') },
-  { key: 'at-risk', tab: () => tx('Nguy cơ nghỉ học', 'Dropout risk') },
 ] as const;
 const data = ref<Record<string, any>>({}); const errors = ref<Record<string, string>>({});
 const loading = ref(false);
@@ -37,6 +37,10 @@ onMounted(load);
             <template #action><Button size="small" @click="load">{{ t('retry') }}</Button></template>
           </Alert>
           <EcDataView v-else :data="data[k.key]" />
+        </TabPane>
+        <!-- B8: nguy cơ bỏ học + việc chăm sóc, thay tab at-risk generic cũ. -->
+        <TabPane key="at-risk" :tab="tx('Nguy cơ bỏ học', 'Dropout risk')">
+          <AtRiskTab />
         </TabPane>
         <!-- B7: báo cáo phụ huynh tuần/tháng, tái dùng trang Báo cáo, không thêm menu/route. -->
         <TabPane key="parent-periodic"

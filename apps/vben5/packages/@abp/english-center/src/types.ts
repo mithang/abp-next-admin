@@ -183,3 +183,38 @@ export interface EcReceiptDocument {
   method?: string; transactionRef?: string;
   centerName?: string; branchName?: string; note?: string;
 }
+
+/** Nguy cơ bỏ học + việc chăm sóc (B8) — khớp contract reports/at-risk/*. */
+export type EcAtRiskLevel = 'low' | 'medium' | 'high' | 'critical';
+export interface EcAtRiskReason { code: string; labelVi?: string; labelEn?: string; points?: number }
+export interface EcAtRiskStudent {
+  studentId: string; studentCode?: string; fullName?: string; branchId?: string;
+  classNames?: string[]; score?: number; level?: EcAtRiskLevel | string;
+  reasons?: EcAtRiskReason[];
+  absent30?: number; attendanceRate30?: number; homeworkMissing?: number;
+  masteryAvg?: number; outstandingAmount?: number; overdueAmount?: number;
+  remainingSessions?: number; lastLearningAt?: string;
+  openTaskCount?: number; latestOpenTaskId?: string;
+}
+export type EcAtRiskTaskPriority = 'Low' | 'Normal' | 'High' | 'Urgent';
+export type EcAtRiskTaskStatus = 'Open' | 'InProgress' | 'Done' | 'Cancelled';
+export interface EcAtRiskTask {
+  id: string; studentId?: string; studentName?: string; studentCode?: string;
+  title?: string; reasonCodes?: string[]; riskScore?: number;
+  riskLevel?: EcAtRiskLevel | string; priority?: EcAtRiskTaskPriority | string;
+  status?: EcAtRiskTaskStatus | string;
+  assigneeUserId?: string; assigneeName?: string; dueAt?: string;
+  note?: string; outcome?: string; completedAt?: string; creationTime?: string;
+  alreadyExisted?: boolean;
+}
+export interface EcAtRiskTaskCreate {
+  studentId: string; title?: string; assigneeUserId?: string; assigneeName?: string;
+  dueAt?: string; priority?: EcAtRiskTaskPriority; note?: string;
+}
+export interface EcAtRiskTaskUpdate {
+  status?: EcAtRiskTaskStatus; assigneeUserId?: string; assigneeName?: string;
+  dueAt?: string; priority?: EcAtRiskTaskPriority; note?: string; outcome?: string;
+}
+export interface EcAtRiskGenerateResult {
+  createdCount?: number; skippedCount?: number; items?: EcAtRiskTask[];
+}

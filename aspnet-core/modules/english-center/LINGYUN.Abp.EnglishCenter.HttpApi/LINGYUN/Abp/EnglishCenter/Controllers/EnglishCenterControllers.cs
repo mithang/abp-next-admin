@@ -475,6 +475,23 @@ public class EnglishCenterPortalController : AbpControllerBase
     public Task<ReportDto> ReportAttendanceAsync([FromQuery] EcListInput input) => _reports.GetAttendanceAsync(input);
     [HttpGet("reports/at-risk")] [Authorize(EnglishCenterPermissions.Reports.Default)]
     public Task<ReportDto> ReportAtRiskAsync([FromQuery] EcListInput input) => _reports.GetAtRiskAsync(input);
+    [HttpGet("reports/at-risk/students")] [Authorize(EnglishCenterPermissions.Reports.Default)]
+    public Task<ListResultDto<AtRiskStudentDto>> ReportAtRiskStudentsAsync(
+        [FromQuery] Guid? branchId, [FromQuery] string? level, [FromQuery] string? search)
+        => _reports.GetAtRiskStudentsAsync(branchId, level, search);
+    [HttpPost("reports/at-risk/tasks")] [Authorize(EnglishCenterPermissions.Reports.Create)]
+    public Task<StudentCareTaskDto> CreateCareTaskAsync(CreateStudentCareTaskDto input)
+        => _reports.CreateCareTaskAsync(input);
+    [HttpGet("reports/at-risk/tasks")] [Authorize(EnglishCenterPermissions.Reports.Default)]
+    public Task<ListResultDto<StudentCareTaskDto>> CareTasksAsync(
+        [FromQuery] string? status, [FromQuery] bool mineOnly, [FromQuery] Guid? studentId)
+        => _reports.GetCareTasksAsync(status, mineOnly, studentId);
+    [HttpPut("reports/at-risk/tasks/{id}")] [Authorize(EnglishCenterPermissions.Reports.Edit)]
+    public Task<StudentCareTaskDto> UpdateCareTaskAsync(Guid id, UpdateStudentCareTaskDto input)
+        => _reports.UpdateCareTaskAsync(id, input);
+    [HttpPost("reports/at-risk/tasks/generate")] [Authorize(EnglishCenterPermissions.Reports.Create)]
+    public Task<GenerateStudentCareTasksResultDto> GenerateCareTasksAsync(GenerateStudentCareTasksDto? input)
+        => _reports.GenerateCareTasksAsync(input);
 
     [HttpGet("settings")] [Authorize(EnglishCenterPermissions.Settings.Default)]
     public Task<SettingsDto> GetSettingsAsync() => _settings.GetAsync();

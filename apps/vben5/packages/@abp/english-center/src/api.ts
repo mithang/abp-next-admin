@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { EcLead, EcLeadConversionReport, EcLeadDuplicateCheck, EcLeadFollowUpFilter, EcLeadLogContact, EcOpenInvoice, EcPaged, EcParentPeriodicReport, EcParentReportPeriod, EcRecord, EcReconciliationImportResult, EcReconciliationImportRow, EcReconciliationList, EcReceiptDocument, EcRenewalCandidate, EcRenewalReport, EcStudentRequest, EcStudentRequestCreate } from './types';
+import type { EcAtRiskGenerateResult, EcAtRiskStudent, EcAtRiskTask, EcAtRiskTaskCreate, EcAtRiskTaskUpdate, EcLead, EcLeadConversionReport, EcLeadDuplicateCheck, EcLeadFollowUpFilter, EcLeadLogContact, EcOpenInvoice, EcPaged, EcParentPeriodicReport, EcParentReportPeriod, EcRecord, EcReconciliationImportResult, EcReconciliationImportRow, EcReconciliationList, EcReceiptDocument, EcRenewalCandidate, EcRenewalReport, EcStudentRequest, EcStudentRequestCreate } from './types';
 import { useRequest } from '@abp/request';
 
 export const EC_BASE = '/api/english-center';
@@ -113,6 +113,23 @@ export function useEnglishCenterApi() {
       const res: any = await get('parent/reports/periodic', { period, studentId: studentId || undefined });
       const body = res?.result ?? res ?? {};
       return Array.isArray(body) ? body : body.items ?? [];
+    },
+    /** Nguy cơ bỏ học + việc chăm sóc (B8) — contract reports/at-risk/*. */
+    atRiskStudents: async (params?: Record<string, any>): Promise<EcPaged<EcAtRiskStudent>> =>
+      normalizePaged<EcAtRiskStudent>(await get('reports/at-risk/students', params)),
+    atRiskTasks: async (params?: Record<string, any>): Promise<EcPaged<EcAtRiskTask>> =>
+      normalizePaged<EcAtRiskTask>(await get('reports/at-risk/tasks', params)),
+    createAtRiskTask: async (data: EcAtRiskTaskCreate): Promise<EcAtRiskTask> => {
+      const res: any = await post('reports/at-risk/tasks', data);
+      return res?.result ?? res ?? {};
+    },
+    updateAtRiskTask: async (id: string, data: EcAtRiskTaskUpdate): Promise<EcAtRiskTask> => {
+      const res: any = await put(`reports/at-risk/tasks/${id}`, data);
+      return res?.result ?? res ?? {};
+    },
+    generateAtRiskTasks: async (minLevel = 'high'): Promise<EcAtRiskGenerateResult> => {
+      const res: any = await post('reports/at-risk/tasks/generate', { minLevel });
+      return res?.result ?? res ?? {};
     },
     leaderboards: (type = 'stars') => get('leaderboards', { type }),
     renewalCandidates: async (params?: Record<string, any>): Promise<EcRenewalCandidate[]> => {
