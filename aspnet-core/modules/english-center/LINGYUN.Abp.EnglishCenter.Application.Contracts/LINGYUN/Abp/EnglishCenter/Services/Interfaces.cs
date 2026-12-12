@@ -220,6 +220,8 @@ public interface IParentPortalAppService : IApplicationService
 {
     Task<ListResultDto<StudentProfileDto>> GetChildrenAsync();
     Task<ListResultDto<ParentReportDto>> GetReportsAsync();
+    /// <summary>Báo cáo định kỳ week/month (B7). studentId ngoài phạm vi quyền trả danh sách rỗng.</summary>
+    Task<ListResultDto<PeriodicParentReportDto>> GetPeriodicReportsAsync(string? period, Guid? studentId);
     Task<PagedResultDto<LeaveRequestDto>> GetLeaveRequestsAsync(EcListInput input);
     Task<LeaveRequestDto> CreateLeaveRequestAsync(LeaveRequestCreateUpdateDto input);
     Task<LeaveRequestDto> ReviewLeaveRequestAsync(Guid id, LeaveReviewDto input);

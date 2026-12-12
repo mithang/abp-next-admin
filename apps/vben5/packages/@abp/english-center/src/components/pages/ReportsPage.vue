@@ -5,11 +5,15 @@ import { Alert, Button, Card, Spin, TabPane, Tabs } from 'ant-design-vue';
 import { ecErrorMessage, useEnglishCenterApi } from '../../api';
 import { useEcI18n } from '../../locales';
 import EcDataView from '../EcDataView.vue';
+import ParentReportsTab from './ParentReportsTab.vue';
 
-const { t } = useEcI18n(); const api = useEnglishCenterApi();
+const { t, isEn } = useEcI18n(); const api = useEnglishCenterApi();
+const tx = (vi: string, en: string) => (isEn.value ? en : vi);
 const kinds = [
-  { key: 'overview', tab: 'Tổng quan' }, { key: 'revenue', tab: 'Doanh thu / Công nợ' },
-  { key: 'attendance', tab: 'Chuyên cần' }, { key: 'at-risk', tab: 'Nguy cơ nghỉ học' },
+  { key: 'overview', tab: () => tx('Tổng quan', 'Overview') },
+  { key: 'revenue', tab: () => tx('Doanh thu / Công nợ', 'Revenue / Debt') },
+  { key: 'attendance', tab: () => tx('Chuyên cần', 'Attendance') },
+  { key: 'at-risk', tab: () => tx('Nguy cơ nghỉ học', 'Dropout risk') },
 ] as const;
 const data = ref<Record<string, any>>({}); const errors = ref<Record<string, string>>({});
 const loading = ref(false);
@@ -28,11 +32,16 @@ onMounted(load);
     <template #extra><Button @click="load">{{ t('refresh') }}</Button></template>
     <Spin :spinning="loading">
       <Tabs>
-        <TabPane v-for="k in kinds" :key="k.key" :tab="k.tab">
+        <TabPane v-for="k in kinds" :key="k.key" :tab="k.tab()">
           <Alert v-if="errors[k.key]" type="error" show-icon :message="errors[k.key]">
             <template #action><Button size="small" @click="load">{{ t('retry') }}</Button></template>
           </Alert>
           <EcDataView v-else :data="data[k.key]" />
+        </TabPane>
+        <!-- B7: báo cáo phụ huynh tuần/tháng, tái dùng trang Báo cáo, không thêm menu/route. -->
+        <TabPane key="parent-periodic"
+          :tab="tx('Báo cáo phụ huynh tuần/tháng', 'Parent weekly/monthly reports')">
+          <ParentReportsTab />
         </TabPane>
       </Tabs>
     </Spin>

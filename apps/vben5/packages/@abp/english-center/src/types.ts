@@ -141,6 +141,39 @@ export interface EcStudentRequestCreate {
   fromClassId?: string; toClassId?: string; invoiceId?: string;
   requestedAmount?: number; effectiveDate?: string; resumeDate?: string;
 }
+/** Báo cáo phụ huynh tuần/tháng (B7) — khớp contract parent/reports/periodic. */
+export type EcParentReportPeriod = 'week' | 'month';
+export interface EcParentReportStudent {
+  id: string; fullName?: string; code?: string; studentCode?: string;
+  className?: string; courseName?: string; branchName?: string;
+  parentName?: string; guardianName?: string; parentPhone?: string; guardianPhone?: string;
+  [key: string]: any;
+}
+export interface EcParentReportAttendance {
+  present?: number; late?: number; online?: number;
+  absentExcused?: number; absentUnexcused?: number; total?: number; rate?: number;
+}
+export interface EcParentReportHomework {
+  submitted?: number; total?: number; rate?: number; averageScore?: number;
+}
+export interface EcParentReportLearning {
+  attemptsCompleted?: number; questionsAnswered?: number; correctCount?: number;
+  correctRate?: number; xpEarned?: number; starsEarned?: number;
+}
+export interface EcParentReportTeacherComment { date?: string; source?: string; text?: string }
+export interface EcParentPeriodicReport {
+  period?: EcParentReportPeriod | string; periodStart?: string; periodEnd?: string;
+  generatedAt?: string; student: EcParentReportStudent;
+  attendance?: EcParentReportAttendance; homework?: EcParentReportHomework;
+  learning?: EcParentReportLearning;
+  mastery?: any[]; strengths?: any[]; weaknesses?: any[];
+  teacherComments?: EcParentReportTeacherComment[];
+  outstandingAmount?: number; remainingSessions?: number;
+  upcomingSessions?: any[];
+  highlightsVi?: string[]; concernsVi?: string[]; recommendationsVi?: string[];
+  summaryVi?: string; summaryEn?: string; shareTextVi?: string;
+}
+
 /** Biên lai in/PDF (B4) — khớp contract receipts/{id}/document. */
 export interface EcReceiptDocument {
   receiptId?: string; receiptCode?: string; issuedAt?: string;

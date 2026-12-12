@@ -133,5 +133,8 @@ export const endpoints = {
   notifications: () => api.get('../notifications/my-notifilers', { maxResultCount: 50 }),
   parentChildren: () => api.get('parent/children'),
   parentReports: () => api.get('parent/reports'),
+  // Báo cáo tuần/tháng từng con (B7); studentId bỏ trống = mọi con đã liên kết.
+  parentPeriodicReports: (period: 'week' | 'month', studentId?: string) =>
+    api.get('parent/reports/periodic', { period, studentId }),
   parentLeaveRequest: (body: ApiRecord) => api.post('parent/leave-requests', body),
 };

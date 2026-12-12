@@ -502,5 +502,32 @@
     "validationSameClass": "The class to transfer to must differ from your current class.",
     "validationTransferClass": "Please select the class you want to transfer to.",
     "viewReceipt": "View receipt"
+  },
+  "periodic": {
+    "title": "Weekly/monthly report",
+    "week": "This week",
+    "month": "This month",
+    "empty": "No report for this period yet. It will appear once your child has a class or practice activity.",
+    "present": "Present",
+    "late": "Late",
+    "online": "Online",
+    "absentExcused": "Excused absence",
+    "absentUnexcused": "Unexcused absence",
+    "homeworkAvg": "Avg score",
+    "correctRate": "Correct answers",
+    "attempts": "Activities completed",
+    "xp": "XP earned",
+    "stars": "Stars earned",
+    "strengths": "Strengths",
+    "weaknesses": "Needs improvement",
+    "teacherComments": "Teacher comments",
+    "highlights": "Highlights",
+    "concerns": "Things to watch",
+    "recommendations": "Suggestions for your family",
+    "noOutstanding": "No outstanding tuition",
+    "remainingSessions": "{{count}} sessions left",
+    "nextSession": "Next class",
+    "share": "Share report",
+    "shareHint": "Send via Zalo or another app from the share sheet"
   }
 }

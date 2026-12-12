@@ -18,6 +18,10 @@ import { colors } from '../components/design/theme';
 import { Mascot } from '../components/design/Mascot';
 import { getParentChildren, getParentDashboard, getParentReports } from '../features/home/api';
 import { RENEWALS_QUERY_KEY, RenewalReminderSection } from '../features/finance/RenewalCards';
+import {
+  PERIODIC_REPORTS_QUERY_KEY,
+  PeriodicReportsSection,
+} from '../features/parent/PeriodicReports';
 import { asArray, asRecord, formatDate, formatMoney, idOf, pickNum, pickStr, titleOf } from '../lib/normalize';
 
 /** Góc phụ huynh: con liên kết, báo cáo chuyên cần/bài tập/năng lực/học phí. */
@@ -49,6 +53,7 @@ export default function ParentScreen() {
         void children.refetch();
         void reports.refetch();
         void qc.invalidateQueries({ queryKey: RENEWALS_QUERY_KEY });
+        void qc.invalidateQueries({ queryKey: PERIODIC_REPORTS_QUERY_KEY });
       }}
     >
       <FadeIn>
@@ -107,6 +112,9 @@ export default function ParentScreen() {
           })}
         </View>
       </QueryState>
+
+      {/* Báo cáo tuần/tháng từng con + chia sẻ Zalo (B7) */}
+      <PeriodicReportsSection />
 
       <SectionHeader title={t('social.parentReports')} icon="chart" />
       <QueryState

@@ -502,5 +502,32 @@
     "validationSameClass": "Lớp muốn chuyển tới phải khác lớp hiện tại.",
     "validationTransferClass": "Vui lòng chọn lớp muốn chuyển tới.",
     "viewReceipt": "Xem biên lai"
+  },
+  "periodic": {
+    "title": "Báo cáo tuần/tháng",
+    "week": "Tuần này",
+    "month": "Tháng này",
+    "empty": "Chưa có báo cáo cho kỳ này. Báo cáo sẽ xuất hiện khi con có buổi học hoặc bài luyện tập.",
+    "present": "Có mặt",
+    "late": "Đi muộn",
+    "online": "Học online",
+    "absentExcused": "Nghỉ có phép",
+    "absentUnexcused": "Nghỉ không phép",
+    "homeworkAvg": "Điểm TB",
+    "correctRate": "Câu trả lời đúng",
+    "attempts": "Bài đã hoàn thành",
+    "xp": "XP nhận được",
+    "stars": "Sao nhận được",
+    "strengths": "Điểm mạnh",
+    "weaknesses": "Cần cải thiện",
+    "teacherComments": "Nhận xét của giáo viên",
+    "highlights": "Điểm nổi bật",
+    "concerns": "Lưu ý",
+    "recommendations": "Gợi ý cho gia đình",
+    "noOutstanding": "Không nợ học phí",
+    "remainingSessions": "Còn {{count}} buổi học",
+    "nextSession": "Buổi học tới",
+    "share": "Chia sẻ báo cáo",
+    "shareHint": "Gửi qua Zalo hoặc ứng dụng khác bằng bảng chia sẻ"
   }
 }

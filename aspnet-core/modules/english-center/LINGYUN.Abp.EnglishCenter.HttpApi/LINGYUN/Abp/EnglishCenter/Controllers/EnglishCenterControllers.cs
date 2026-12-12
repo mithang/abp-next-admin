@@ -457,6 +457,9 @@ public class EnglishCenterPortalController : AbpControllerBase
     public Task<ListResultDto<StudentProfileDto>> ParentChildrenAsync() => _parent.GetChildrenAsync();
     [HttpGet("parent/reports")] [Authorize(EnglishCenterPermissions.ParentPortal.Default)]
     public Task<ListResultDto<ParentReportDto>> ParentReportsAsync() => _parent.GetReportsAsync();
+    [HttpGet("parent/reports/periodic")] [Authorize(EnglishCenterPermissions.ParentPortal.Default)]
+    public Task<ListResultDto<PeriodicParentReportDto>> ParentPeriodicReportsAsync([FromQuery] string? period, [FromQuery] Guid? studentId)
+        => _parent.GetPeriodicReportsAsync(period, studentId);
     [HttpGet("parent/leave-requests")] [Authorize(EnglishCenterPermissions.ParentPortal.Default)]
     public Task<PagedResultDto<LeaveRequestDto>> LeaveRequestsAsync([FromQuery] EcListInput input) => _parent.GetLeaveRequestsAsync(input);
     [HttpPost("parent/leave-requests")] [Authorize(EnglishCenterPermissions.ParentPortal.Create)]

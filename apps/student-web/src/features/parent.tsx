@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge, Input, Label, Textarea } from '@/components/ui/primitives';
 import { EmptyState, ErrorState, LoadingState, PageHeader } from '@/components/query-state';
+import { PeriodicReportsSection } from '@/features/periodic-reports';
 import { RenewalsSection } from '@/features/renewals';
 import { endpoints } from '@/lib/api/endpoints';
 import { asList, idOf, num, str, titleOf } from '@/lib/api/types';
@@ -86,6 +87,8 @@ export function ParentFeature() {
       {header}
 
       <RenewalsSection />
+
+      <PeriodicReportsSection />
 
       <section aria-labelledby="children-heading">
         <SectionTitle icon={Users} tone="mint" id="children-heading">

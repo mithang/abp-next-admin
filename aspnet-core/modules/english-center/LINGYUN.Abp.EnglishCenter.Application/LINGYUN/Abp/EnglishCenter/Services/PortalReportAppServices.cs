@@ -256,7 +256,7 @@ public class ReportAppService : EcAppServiceBase, IReportAppService
     }
 }
 
-public class ParentPortalAppService : EcAppServiceBase, IParentPortalAppService
+public partial class ParentPortalAppService : EcAppServiceBase, IParentPortalAppService
 {
     public ParentPortalAppService() => LocalizationResource = typeof(Localization.EnglishCenterResource);
 

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { EcLead, EcLeadConversionReport, EcLeadDuplicateCheck, EcLeadFollowUpFilter, EcLeadLogContact, EcOpenInvoice, EcPaged, EcRecord, EcReconciliationImportResult, EcReconciliationImportRow, EcReconciliationList, EcReceiptDocument, EcRenewalCandidate, EcRenewalReport, EcStudentRequest, EcStudentRequestCreate } from './types';
+import type { EcLead, EcLeadConversionReport, EcLeadDuplicateCheck, EcLeadFollowUpFilter, EcLeadLogContact, EcOpenInvoice, EcPaged, EcParentPeriodicReport, EcParentReportPeriod, EcRecord, EcReconciliationImportResult, EcReconciliationImportRow, EcReconciliationList, EcReceiptDocument, EcRenewalCandidate, EcRenewalReport, EcStudentRequest, EcStudentRequestCreate } from './types';
 import { useRequest } from '@abp/request';
 
 export const EC_BASE = '/api/english-center';
@@ -106,6 +106,14 @@ export function useEnglishCenterApi() {
     },
     reports: (kind: 'overview' | 'revenue' | 'attendance' | 'at-risk', params?: Record<string, any>) =>
       get(`reports/${kind}`, params),
+    /** Báo cáo phụ huynh tuần/tháng (B7) — contract parent/reports/periodic. */
+    parentPeriodicReports: async (
+      period: EcParentReportPeriod, studentId?: string,
+    ): Promise<EcParentPeriodicReport[]> => {
+      const res: any = await get('parent/reports/periodic', { period, studentId: studentId || undefined });
+      const body = res?.result ?? res ?? {};
+      return Array.isArray(body) ? body : body.items ?? [];
+    },
     leaderboards: (type = 'stars') => get('leaderboards', { type }),
     renewalCandidates: async (params?: Record<string, any>): Promise<EcRenewalCandidate[]> => {
       const res: any = await get('renewals/candidates', params);

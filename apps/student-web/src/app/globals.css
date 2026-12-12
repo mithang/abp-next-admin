@@ -180,12 +180,22 @@ body::before {
   }
 }
 
-/* In biên lai (B4): chỉ in vùng .receipt-print-area, nền trắng chữ đen. */
+/* In biên lai (B4) + báo cáo tuần/tháng (B7): chỉ in vùng được chọn,
+   A4 nền trắng chữ đậm. Nút bấm/mascot (.periodic-no-print) không in. */
 @media print {
+  @page { size: A4; margin: 12mm; }
   body { background: #fff !important; }
   body::before { display: none !important; }
   body * { visibility: hidden !important; }
-  .receipt-print-area, .receipt-print-area * { visibility: visible !important; }
+  .receipt-print-area, .receipt-print-area *,
+  .periodic-report-card, .periodic-report-card * { visibility: visible !important; }
+  /* Bấm nút In của một thẻ: chỉ thẻ đó, các thẻ còn lại ẩn hẳn. */
+  html.periodic-print-mode .periodic-report-card:not(.periodic-print-target),
+  html.periodic-print-mode .periodic-report-card:not(.periodic-print-target) * {
+    visibility: hidden !important;
+  }
+  .periodic-report-card .periodic-no-print,
+  .periodic-report-card .periodic-no-print * { visibility: hidden !important; display: none !important; }
   .receipt-print-area {
     position: absolute !important;
     inset: 0 auto auto 0 !important;
@@ -193,4 +203,24 @@ body::before {
     box-shadow: none !important;
     border-radius: 0 !important;
   }
+  .periodic-print-target {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+  }
+  .periodic-report-card > div {
+    background: #fff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+  .periodic-report-card * {
+    color: #1e293b !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  .periodic-report-card .periodic-stat { background: #f1f5f9 !important; }
+  .periodic-report-card .periodic-progress { background: #e2e8f0 !important; }
+  .periodic-report-card .periodic-progress > div { background: #0284c7 !important; }
 }
