@@ -242,3 +242,35 @@ export interface EcMakeupSlot {
   teacherName?: string; roomName?: string; topic?: string;
   remainingSeats?: number; maxStudents?: number;
 }
+
+/** Chứng chỉ hoàn thành khóa + bảng điểm (B10) — contract certificates/*. */
+export type EcCertificateStatus = 'Issued' | 'Revoked';
+export type EcCertificateGrade = 'Excellent' | 'Good' | 'Fair' | 'Pass';
+export interface EcCertificate {
+  id: string; studentId?: string; studentName?: string; studentCode?: string;
+  classId?: string; className?: string; courseId?: string; courseName?: string;
+  certificateNo?: string; verificationCode?: string;
+  status: EcCertificateStatus | string; issuedAt?: string;
+  finalScore?: number; grade?: EcCertificateGrade | string; cefrLevel?: string;
+  attendancePercent?: number; homeworkPercent?: number;
+  examPercent?: number; masteryPercent?: number;
+  revokeReason?: string; note?: string; alreadyExisted?: boolean;
+}
+export interface EcCertificateCandidate {
+  studentId: string; studentName?: string; studentCode?: string;
+  classId?: string; className?: string; courseId?: string; courseName?: string;
+  attendancePercent?: number; homeworkPercent?: number;
+  examPercent?: number; masteryPercent?: number;
+  finalScore?: number; grade?: EcCertificateGrade | string;
+  eligible?: boolean; reasonsVi?: string[]; reasonsEn?: string[];
+  existingCertificateId?: string; existingCertificateNo?: string;
+}
+export interface EcCertificateIssue {
+  studentId: string; classId: string; force?: boolean; note?: string;
+}
+export interface EcCertificateVerify {
+  valid?: boolean; status?: EcCertificateStatus | string;
+  studentName?: string; courseName?: string; className?: string;
+  cefrLevel?: string; grade?: EcCertificateGrade | string;
+  finalScore?: number; issuedAt?: string; certificateNo?: string;
+}

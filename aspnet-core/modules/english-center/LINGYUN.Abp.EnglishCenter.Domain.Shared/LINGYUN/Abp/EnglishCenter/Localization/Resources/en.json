@@ -197,6 +197,15 @@
     "EnglishCenter:LeaveRequestNotPending": "This leave request is no longer pending and cannot be processed.",
     "EnglishCenter:MakeupCreditInvalid": "The makeup request is invalid. {Reason}",
     "EnglishCenter:MakeupCreditNotAvailable": "This makeup credit is no longer available (booked, used or expired).",
-    "EnglishCenter:MakeupSlotUnavailable": "The selected makeup session can no longer be booked. {Reason}"
+    "EnglishCenter:MakeupSlotUnavailable": "The selected makeup session can no longer be booked. {Reason}",
+    "Permission:Certificates": "Course Certificates",
+    "Permission:Certificates.Create": "Course Certificates - Create",
+    "Permission:Certificates.Edit": "Course Certificates - Edit",
+    "Permission:Certificates.Delete": "Course Certificates - Delete",
+    "Permission:Certificates.Issue": "Course Certificates - Issue",
+    "Permission:Certificates.Revoke": "Course Certificates - Revoke",
+    "EnglishCenter:CertificateInvalid": "The certificate request is invalid. {Reason}",
+    "EnglishCenter:CertificateNotEligible": "The student is not eligible for a certificate yet. {Reason}",
+    "EnglishCenter:CertificateAlreadyRevoked": "This certificate has already been revoked."
   }
 }

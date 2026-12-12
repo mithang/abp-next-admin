@@ -58,7 +58,7 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
         "Courses","CourseStages","Units","Chapters","Questions","Classes","Sessions","Attendance","MakeupCredits",
         "TuitionPackages","Invoices","Payments","Debts","Receipts","Cashbook","Payroll","Memberships","Lessons",
         "Homeworks","Exams","Placement","Vocabulary","Srs","Mastery","Ai","ParentPortal","Reports","Settings",
-        "StudentPortal","TeacherPortal","Renewals","Reconciliation","StudentRequests"
+        "StudentPortal","TeacherPortal","Renewals","Reconciliation","StudentRequests","Certificates"
     ];
 
     private static List<string> Perms(IEnumerable<string> features, params string[] actions)
@@ -78,6 +78,7 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
         all.AddRange(["EnglishCenter.Payments.Confirm", "EnglishCenter.Attendance.Mark",
             "EnglishCenter.Sessions.Generate", "EnglishCenter.Payroll.Calculate", "EnglishCenter.Ai.Use",
             "EnglishCenter.StudentRequests.Approve",
+            "EnglishCenter.Certificates.Issue", "EnglishCenter.Certificates.Revoke",
             "EnglishCenter.Learning", "EnglishCenter.Learning.Play",
             "EnglishCenter.Gamification", "EnglishCenter.Gamification.Play", "EnglishCenter.Gamification.Manage"]);
         var play = new[] { "EnglishCenter.Learning", "EnglishCenter.Learning.Play",
@@ -88,6 +89,7 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
                 "Classes", "Sessions", "Attendance", "MakeupCredits", "Lessons", "Homeworks", "Exams", "Placement",
                 "Vocabulary", "Srs", "Mastery", "Branches", "Rooms", "Shifts", "AcademicTerms", "ParentPortal"], "Create", "Edit"))
             .Concat(Perms(["StudentRequests"], "Create", "Edit"))
+            .Concat(Perms(["Certificates"], "Issue"))
             .Concat(["EnglishCenter.Attendance.Mark", "EnglishCenter.Sessions.Generate", "EnglishCenter.Ai", "EnglishCenter.Ai.Use"]).ToList();
         return new Dictionary<string, List<string>>
         {
@@ -1135,5 +1137,26 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
             demoLeave.ToDate = nextSession.Date.Date;
             await Repo<LeaveRequest>().UpdateAsync(demoLeave, autoSave: true);
         }
+
+        // Chứng chỉ demo (B10) cho học viên seed: điểm khớp dữ liệu seed thật
+        // (chuyên cần 100% các buổi đã điểm danh, mastery 65, chưa có điểm
+        // thi/bài tập đã chấm nên tổng kết = mastery chuẩn hoá = 65, Fair).
+        // Mã xác thực cố định EC-DEMO-2026 để QA verify công khai; chỉ chạy
+        // khi SeedDemoData bật (SeedLearningAsync gọi từ SeedDemoDataAsync).
+        var demoCertNo = $"EC-{today.Year}-0001";
+        if (await Repo<CourseCertificate>().AnyAsync(x => x.CertificateNo == demoCertNo))
+            demoCertNo = $"EC-DEMO-{today.Year}";
+        await GetOrCreateAsync(
+            () => Repo<CourseCertificate>().FirstOrDefaultAsync(x => x.VerificationCode == "EC-DEMO-2026"),
+            () => new CourseCertificate(GuidGenerator.Create(), _currentTenant.Id)
+            {
+                StudentId = student.Id, ClassId = cls.Id, CourseId = course.Id,
+                CertificateNo = demoCertNo, VerificationCode = "EC-DEMO-2026",
+                Status = "Issued", IssuedAt = Clock.Now,
+                FinalScore = 65, Grade = "Fair", CefrLevel = course.CefrLevel,
+                AttendancePercent = 100, HomeworkPercent = null,
+                ExamPercent = null, MasteryPercent = 65,
+                Note = "Chứng chỉ demo (B10)"
+            });
     }
 }

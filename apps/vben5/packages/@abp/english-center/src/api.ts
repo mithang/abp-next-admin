@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { EcAtRiskGenerateResult, EcAtRiskStudent, EcAtRiskTask, EcAtRiskTaskCreate, EcAtRiskTaskUpdate, EcLead, EcLeadConversionReport, EcLeadDuplicateCheck, EcLeadFollowUpFilter, EcLeadLogContact, EcLeaveRequest, EcLeaveReview, EcMakeupCredit, EcMakeupSlot, EcOpenInvoice, EcPaged, EcParentPeriodicReport, EcParentReportPeriod, EcRecord, EcReconciliationImportResult, EcReconciliationImportRow, EcReconciliationList, EcReceiptDocument, EcRenewalCandidate, EcRenewalReport, EcStudentRequest, EcStudentRequestCreate } from './types';
+import type { EcAtRiskGenerateResult, EcAtRiskStudent, EcAtRiskTask, EcAtRiskTaskCreate, EcAtRiskTaskUpdate, EcCertificate, EcCertificateCandidate, EcCertificateIssue, EcCertificateVerify, EcLead, EcLeadConversionReport, EcLeadDuplicateCheck, EcLeadFollowUpFilter, EcLeadLogContact, EcLeaveRequest, EcLeaveReview, EcMakeupCredit, EcMakeupSlot, EcOpenInvoice, EcPaged, EcParentPeriodicReport, EcParentReportPeriod, EcRecord, EcReconciliationImportResult, EcReconciliationImportRow, EcReconciliationList, EcReceiptDocument, EcRenewalCandidate, EcRenewalReport, EcStudentRequest, EcStudentRequestCreate } from './types';
 import { useRequest } from '@abp/request';
 
 export const EC_BASE = '/api/english-center';
@@ -192,6 +192,26 @@ export function useEnglishCenterApi() {
     },
     bookMakeup: (creditId: string, sessionId: string) => post('makeup/book', { creditId, sessionId }),
     cancelMakeupBooking: (creditId: string) => put(`makeup/bookings/${creditId}/cancel`, {}),
+    /** Chứng chỉ hoàn thành khóa + bảng điểm (B10) — contract certificates/*. */
+    certificates: async (params?: Record<string, any>): Promise<EcPaged<EcCertificate>> =>
+      normalizePaged<EcCertificate>(await get('certificates', { skipCount: 0, maxResultCount: 20, ...params })),
+    certificateCandidates: async (classId: string): Promise<EcCertificateCandidate[]> => {
+      const res: any = await get('certificates/candidates', { classId });
+      const body = res?.result ?? res ?? {};
+      return Array.isArray(body) ? body : body.items ?? [];
+    },
+    issueCertificate: async (data: EcCertificateIssue): Promise<EcCertificate> => {
+      const res: any = await post('certificates/issue', data);
+      return res?.result ?? res ?? {};
+    },
+    revokeCertificate: async (id: string, reason: string): Promise<EcCertificate> => {
+      const res: any = await post(`certificates/${id}/revoke`, { reason });
+      return res?.result ?? res ?? {};
+    },
+    verifyCertificate: async (code: string): Promise<EcCertificateVerify> => {
+      const res: any = await get(`certificates/verify/${encodeURIComponent(code.trim())}`);
+      return res?.result ?? res ?? {};
+    },
     getSettings: () => get<EcRecord>('settings'),
     updateSettings: (data: EcRecord) => put('settings', data),
   };

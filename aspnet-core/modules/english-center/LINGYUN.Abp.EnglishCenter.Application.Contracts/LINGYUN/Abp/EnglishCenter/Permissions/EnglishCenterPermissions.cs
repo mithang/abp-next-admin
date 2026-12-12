@@ -306,6 +306,15 @@ public static class EnglishCenterPermissions
         public const string Delete = Default + ".Delete";
         public const string Approve = Default + ".Approve";
     }
+    public static class Certificates
+    {
+        public const string Default = GroupName + ".Certificates";
+        public const string Create = Default + ".Create";
+        public const string Edit = Default + ".Edit";
+        public const string Delete = Default + ".Delete";
+        public const string Issue = Default + ".Issue";
+        public const string Revoke = Default + ".Revoke";
+    }
     public static class Extra
     {
         public const string PaymentsConfirm = GroupName + ".Payments.Confirm";

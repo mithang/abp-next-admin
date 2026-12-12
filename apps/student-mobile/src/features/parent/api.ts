@@ -7,3 +7,15 @@ export const getParentPeriodicReports = (period: ReportPeriod, studentId?: strin
   apiRequest<unknown>(ecPath('parent/reports/periodic'), {
     params: { period, studentId },
   });
+
+/** GET parent/certificates?studentId= → {items:[Certificate]} (B10). */
+export const getParentCertificates = (studentId?: string) =>
+  apiRequest<unknown>(ecPath('parent/certificates'), {
+    params: { studentId },
+  });
+
+/** GET parent/transcript?studentId= → Transcript (B10). */
+export const getParentTranscript = (studentId?: string) =>
+  apiRequest<unknown>(ecPath('parent/transcript'), {
+    params: { studentId },
+  });

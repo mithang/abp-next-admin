@@ -197,6 +197,15 @@
     "EnglishCenter:LeaveRequestNotPending": "Đơn nghỉ phép này không còn ở trạng thái chờ duyệt nên không thao tác được nữa.",
     "EnglishCenter:MakeupCreditInvalid": "Yêu cầu học bù không hợp lệ. {Reason}",
     "EnglishCenter:MakeupCreditNotAvailable": "Lượt học bù này không còn khả dụng (đã đặt, đã dùng hoặc đã hết hạn).",
-    "EnglishCenter:MakeupSlotUnavailable": "Buổi học bù đã chọn không còn đặt được. {Reason}"
+    "EnglishCenter:MakeupSlotUnavailable": "Buổi học bù đã chọn không còn đặt được. {Reason}",
+    "Permission:Certificates": "Chứng chỉ hoàn thành khóa",
+    "Permission:Certificates.Create": "Chứng chỉ hoàn thành khóa - Tạo",
+    "Permission:Certificates.Edit": "Chứng chỉ hoàn thành khóa - Sửa",
+    "Permission:Certificates.Delete": "Chứng chỉ hoàn thành khóa - Xóa",
+    "Permission:Certificates.Issue": "Chứng chỉ hoàn thành khóa - Cấp chứng chỉ",
+    "Permission:Certificates.Revoke": "Chứng chỉ hoàn thành khóa - Thu hồi chứng chỉ",
+    "EnglishCenter:CertificateInvalid": "Chứng chỉ không hợp lệ. {Reason}",
+    "EnglishCenter:CertificateNotEligible": "Học viên chưa đủ điều kiện cấp chứng chỉ. {Reason}",
+    "EnglishCenter:CertificateAlreadyRevoked": "Chứng chỉ này đã bị thu hồi trước đó nên không thu hồi lại được."
   }
 }

@@ -223,4 +223,52 @@ body::before {
   .periodic-report-card .periodic-stat { background: #f1f5f9 !important; }
   .periodic-report-card .periodic-progress { background: #e2e8f0 !important; }
   .periodic-report-card .periodic-progress > div { background: #0284c7 !important; }
+
+  /* In chứng chỉ (B10): A4 ngang, chỉ vùng chứng chỉ được bấm in,
+     nền trắng viền vàng, chữ đậm; nút/mascot không in. */
+  @page certificate-landscape { size: A4 landscape; margin: 10mm; }
+  .certificate-card, .certificate-card * { visibility: visible !important; }
+  html.certificate-print-mode .certificate-card:not(.certificate-print-target),
+  html.certificate-print-mode .certificate-card:not(.certificate-print-target) * {
+    visibility: hidden !important;
+  }
+  .certificate-card .certificate-no-print,
+  .certificate-card .certificate-no-print * {
+    visibility: hidden !important;
+    display: none !important;
+  }
+  .certificate-print-target {
+    page: certificate-landscape;
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+  }
+  .certificate-card > div {
+    background: #fff !important;
+    border: 3px solid #d97706 !important;
+    box-shadow: none !important;
+  }
+  .certificate-card > div > div {
+    background: #fffdf5 !important;
+    border: 1px solid #f59e0b !important;
+  }
+  .certificate-card * {
+    color: #1e293b !important;
+    border-color: #e2c98a !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  .certificate-card .certificate-seal {
+    background: #fbbf24 !important;
+    border-color: #d97706 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .certificate-card .certificate-metric { background: #fffbeb !important; }
+  .certificate-card .certificate-progress { background: #e2e8f0 !important; }
+  .certificate-card .certificate-progress > div {
+    background: #d97706 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
 }

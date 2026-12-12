@@ -623,6 +623,40 @@ public class StudentCareTask : EcEntity
     public virtual Guid? CompletedByUserId { get; set; }
 }
 
+/// <summary>
+/// Chứng chỉ hoàn thành khóa (B10): ảnh chụp điểm tại thời điểm cấp
+/// (chuyên cần/bài tập/thi/mastery + điểm tổng kết + xếp loại), số hiệu theo
+/// năm và mã xác thực công khai khó đoán để chia sẻ/kiểm chứng không cần
+/// đăng nhập. Thu hồi (Revoked) giữ nguyên bản ghi + lý do, không xóa.
+/// </summary>
+public class CourseCertificate : EcEntity
+{
+    protected CourseCertificate() { }
+    public CourseCertificate(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid StudentId { get; set; }
+    public virtual Guid? ClassId { get; set; }
+    public virtual Guid CourseId { get; set; }
+    /// <summary>Số hiệu tăng dần theo năm, vd EC-2026-0001 (duy nhất).</summary>
+    public virtual string CertificateNo { get; set; } = string.Empty;
+    /// <summary>Mã xác thực ngắn khó đoán, duy nhất, dùng cho verify công khai.</summary>
+    public virtual string VerificationCode { get; set; } = string.Empty;
+    /// <summary>Issued | Revoked</summary>
+    public virtual string Status { get; set; } = string.Empty;
+    public virtual DateTime IssuedAt { get; set; }
+    public virtual Guid? IssuedByUserId { get; set; }
+    /// <summary>Điểm tổng kết 0-100 tại thời điểm cấp.</summary>
+    public virtual double FinalScore { get; set; }
+    /// <summary>Excellent | Good | Fair | Pass</summary>
+    public virtual string Grade { get; set; } = string.Empty;
+    public virtual string CefrLevel { get; set; } = string.Empty;
+    public virtual double AttendancePercent { get; set; }
+    public virtual double? HomeworkPercent { get; set; }
+    public virtual double? ExamPercent { get; set; }
+    public virtual double? MasteryPercent { get; set; }
+    public virtual string? RevokeReason { get; set; }
+    public virtual string? Note { get; set; }
+}
+
 public class EcSetting : EcEntity
 {
     protected EcSetting() { }

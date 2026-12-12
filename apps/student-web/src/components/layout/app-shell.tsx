@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
 import {
+  Award,
   Bell,
   BookOpenCheck,
   CalendarDays,
@@ -58,6 +59,7 @@ const NAV_GROUPS: { labelKey: string; items: NavItem[] }[] = [
       { href: '/exams', key: 'exams', icon: ClipboardList, tone: 'text-star-300 bg-star-400/15' },
       { href: '/ai', key: 'ai', icon: Mic, tone: 'text-gem-300 bg-gem-500/15' },
       { href: '/mastery', key: 'mastery', icon: Target, tone: 'text-mint-300 bg-mint-500/15' },
+      { href: '/certificates', key: 'certificates', icon: Award, tone: 'text-star-300 bg-star-400/15' },
       { href: '/schedule', key: 'schedule', icon: CalendarDays, tone: 'text-brand-300 bg-brand-500/15' },
     ],
   },

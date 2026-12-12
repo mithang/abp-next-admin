@@ -22,6 +22,11 @@ import {
   PERIODIC_REPORTS_QUERY_KEY,
   PeriodicReportsSection,
 } from '../features/parent/PeriodicReports';
+import {
+  CERTIFICATES_QUERY_KEY,
+  CertificatesTranscriptSection,
+  TRANSCRIPT_QUERY_KEY,
+} from '../features/parent/CertificatesTranscript';
 import { asArray, asRecord, formatDate, formatMoney, idOf, pickNum, pickStr, titleOf } from '../lib/normalize';
 
 /** Góc phụ huynh: con liên kết, báo cáo chuyên cần/bài tập/năng lực/học phí. */
@@ -54,6 +59,8 @@ export default function ParentScreen() {
         void reports.refetch();
         void qc.invalidateQueries({ queryKey: RENEWALS_QUERY_KEY });
         void qc.invalidateQueries({ queryKey: PERIODIC_REPORTS_QUERY_KEY });
+        void qc.invalidateQueries({ queryKey: CERTIFICATES_QUERY_KEY });
+        void qc.invalidateQueries({ queryKey: TRANSCRIPT_QUERY_KEY });
       }}
     >
       <FadeIn>
@@ -115,6 +122,9 @@ export default function ParentScreen() {
 
       {/* Báo cáo tuần/tháng từng con + chia sẻ Zalo (B7) */}
       <PeriodicReportsSection />
+
+      {/* Chứng chỉ hoàn thành khóa + bảng điểm chia sẻ (B10) */}
+      <CertificatesTranscriptSection />
 
       <SectionHeader title={t('social.parentReports')} icon="chart" />
       <QueryState

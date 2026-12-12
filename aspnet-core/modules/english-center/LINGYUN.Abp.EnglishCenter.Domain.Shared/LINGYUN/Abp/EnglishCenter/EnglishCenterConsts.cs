@@ -58,6 +58,9 @@ public static class EnglishCenterErrorCodes
     public const string MakeupCreditInvalid = Namespace + ":MakeupCreditInvalid";
     public const string MakeupCreditNotAvailable = Namespace + ":MakeupCreditNotAvailable";
     public const string MakeupSlotUnavailable = Namespace + ":MakeupSlotUnavailable";
+    public const string CertificateInvalid = Namespace + ":CertificateInvalid";
+    public const string CertificateNotEligible = Namespace + ":CertificateNotEligible";
+    public const string CertificateAlreadyRevoked = Namespace + ":CertificateAlreadyRevoked";
 }
 
 /// <summary>Cấu hình module qua appsettings mục "EnglishCenter" (không chứa secret thật trong repo).</summary>

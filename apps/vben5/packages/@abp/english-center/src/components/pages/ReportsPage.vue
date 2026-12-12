@@ -6,6 +6,7 @@ import { ecErrorMessage, useEnglishCenterApi } from '../../api';
 import { useEcI18n } from '../../locales';
 import EcDataView from '../EcDataView.vue';
 import AtRiskTab from './AtRiskTab.vue';
+import CertificatesTab from './CertificatesTab.vue';
 import ParentReportsTab from './ParentReportsTab.vue';
 
 const { t, isEn } = useEcI18n(); const api = useEnglishCenterApi();
@@ -41,6 +42,11 @@ onMounted(load);
         <!-- B8: nguy cơ bỏ học + việc chăm sóc, thay tab at-risk generic cũ. -->
         <TabPane key="at-risk" :tab="tx('Nguy cơ bỏ học', 'Dropout risk')">
           <AtRiskTab />
+        </TabPane>
+        <!-- B10: chứng chỉ hoàn thành khóa + bảng điểm, tái dùng trang Báo cáo. -->
+        <TabPane key="certificates"
+          :tab="tx('Chứng chỉ & bảng điểm', 'Certificates & transcript')">
+          <CertificatesTab />
         </TabPane>
         <!-- B7: báo cáo phụ huynh tuần/tháng, tái dùng trang Báo cáo, không thêm menu/route. -->
         <TabPane key="parent-periodic"

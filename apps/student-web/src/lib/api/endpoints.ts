@@ -147,4 +147,14 @@ export const endpoints = {
     api.get('parent/reports/periodic', { period, studentId }),
   // POST {studentId, sessionId?, fromDate, toDate, reason} (B9 contract).
   parentLeaveRequest: (body: ApiRecord) => api.post('parent/leave-requests', body),
+
+  // Chứng chỉ hoàn thành khóa + bảng điểm (B10 contract).
+  // studentId bỏ trống = chính học viên; phụ huynh truyền id của con đã chọn.
+  parentCertificates: (studentId?: string) =>
+    api.get('parent/certificates', { studentId }),
+  parentTranscript: (studentId?: string) =>
+    api.get('parent/transcript', { studentId }),
+  // Xác thực chứng chỉ công khai bằng mã in trên chứng chỉ (không cần đăng nhập).
+  verifyCertificate: (code: string) =>
+    api.getAnonymous(`certificates/verify/${encodeURIComponent(code.trim())}`),
 };
