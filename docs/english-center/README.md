@@ -10,6 +10,10 @@ Tài liệu cho trung tâm tự triển khai và vận hành English Center
 - [ENV-EXAMPLE.md](ENV-EXAMPLE.md) — mẫu biến môi trường và file cấu hình
   production (placeholder) cho backend AllInOne, DbMigrator, admin vben5,
   student web, student mobile.
+- [QA-E2E.md](QA-E2E.md) — runbook QA trên DB trống riêng: build, seed demo
+  Development (tránh bẫy ghi đè connection string về DB dev), E2E flow kinh
+  doanh CRM → VietQR → báo cáo phụ huynh → gia hạn, screenshot regression
+  Playwright, checklist trước commit/push, troubleshooting.
 - [scripts/backup-postgres.sh](scripts/backup-postgres.sh) — backup
   PostgreSQL định dạng custom, kiểm tra file + checksum, dọn bản cũ.
 - [scripts/restore-postgres.sh](scripts/restore-postgres.sh) — restore có
