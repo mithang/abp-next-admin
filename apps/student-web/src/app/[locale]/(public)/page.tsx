@@ -109,7 +109,7 @@ export default async function HomePage({
         </div>
 
         <div aria-hidden className="ec-pop relative mx-auto w-full max-w-md">
-          <span className="pointer-events-none absolute -inset-8 rounded-full bg-brand-500/20 blur-3xl" />
+          <span className="pointer-events-none absolute -inset-x-2 -inset-y-8 rounded-full bg-brand-500/20 blur-3xl sm:-inset-8" />
           <Card className="relative overflow-hidden border-brand-400/40 bg-gradient-to-b from-night-850 to-night-950 shadow-[0_30px_70px_rgb(0_0_0/0.55)]">
             <CardContent className="grid gap-4 pt-5">
               <div className="flex items-center justify-between">

@@ -9,10 +9,9 @@ import { cn } from '@/lib/utils';
  * NGUỒN SỰ THẬT PATH DATA DÙNG CHUNG: apps/student-mobile/src/components/design/Mascot.tsx
  * (viewBox 0 0 120 120). Web và mobile copy cùng path data, không shared package —
  * sửa hình Kiko thì sửa cả hai file, giữ nguyên chuỗi `d` khớp nhau.
- * Khác biệt có chủ đích phía web: (1) thêm khăn quàng sky (2 path cuối phần thân)
- * vì mobile chưa có khăn; (2) palette mặc định là cáo cam ấm + khăn sky theo spec
- * (mobile mặc định teal, chưa đúng spec — vòng sau nên đồng bộ phía mobile);
- * (3) không port accessory crown/leaf/headphones và mood love vì API web không có.
+ * Khác biệt có chủ đích phía web: không port accessory crown/leaf/headphones và
+ * mood love vì API web không có. Khăn sky + palette mặc định cáo cam đã đồng bộ
+ * cả hai phía (B21).
  */
 export type MascotMood = 'happy' | 'cheer' | 'sad' | 'sleep' | 'think';
 

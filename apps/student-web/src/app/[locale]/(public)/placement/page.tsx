@@ -76,13 +76,22 @@ export default async function PlacementPublicPage({
         </CardContent>
       </Card>
 
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Button asChild size="xl" className="bg-[linear-gradient(180deg,#a78bfa,#7c3aed)] shadow-[0_5px_0_#4c1d95]">
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <Button
+          asChild
+          size="xl"
+          className="h-auto min-h-16 w-full whitespace-normal py-3 text-center leading-snug sm:w-auto bg-[linear-gradient(180deg,#a78bfa,#7c3aed)] shadow-[0_5px_0_#4c1d95]"
+        >
           <Link href="/exams">
             <Sparkles aria-hidden /> {t('startCta')} <ArrowRight aria-hidden />
           </Link>
         </Button>
-        <Button asChild size="xl" variant="outline">
+        <Button
+          asChild
+          size="xl"
+          variant="outline"
+          className="h-auto min-h-16 w-full whitespace-normal py-3 text-center leading-snug sm:w-auto"
+        >
           <Link href="/trial">{t('trialCta')}</Link>
         </Button>
       </div>

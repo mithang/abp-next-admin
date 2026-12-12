@@ -11,28 +11,38 @@ import Svg, {
 import { colors } from './theme';
 
 export type MascotMood = 'happy' | 'cheer' | 'think' | 'sad' | 'sleep' | 'love';
-export type MascotVariant = 'teal' | 'violet' | 'amber' | 'pink' | 'blue';
+export type MascotVariant = 'coral' | 'teal' | 'violet' | 'amber' | 'pink' | 'blue';
 
-const VARIANTS: Record<MascotVariant, [string, string, string]> = {
-  // [sáng, đậm, tai trong]
-  teal: ['#5EEAD4', '#14B8A6', '#99F6E4'],
-  violet: ['#C4B5FD', '#8B5CF6', '#DDD6FE'],
-  amber: ['#FCD34D', '#F59E0B', '#FDE68A'],
-  pink: ['#F9A8D4', '#EC4899', '#FBCFE8'],
-  blue: ['#7DD3FC', '#2563EB', '#BAE6FD'],
+// [sáng, đậm, tai trong, khăn sáng, khăn đậm] — khớp palette web
+// (apps/student-web/src/components/gamification/mascot.tsx BODY):
+// coral là cáo cam ấm + khăn sky mặc định Kiko theo spec §4.1;
+// blue (web: aqua) thân xanh nên khăn cam cho tương phản, còn lại khăn sky.
+const VARIANTS: Record<MascotVariant, [string, string, string, string, string]> = {
+  coral: ['#FB923C', '#EA580C', '#FED7AA', '#38BDF8', '#0284C7'],
+  teal: ['#5EEAD4', '#14B8A6', '#99F6E4', '#38BDF8', '#0284C7'],
+  violet: ['#C4B5FD', '#8B5CF6', '#DDD6FE', '#38BDF8', '#0284C7'],
+  amber: ['#FCD34D', '#F59E0B', '#FDE68A', '#38BDF8', '#0284C7'],
+  pink: ['#F9A8D4', '#EC4899', '#FBCFE8', '#38BDF8', '#0284C7'],
+  blue: ['#7DD3FC', '#2563EB', '#BAE6FD', '#FB923C', '#EA580C'],
 };
 
 let gradientSeq = 0;
 
 /**
- * Linh thú đồng hành vẽ SVG gốc (không copy asset/brand):
- * cáo linh thể tròn, tai nhọn, bụng kem, má hồng, đuôi cong, sao nhỏ trên đầu.
+ * Mascot "Kiko" vẽ SVG gốc (không copy asset/brand): cáo nhỏ cam ấm,
+ * khăn quàng xanh sky, tai to, mắt đen to, má hồng (spec
+ * UIUX-STUDENT-REDESIGN.md §4.1), bụng kem, đuôi cong, sao nhỏ trên đầu.
  * Dùng ở home/lesson/feedback/empty/login.
+ *
+ * Path data dùng chung với web (apps/student-web/src/components/gamification/
+ * mascot.tsx, viewBox 0 0 120 120) — không shared package, sửa hình Kiko thì
+ * sửa cả hai file, giữ nguyên chuỗi `d` khớp nhau. Mobile có thêm accessory
+ * crown/leaf/headphones và mood love mà API web không có.
  */
 export function Mascot({
   size = 96,
   mood = 'happy',
-  variant = 'teal',
+  variant = 'coral',
   accessory,
   float = false,
 }: {
@@ -42,7 +52,7 @@ export function Mascot({
   accessory?: 'crown' | 'leaf' | 'headphones' | 'star';
   float?: boolean;
 }) {
-  const [light, dark, inner] = VARIANTS[variant];
+  const [light, dark, inner, scarf, scarfDeep] = VARIANTS[variant];
   const [gid] = useState(() => `mascot-${++gradientSeq}`);
   const [bob] = useState(() => new Animated.Value(0));
 
@@ -149,6 +159,9 @@ export function Mascot({
       {/* mũi */}
       <Path d="M56.5 66h7l-3.5 4Z" fill="#0B2233" />
       {mouth}
+      {/* khăn quàng sky theo spec §4.1 (cùng 2 path với web) */}
+      <Path d="M28 92q32 12 64 0l0 8q-32 12-64 0Z" fill={scarf} />
+      <Path d="M78 98l10 0-2 16-10-2Z" fill={scarfDeep} />
       {/* tay */}
       <Ellipse cx={24} cy={82} rx={7} ry={10} fill={dark} transform="rotate(18 24 82)" />
       <Ellipse cx={96} cy={82} rx={7} ry={10} fill={dark} transform="rotate(-18 96 82)" />

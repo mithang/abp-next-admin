@@ -16,6 +16,16 @@ npm test                     # Vitest (11 test)
 npm run test:e2e             # Playwright — cần: npx playwright install chromium
 ```
 
+Screenshot regression: baseline 16 PNG (8 trang công khai × desktop/mobile)
+đã commit tại `e2e/__screenshots__/linux/{chromium,mobile-chromium}/`.
+Chạy kiểm tra: `npm run build && npx playwright test e2e/screenshot-regression.spec.ts`
+(không cần backend). Cập nhật baseline khi UI đổi có chủ đích:
+`npx playwright test e2e/screenshot-regression.spec.ts --update-snapshots`,
+rồi chạy lại không `--update-snapshots` để xác nhận ổn định.
+Máy đã có Chromium sẵn thì đặt `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=<binary>`
+để khỏi tải browser của Playwright. Baseline theo platform (`linux/`) —
+máy khác hệ điều hành sẽ sinh thư mục baseline riêng.
+
 Yêu cầu backend AllInOne chạy tại `NEXT_PUBLIC_API_BASE_URL`
 (mặc định `http://localhost:30000/api/english-center`) và OpenIddict client
 `english-center-student-web` (public + PKCE, redirect

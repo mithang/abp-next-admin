@@ -11,7 +11,14 @@ import { LanguageSwitcher } from './language-switcher';
 import { useAuthStore } from '@/lib/auth/session';
 import { cn } from '@/lib/utils';
 
-export function BrandMark({ compact = false }: { compact?: boolean }) {
+export function BrandMark({
+  compact = false,
+  collapseTextOnMobile = false,
+}: {
+  compact?: boolean;
+  /** Header công khai: ẩn chữ thương hiệu dưới 560px để logo + vi/en + nút đăng nhập không tràn ngang. */
+  collapseTextOnMobile?: boolean;
+}) {
   const t = useTranslations('common');
   return (
     <Link href="/" className="flex items-center gap-2.5" aria-label={t('brand')}>
@@ -19,7 +26,7 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
         <Mascot className="size-10 translate-y-0.5" />
       </span>
       {!compact ? (
-        <span className="leading-tight">
+        <span className={cn('leading-tight', collapseTextOnMobile && 'hidden min-[560px]:block')}>
           <span className="block whitespace-nowrap font-display text-lg font-black tracking-tight">
             English <span className="ec-gradient-text">Center</span>
           </span>
@@ -63,7 +70,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
       </a>
       <header className="sticky top-0 z-40 border-b border-night-700/50 bg-night-950/80 backdrop-blur-xl">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <BrandMark />
+          <BrandMark collapseTextOnMobile />
           <nav aria-label={t('menu')} className="hidden items-center gap-1 md:flex">
             {links.map((link) => (
               <Link
@@ -86,7 +93,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
             <Button asChild size="sm" className="h-10 px-3 sm:px-4">
               <Link href={session ? '/dashboard' : '/login'}>
                 {session ? t('dashboard') : tc('login')}
-                <ArrowRight aria-hidden />
+                <ArrowRight aria-hidden className="hidden min-[380px]:block" />
               </Link>
             </Button>
           </div>
