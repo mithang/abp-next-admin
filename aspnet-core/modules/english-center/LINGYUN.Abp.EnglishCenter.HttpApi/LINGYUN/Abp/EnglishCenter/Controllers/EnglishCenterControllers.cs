@@ -188,6 +188,31 @@ public class QuestionController : EcCrudController<IQuestionAppService, Question
     public QuestionController(IQuestionAppService service) : base(service) { }
     [HttpPost("bulk")] public Task<ListResultDto<QuestionDto>> BulkCreateAsync(List<QuestionCreateUpdateDto> input) => Service.BulkCreateAsync(input);
     [HttpGet("{id}/preview")] public Task<QuestionDto> GetPreviewAsync(Guid id) => Service.GetPreviewAsync(id);
+
+    // B16 duyệt nội dung + import ngân hàng câu hỏi
+    [HttpGet("content-overview")] public Task<QuestionContentOverviewDto> GetContentOverviewAsync() => Service.GetContentOverviewAsync();
+    [HttpGet("review-queue")] public Task<PagedResultDto<QuestionDto>> GetReviewQueueAsync([FromQuery] GetReviewQueueInput input) => Service.GetReviewQueueAsync(input);
+    [HttpPost("{id}/submit-review")] public Task<QuestionDto> SubmitReviewAsync(Guid id) => Service.SubmitReviewAsync(id);
+    [HttpPost("{id}/approve")] public Task<QuestionDto> ApproveAsync(Guid id) => Service.ApproveAsync(id);
+    [HttpPost("{id}/reject")] public Task<QuestionDto> RejectAsync(Guid id, RejectQuestionDto input) => Service.RejectAsync(id, input);
+    [HttpPost("bulk-approve")] public Task<BulkApproveQuestionsResultDto> BulkApproveAsync(BulkApproveQuestionsDto input) => Service.BulkApproveAsync(input);
+
+    /// <summary>Import .xlsx/.csv qua multipart form, field tên "file".</summary>
+    [HttpPost("import")]
+    [Consumes("multipart/form-data")]
+    public async Task<ImportQuestionsResultDto> ImportAsync(
+        Microsoft.AspNetCore.Http.IFormFile file)
+    {
+        if (file == null || file.Length == 0)
+        {
+            throw new BusinessException(EnglishCenterErrorCodes.QuestionImportInvalid)
+                .WithData("Reason",
+                    "Vui lòng chọn file .xlsx hoặc .csv để import (field 'file').");
+        }
+        using var memory = new MemoryStream();
+        await file.CopyToAsync(memory);
+        return await Service.ImportAsync(memory.ToArray(), file.FileName);
+    }
 }
 
 [Controller]

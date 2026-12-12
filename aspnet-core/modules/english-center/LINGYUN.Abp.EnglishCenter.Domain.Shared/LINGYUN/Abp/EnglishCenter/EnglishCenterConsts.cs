@@ -69,6 +69,9 @@ public static class EnglishCenterErrorCodes
     public const string ReferralMonthlyCapExceeded = Namespace + ":ReferralMonthlyCapExceeded";
     public const string ReferralAlreadyRewarded = Namespace + ":ReferralAlreadyRewarded";
     public const string ReferralNotPending = Namespace + ":ReferralNotPending";
+    public const string QuestionReviewInvalid = Namespace + ":QuestionReviewInvalid";
+    public const string QuestionImportInvalid = Namespace + ":QuestionImportInvalid";
+    public const string QuestionNotAvailable = Namespace + ":QuestionNotAvailable";
 }
 
 /// <summary>Cấu hình module qua appsettings mục "EnglishCenter" (không chứa secret thật trong repo).</summary>

@@ -354,7 +354,7 @@ public class LearnerEngine : ITransientDependency
         var typeNames = types.Select(QuestionContentMapping.TypeToString).ToList();
         var queryable = await QuestionRepo.GetQueryableAsync();
         var candidates = await AsyncExecuter.ToListAsync(
-            queryable.Where(x => x.IsActive && typeNames.Contains(x.Type)));
+            queryable.Where(x => x.IsActive && x.ReviewStatus == QuestionReviewStatuses.Approved && typeNames.Contains(x.Type)));
         return candidates.OrderBy(_ => Random.Shared.Next()).Take(count).ToList();
     }
 
@@ -407,7 +407,7 @@ public class LearnerEngine : ITransientDependency
                 "Câu hỏi không thuộc lượt chơi này.");
         }
         var question = await QuestionRepo.FindAsync(input.QuestionId);
-        if (question == null)
+        if (question == null || !QuestionReviewRules.IsStudentVisible(question.ReviewStatus, question.IsActive))
         {
             throw new BusinessException(GamificationErrorCodes.QuestionNotInAttempt,
                 "Câu hỏi không thuộc lượt chơi này hoặc đã bị gỡ.");
@@ -470,7 +470,7 @@ public class LearnerEngine : ITransientDependency
         var now = Now;
 
         var questionIds = JsonSerializer.Deserialize<List<Guid>>(attempt.QuestionIdsJson) ?? new List<Guid>();
-        var questions = await QuestionRepo.GetListAsync(x => questionIds.Contains(x.Id));
+        var questions = await QuestionRepo.GetListAsync(x => questionIds.Contains(x.Id) && x.IsActive && x.ReviewStatus == QuestionReviewStatuses.Approved);
         var questionMap = questions.ToDictionary(x => x.Id);
         var answersByQuestion = input.Answers
             .GroupBy(x => x.QuestionId).ToDictionary(g => g.Key, g => g.First());

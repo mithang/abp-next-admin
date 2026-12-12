@@ -80,6 +80,14 @@ public interface IQuestionAppService : IEcCrudAppService<QuestionDto, QuestionCr
 {
     Task<ListResultDto<QuestionDto>> BulkCreateAsync(List<QuestionCreateUpdateDto> input);
     Task<QuestionDto> GetPreviewAsync(Guid id);
+    // B16 duyệt nội dung + import ngân hàng câu hỏi
+    Task<QuestionContentOverviewDto> GetContentOverviewAsync();
+    Task<PagedResultDto<QuestionDto>> GetReviewQueueAsync(GetReviewQueueInput input);
+    Task<QuestionDto> SubmitReviewAsync(Guid id);
+    Task<QuestionDto> ApproveAsync(Guid id);
+    Task<QuestionDto> RejectAsync(Guid id, RejectQuestionDto input);
+    Task<BulkApproveQuestionsResultDto> BulkApproveAsync(BulkApproveQuestionsDto input);
+    Task<ImportQuestionsResultDto> ImportAsync(byte[] content, string fileName);
 }
 public interface IClassAppService : IEcCrudAppService<ClassDto, ClassCreateUpdateDto>
 {

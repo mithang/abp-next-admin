@@ -52,7 +52,7 @@ public class LearningAppService : ApplicationService, ILearningAppService
         var stages = (await StageRepo.GetListAsync(x => x.IsActive)).OrderBy(x => x.Order).ToList();
         var units = (await UnitRepo.GetListAsync(x => x.IsActive)).OrderBy(x => x.Order).ToList();
         var chapters = (await ChapterRepo.GetListAsync(x => x.IsActive)).OrderBy(x => x.Order).ToList();
-        var questions = await QuestionRepo.GetListAsync(x => x.IsActive && x.ChapterId != null);
+        var questions = await QuestionRepo.GetListAsync(x => x.IsActive && x.ReviewStatus == QuestionReviewStatuses.Approved && x.ChapterId != null);
         var questionCounts = questions.GroupBy(x => x.ChapterId!.Value)
             .ToDictionary(g => g.Key, g => g.Count());
         var progresses = (await ProgressRepo.GetListAsync(x => x.UserId == userId))
@@ -131,7 +131,7 @@ public class LearningAppService : ApplicationService, ILearningAppService
                 "Bạn đã hết tim. Hãy chờ tim hồi, xem video thưởng hoặc nâng cấp hội viên.");
         }
 
-        var questions = (await QuestionRepo.GetListAsync(x => x.IsActive && x.ChapterId == chapterId))
+        var questions = (await QuestionRepo.GetListAsync(x => x.IsActive && x.ReviewStatus == QuestionReviewStatuses.Approved && x.ChapterId == chapterId))
             .OrderBy(x => x.CreationTime).ToList();
         if (questions.Count == 0)
         {
@@ -224,7 +224,7 @@ public class LearningAppService : ApplicationService, ILearningAppService
         }
 
         var questionIds = wrongs.Select(x => x.QuestionId).ToList();
-        var questions = await QuestionRepo.GetListAsync(x => questionIds.Contains(x.Id) && x.IsActive);
+        var questions = await QuestionRepo.GetListAsync(x => questionIds.Contains(x.Id) && x.IsActive && x.ReviewStatus == QuestionReviewStatuses.Approved);
         var ordered = questionIds
             .Select(id => questions.FirstOrDefault(q => q.Id == id))
             .Where(q => q != null).Cast<Question>().ToList();

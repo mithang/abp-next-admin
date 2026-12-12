@@ -156,6 +156,11 @@ public class ExamAppService : EcCrudAppService<Exam, ExamDto, ExamCreateUpdateDt
         var attempt = await Repo<ExamAttempt>().GetAsync(attemptId);
         if (attempt.Status == "Submitted") return await PlacementResultAsync(attemptId);
         var question = await Repo<Question>().GetAsync(input.QuestionId);
+        if (!question.IsActive
+            || question.ReviewStatus != Learning.QuestionReviewStatuses.Approved)
+        {
+            throw new BusinessException(EnglishCenterErrorCodes.QuestionNotAvailable);
+        }
         var records = JsonSerializer.Deserialize<List<PlacementAnswerRecord>>(attempt.AnswersJson) ?? [];
         var correct = IsCorrect(question, input.Answer);
         records.Add(new PlacementAnswerRecord(question.Id, input.Answer, correct, question.CefrLevel));
@@ -194,7 +199,7 @@ public class ExamAppService : EcCrudAppService<Exam, ExamDto, ExamCreateUpdateDt
         var records = JsonSerializer.Deserialize<List<PlacementAnswerRecord>>(attempt.AnswersJson) ?? [];
         var answeredIds = records.Select(x => x.QuestionId).ToHashSet();
         var level = attempt.CurrentLevel ?? "A2";
-        var pool = await Repo<Question>().GetListAsync(x => x.IsActive && !answeredIds.Contains(x.Id));
+        var pool = await Repo<Question>().GetListAsync(x => x.IsActive && x.ReviewStatus == Learning.QuestionReviewStatuses.Approved && !answeredIds.Contains(x.Id));
         var question = pool.FirstOrDefault(x => x.CefrLevel == level)
             ?? pool.OrderBy(x => Math.Abs(Array.IndexOf(EnglishCenterConsts.CefrLevels, x.CefrLevel) -
                                          Array.IndexOf(EnglishCenterConsts.CefrLevels, level))).FirstOrDefault();

@@ -241,6 +241,16 @@ public class Question : EcEntity
     public virtual string? ImageUrl { get; set; }
     public virtual decimal Score { get; set; }
     public virtual bool IsActive { get; set; }
+    /// <summary>
+    /// Duyệt nội dung (B16): Draft/PendingReview/Approved/Rejected.
+    /// Mặc định Approved cho seed + dữ liệu cũ; tạo mới qua CRUD/import
+    /// bị ép về Draft ở QuestionAppService. Học viên chỉ thấy Approved.
+    /// </summary>
+    public virtual string ReviewStatus { get; set; } = QuestionReviewStatuses.Approved;
+    /// <summary>Lý do từ chối gần nhất (xoá khi duyệt).</summary>
+    public virtual string? ReviewNote { get; set; }
+    public virtual DateTime? ReviewedAt { get; set; }
+    public virtual Guid? ReviewedByUserId { get; set; }
 }
 
 public class ClassGroup : EcEntity

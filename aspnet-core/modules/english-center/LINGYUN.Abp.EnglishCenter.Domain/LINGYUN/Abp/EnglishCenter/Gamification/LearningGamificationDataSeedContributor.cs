@@ -1,3 +1,4 @@
+using LINGYUN.Abp.EnglishCenter.Learning;
 using Volo.Abp.Data;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Domain.Repositories;
@@ -6,12 +7,12 @@ using Volo.Abp.Guids;
 namespace LINGYUN.Abp.EnglishCenter.Gamification;
 
 /// <summary>
-/// Seed idempotent Learning/Gamification: 4 học đoạn × 1 unit × 2 chương, 36 câu hỏi đủ 10 loại
+/// Seed idempotent Learning/Gamification: 4 học đoạn × 2 unit × 2 chương = 16 chương, 80 câu hỏi đủ 10 loại (B16)
 /// (nội dung Anh-Việt thật), 12 cấp bậc, thú cưng, shop, thành tựu 4 loại, cấu hình tim/linh thạch.
 /// Kiểm tra tồn tại theo Code (stage/unit/chapter/pet/shop/achievement) và ChapterId+Content (question)
 /// nên chạy lại nhiều lần không trùng; nếu backend core đã seed học đoạn cùng tên/code thì tái sử dụng.
 /// </summary>
-public class LearningGamificationDataSeedContributor : IDataSeedContributor, ITransientDependency
+public partial class LearningGamificationDataSeedContributor : IDataSeedContributor, ITransientDependency
 {
     private readonly IRepository<CourseStage, Guid> _stageRepo;
     private readonly IRepository<CourseUnit, Guid> _unitRepo;
@@ -301,71 +302,47 @@ public class LearningGamificationDataSeedContributor : IDataSeedContributor, ITr
                 await _stageRepo.InsertAsync(stage, autoSave: true);
             }
 
-            var unitCode = $"{stageDef.Code}-unit-1";
-            var unit = await _unitRepo.FirstOrDefaultAsync(x => x.Code == unitCode);
-            if (unit == null)
-            {
-                unit = new CourseUnit(_guidGenerator.Create(), tenantId)
-                {
-                    StageId = stage.Id,
-                    Code = unitCode,
-                    Name = unitTitles[stageIndex].Vi,
-                    Order = 1,
-                    Description = unitTitles[stageIndex].En,
-                    IsActive = true
-                };
-                unit.SetProperty("NameEn", unitTitles[stageIndex].En);
-                await _unitRepo.InsertAsync(unit, autoSave: true);
-            }
+            var unit = await EnsureUnitAsync(stage, $"{stageDef.Code}-unit-1",
+                unitTitles[stageIndex].Vi, unitTitles[stageIndex].En, order: 1, tenantId);
 
             for (var chapterOffset = 0; chapterOffset < 2; chapterOffset++)
             {
                 var chapterIndex = stageIndex * 2 + chapterOffset;
-                var chapterCode = $"{stageDef.Code}-unit-1-chapter-{chapterOffset + 1}";
-                var chapter = await _chapterRepo.FirstOrDefaultAsync(x => x.Code == chapterCode);
-                if (chapter == null)
-                {
-                    chapter = new CourseChapter(_guidGenerator.Create(), tenantId)
-                    {
-                        UnitId = unit.Id,
-                        Code = chapterCode,
-                        Name = chapterTitles[chapterIndex].Vi,
-                        Order = chapterOffset + 1,
-                        Description = chapterTitles[chapterIndex].En,
-                        IsActive = true
-                    };
-                    chapter.SetProperty("NameEn", chapterTitles[chapterIndex].En);
-                    chapter.SetProperty("RewardSpiritStones", 20 + stageIndex * 10);
-                    await _chapterRepo.InsertAsync(chapter, autoSave: true);
-                }
+                var chapter = await EnsureChapterAsync(unit,
+                    $"{stageDef.Code}-unit-1-chapter-{chapterOffset + 1}",
+                    chapterTitles[chapterIndex].Vi, chapterTitles[chapterIndex].En,
+                    order: chapterOffset + 1, rewardSpiritStones: 20 + stageIndex * 10, tenantId);
 
                 var count = chapterQuestionCounts[chapterIndex];
                 for (var i = 0; i < count && questionIndex < questions.Count; i++, questionIndex++)
                 {
-                    var seed = questions[questionIndex];
-                    var exists = await _questionRepo.CountAsync(
-                        x => x.ChapterId == chapter.Id && x.Content == seed.PromptVi) > 0;
-                    if (exists) continue;
-                    var question = new Question(_guidGenerator.Create(), tenantId)
-                    {
-                        ChapterId = chapter.Id,
-                        Type = seed.Type,
-                        CefrLevel = stageDef.Cefr,
-                        Skill = seed.Skill,
-                        Content = seed.PromptVi,
-                        OptionsJson = seed.OptionsJson,
-                        CorrectAnswer = seed.CorrectAnswer,
-                        Explanation = seed.ExplanationVi,
-                        Score = 1,
-                        IsActive = true
-                    };
-                    question.SetProperty("PromptEn", seed.PromptEn);
-                    if (seed.Passage != null) question.SetProperty("Passage", seed.Passage);
-                    if (seed.AudioText != null) question.SetProperty("AudioText", seed.AudioText);
-                    if (seed.StoryScriptJson != null) question.SetProperty("StoryScriptJson", seed.StoryScriptJson);
-                    question.SetProperty("ExplanationEn", seed.ExplanationEn);
-                    question.SetProperty("Difficulty", stageIndex + 1);
-                    await _questionRepo.InsertAsync(question, autoSave: true);
+                    await EnsureQuestionAsync(chapter, questions[questionIndex],
+                        stageDef.Cefr, stageIndex + 1, tenantId);
+                }
+                // B16: bù 1 câu cho chương cũ chỉ có 4 câu (mọi chương >= 5 câu),
+                // không sửa/xoá dữ liệu cũ.
+                if (TopUpQuestions.TryGetValue(chapterIndex, out var topUp))
+                {
+                    await EnsureQuestionAsync(chapter, topUp,
+                        stageDef.Cefr, stageIndex + 1, tenantId);
+                }
+            }
+
+            // B16: unit 2 cho mỗi học đoạn (2 chương x 5 câu, chủ đề thật).
+            var secondUnit = SecondUnits[stageIndex];
+            var unit2 = await EnsureUnitAsync(stage, $"{stageDef.Code}-unit-2",
+                secondUnit.NameVi, secondUnit.NameEn, order: 2, tenantId);
+            for (var chapterOffset = 0; chapterOffset < secondUnit.Chapters.Length; chapterOffset++)
+            {
+                var chapterDef = secondUnit.Chapters[chapterOffset];
+                var chapter = await EnsureChapterAsync(unit2,
+                    $"{stageDef.Code}-unit-2-chapter-{chapterOffset + 1}",
+                    chapterDef.NameVi, chapterDef.NameEn,
+                    order: chapterOffset + 1, rewardSpiritStones: 20 + stageIndex * 10, tenantId);
+                foreach (var seed in chapterDef.Questions)
+                {
+                    await EnsureQuestionAsync(chapter, seed,
+                        stageDef.Cefr, stageIndex + 1, tenantId);
                 }
             }
         }

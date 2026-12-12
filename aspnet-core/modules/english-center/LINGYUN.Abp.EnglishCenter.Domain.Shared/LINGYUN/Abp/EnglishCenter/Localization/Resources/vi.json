@@ -220,6 +220,9 @@
     "EnglishCenter:ReferralInvalid": "Thông tin giới thiệu không hợp lệ. {Reason}",
     "EnglishCenter:ReferralMonthlyCapExceeded": "Người giới thiệu đã đạt giới hạn {Max} lượt được thưởng trong tháng này. Lượt giới thiệu vẫn được ghi nhận và có thể xác nhận thưởng vào tháng sau.",
     "EnglishCenter:ReferralAlreadyRewarded": "Lượt giới thiệu này đã được thưởng nên không thể từ chối.",
-    "EnglishCenter:ReferralNotPending": "Lượt giới thiệu này không còn ở trạng thái chờ xử lý nên không thao tác được nữa."
+    "EnglishCenter:ReferralNotPending": "Lượt giới thiệu này không còn ở trạng thái chờ xử lý nên không thao tác được nữa.",
+    "EnglishCenter:QuestionReviewInvalid": "Thao tác duyệt câu hỏi không hợp lệ. {Reason}",
+    "EnglishCenter:QuestionImportInvalid": "Import câu hỏi không hợp lệ. {Reason}",
+    "EnglishCenter:QuestionNotAvailable": "Câu hỏi này chưa được duyệt hoặc đã bị gỡ."
   }
 }

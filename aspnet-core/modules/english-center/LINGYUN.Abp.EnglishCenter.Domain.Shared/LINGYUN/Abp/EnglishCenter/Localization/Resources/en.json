@@ -220,6 +220,9 @@
     "EnglishCenter:ReferralInvalid": "The referral information is invalid. {Reason}",
     "EnglishCenter:ReferralMonthlyCapExceeded": "The referrer has reached the limit of {Max} rewarded referrals this month. This referral is still recorded and can be rewarded next month.",
     "EnglishCenter:ReferralAlreadyRewarded": "This referral has already been rewarded and cannot be rejected.",
-    "EnglishCenter:ReferralNotPending": "This referral is no longer pending and cannot be processed."
+    "EnglishCenter:ReferralNotPending": "This referral is no longer pending and cannot be processed.",
+    "EnglishCenter:QuestionReviewInvalid": "The question review action is invalid. {Reason}",
+    "EnglishCenter:QuestionImportInvalid": "The question import is invalid. {Reason}",
+    "EnglishCenter:QuestionNotAvailable": "This question has not been approved yet or has been removed."
   }
 }

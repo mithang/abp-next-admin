@@ -529,7 +529,9 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
                     }));
             }
         }
-        await SeedQuestionsAsync(courses, chapters);
+        // B16: không seed 18 câu demo cũ vào chương đầu nữa; ngân hàng
+        // Learning/Gamification seed đủ 16 chương/80 câu Approved thay thế
+        // (câu demo cũ làm tổng quan nội dung thành 96+ và dồn vào 1 chương).
 
         // CRM (B5): 12 lead đa nguồn chuẩn, đủ trạng thái; có follow-up quá
         // hạn/hôm nay/sắp tới, SLA đạt/trễ và tư vấn phụ trách khác nhau để
@@ -1008,43 +1010,6 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
             result.Add(session);
         }
         return result;
-    }
-
-    private async Task SeedQuestionsAsync(List<Course> courses, List<CourseChapter> chapters)
-    {
-        (string Type, string Level, string Skill, string Content, string Options, string Answer)[] questions =
-        [
-            ("VocabularyMeaningMatch", "A1", "Vocabulary", "Ghép từ 'apple' với nghĩa đúng", "[\"quả táo\",\"quả cam\",\"quả chuối\"]", "quả táo"),
-            ("VocabularyChoice", "A1", "Vocabulary", "Choose the correct word: I ___ a student.", "[\"am\",\"is\",\"are\"]", "am"),
-            ("MeaningChoice", "A2", "Reading", "What does 'borrow' mean?", "[\"mượn\",\"cho mượn\",\"mua\"]", "mượn"),
-            ("DialogueCompletion", "A2", "Speaking", "A: How are you? B: ___", "[\"I'm fine, thanks.\",\"I'm 10 years old.\",\"It's blue.\"]", "I'm fine, thanks."),
-            ("ListeningComprehension", "B1", "Listening", "Nghe đoạn hội thoại và chọn nơi diễn ra", "[\"At a restaurant\",\"At school\",\"At the airport\"]", "At a restaurant"),
-            ("GrammarTense", "B1", "Grammar", "She ___ to school every day.", "[\"go\",\"goes\",\"going\"]", "goes"),
-            ("SentenceBuilding", "B1", "Grammar", "Sắp xếp: / yesterday / I / football / played", "[\"I played football yesterday\",\"Yesterday football I played\",\"Played I football yesterday\"]", "I played football yesterday"),
-            ("ReadingComprehension", "B2", "Reading", "Đọc đoạn văn: ý chính là gì?", "[\"Lợi ích của đọc sách\",\"Lịch sử thể thao\",\"Cách nấu ăn\"]", "Lợi ích của đọc sách"),
-            ("SituationResponse", "B2", "Speaking", "Bạn đến muộn, nói gì với giáo viên?", "[\"Sorry I'm late.\",\"See you later.\",\"Good night.\"]", "Sorry I'm late."),
-            ("InteractiveStory", "A2", "Reading", "Truyện tương tác: nhân vật nên làm gì tiếp theo?", "[\"Ask for help\",\"Run away\",\"Sleep\"]", "Ask for help"),
-            ("VocabularyChoice", "A2", "Vocabulary", "The opposite of 'hot' is ___", "[\"cold\",\"warm\",\"big\"]", "cold"),
-            ("GrammarTense", "A2", "Grammar", "They ___ TV last night.", "[\"watch\",\"watched\",\"watches\"]", "watched"),
-            ("GrammarTense", "B2", "Grammar", "If I ___ rich, I would travel the world.", "[\"am\",\"was\",\"were\"]", "were"),
-            ("VocabularyChoice", "B2", "Vocabulary", "Choose the synonym of 'rapid'", "[\"fast\",\"slow\",\"weak\"]", "fast"),
-            ("GrammarTense", "C1", "Grammar", "Hardly ___ arrived when it started to rain.", "[\"had I\",\"I had\",\"did I have\"]", "had I"),
-            ("VocabularyChoice", "C1", "Vocabulary", "Choose the synonym of 'meticulous'", "[\"careful\",\"careless\",\"quick\"]", "careful"),
-            ("VocabularyChoice", "A1", "Vocabulary", "What color is the sky?", "[\"Blue\",\"Green\",\"Red\"]", "Blue"),
-            ("GrammarTense", "A1", "Grammar", "He ___ a book.", "[\"have\",\"has\",\"having\"]", "has")
-        ];
-        foreach (var q in questions)
-        {
-            var course = courses.FirstOrDefault(c => c.CefrLevel == q.Level) ?? courses[0];
-            await GetOrCreateAsync(
-                () => Repo<Question>().FirstOrDefaultAsync(x => x.Content == q.Content),
-                () => new Question(GuidGenerator.Create(), _currentTenant.Id)
-                {
-                    CourseId = course.Id, ChapterId = chapters.FirstOrDefault()?.Id, Type = q.Type,
-                    CefrLevel = q.Level, Skill = q.Skill, Content = q.Content, OptionsJson = q.Options,
-                    CorrectAnswer = q.Answer, Explanation = "Đáp án mẫu demo.", Score = 1, IsActive = true
-                });
-        }
     }
 
     private async Task SeedFinanceAsync(BranchProfile branch, Course course, StudentProfile student1,

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { EcAtRiskGenerateResult, EcAtRiskStudent, EcAtRiskTask, EcAtRiskTaskCreate, EcAtRiskTaskUpdate, EcCertificate, EcCertificateCandidate, EcCertificateIssue, EcCertificateVerify, EcLead, EcLeadConversionReport, EcLeadDuplicateCheck, EcLeadFollowUpFilter, EcLeadLogContact, EcLeagueStandings, EcLeaveRequest, EcLeaveReview, EcMakeupCredit, EcMakeupSlot, EcOpenInvoice, EcPaged, EcParentPeriodicReport, EcParentReportPeriod, EcRecord, EcReconciliationImportResult, EcReconciliationImportRow, EcReconciliationList, EcReceiptDocument, EcReferral, EcReferralConvertResult, EcReferralRejectResult, EcReferralStats, EcRenewalCandidate, EcRenewalReport, EcStory, EcStoryAdmin, EcStorySave, EcStudentRequest, EcStudentRequestCreate } from './types';
+import type { EcAtRiskGenerateResult, EcAtRiskStudent, EcAtRiskTask, EcAtRiskTaskCreate, EcAtRiskTaskUpdate, EcCertificate, EcCertificateCandidate, EcCertificateIssue, EcCertificateVerify, EcLead, EcLeadConversionReport, EcLeadDuplicateCheck, EcLeadFollowUpFilter, EcLeadLogContact, EcLeagueStandings, EcLeaveRequest, EcLeaveReview, EcMakeupCredit, EcMakeupSlot, EcOpenInvoice, EcPaged, EcParentPeriodicReport, EcParentReportPeriod, EcRecord, EcReconciliationImportResult, EcReconciliationImportRow, EcReconciliationList, EcReceiptDocument, EcReferral, EcReferralConvertResult, EcReferralRejectResult, EcReferralStats, EcRenewalCandidate, EcRenewalReport, EcStory, EcStoryAdmin, EcStorySave, EcStudentRequest, EcStudentRequestCreate, EcBulkApproveResult, EcContentOverview, EcQuestion, EcQuestionImportResult } from './types';
 import { useRequest } from '@abp/request';
 
 export const EC_BASE = '/api/english-center';
@@ -10,7 +10,21 @@ export function normalizePaged<T = EcRecord>(res: any): EcPaged<T> {
   return { totalCount: 0, items: [] };
 }
 export function ecErrorMessage(e: any, fallback = 'Đã xảy ra lỗi'): string {
-  return e?.response?.data?.error?.message || e?.data?.error?.message || e?.error?.message || e?.message || fallback;
+  const validation = e?.response?.data?.error?.validationErrors || e?.data?.error?.validationErrors;
+  const validationText = Array.isArray(validation)
+    ? validation.map((v: any) => v?.message).filter(Boolean).join('; ') : '';
+  return e?.response?.data?.error?.message || e?.data?.error?.message || e?.error?.message
+    || e?.response?.data?.message || e?.data?.message || validationText || e?.message || fallback;
+}
+/** Bóc envelope ABP ({ result }) và ném lỗi khi backend trả envelope lỗi
+ *  kèm HTTP 200 ({ error: { message } } / { success: false, message }). */
+export function unwrapEc<T = any>(res: any): T {
+  if (res && typeof res === 'object' && !Array.isArray(res)) {
+    if (res.error?.message) throw new Error(res.error.message);
+    if (res.success === false) throw new Error(res.message || res.error?.message || 'Đã xảy ra lỗi');
+    if ('result' in res) return res.result as T;
+  }
+  return res as T;
 }
 export function formatMoney(v: any): string {
   const n = Number(v); if (!Number.isFinite(n)) return v ?? '—';
@@ -79,7 +93,34 @@ export function useEnglishCenterApi() {
     studentOverview: (id: string) => get(`students/${id}/overview`),
     linkParent: (studentId: string, parentId: string, relation?: string) =>
       post(`students/${studentId}/parents`, { parentId, relation, relationship: relation }),
-    questionPreview: (id: string) => get(`questions/${id}/preview`),
+    questionPreview: async (id: string): Promise<EcQuestion> =>
+      unwrapEc<EcQuestion>(await get(`questions/${id}/preview`)),
+    /** Nội dung & duyệt câu hỏi (B16) — contract questions/content-overview,
+     *  review-queue, submit-review/approve/reject, bulk-approve, import. */
+    questionContentOverview: async (): Promise<EcContentOverview> =>
+      unwrapEc<EcContentOverview>(await get('questions/content-overview')) ?? {},
+    questionReviewQueue: async (params?: Record<string, any>): Promise<EcPaged<EcQuestion>> =>
+      normalizePaged<EcQuestion>(unwrapEc(await get('questions/review-queue',
+        { skipCount: 0, maxResultCount: 20, ...params }))),
+    submitQuestionReview: async (id: string): Promise<EcQuestion> =>
+      unwrapEc<EcQuestion>(await post(`questions/${id}/submit-review`, {})),
+    approveQuestion: async (id: string): Promise<EcQuestion> =>
+      unwrapEc<EcQuestion>(await post(`questions/${id}/approve`, {})),
+    rejectQuestion: async (id: string, note: string): Promise<EcQuestion> =>
+      unwrapEc<EcQuestion>(await post(`questions/${id}/reject`, { note })),
+    bulkApproveQuestions: async (ids: string[]): Promise<EcBulkApproveResult> =>
+      unwrapEc<EcBulkApproveResult>(await post('questions/bulk-approve', { ids })) ?? {},
+    importQuestions: async (file: File): Promise<EcQuestionImportResult> => {
+      const form = new FormData();
+      form.append('file', file);
+      // Content-Type multipart tường minh: tránh axios JSON-stringify FormData
+      // khi client mặc định application/json; boundary do trình duyệt/axios tự thêm.
+      const res: any = await request(`${EC_BASE}/questions/import`, {
+        method: 'POST', data: form,
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      return unwrapEc<EcQuestionImportResult>(res) ?? {};
+    },
     bulkQuestions: (items: any) =>
       post('questions/bulk', Array.isArray(items) ? { items, questions: items } : items),
     generateSessions: (data: EcRecord) => post('sessions/generate', data),

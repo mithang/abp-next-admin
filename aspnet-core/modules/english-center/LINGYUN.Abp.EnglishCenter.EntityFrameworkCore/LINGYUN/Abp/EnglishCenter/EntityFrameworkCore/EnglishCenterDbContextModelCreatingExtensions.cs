@@ -220,6 +220,10 @@ public static class EnglishCenterDbContextModelCreatingExtensions
             b.Property(x => x.AudioUrl).HasMaxLength(512);
             b.Property(x => x.ImageUrl).HasMaxLength(512);
             b.Property(x => x.Score).HasPrecision(18, 2);
+            // B16 duyệt nội dung: dữ liệu cũ mặc định Approved ở migration.
+            b.Property(x => x.ReviewStatus).HasMaxLength(32);
+            b.HasIndex(x => x.ReviewStatus);
+            b.Property(x => x.ReviewNote).HasMaxLength(4000);
         });
 
         builder.Entity<ClassGroup>(b =>

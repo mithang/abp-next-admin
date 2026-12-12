@@ -371,7 +371,7 @@ public class StudentProfileAppService : EcCrudAppService<StudentProfile, Student
     }
 }
 
-public class QuestionAppService : EcCrudAppService<Question, QuestionDto, QuestionCreateUpdateDto>, IQuestionAppService
+public partial class QuestionAppService : EcCrudAppService<Question, QuestionDto, QuestionCreateUpdateDto>, IQuestionAppService
 {
     public QuestionAppService(IRepository<Question, Guid> repository) : base(repository, "Questions") { }
 
@@ -379,6 +379,15 @@ public class QuestionAppService : EcCrudAppService<Question, QuestionDto, Questi
     {
         if (string.IsNullOrWhiteSpace(entity.OptionsJson)) entity.OptionsJson = "[]";
         if (entity.Score <= 0) entity.Score = 1;
+        if (isNew)
+        {
+            // B16: tạo mới qua CRUD/bulk luôn là Draft chờ duyệt
+            // (seed mới là Approved); client không tự đặt được ReviewStatus.
+            entity.ReviewStatus = Learning.QuestionReviewStatuses.Draft;
+            entity.ReviewNote = null;
+            entity.ReviewedAt = null;
+            entity.ReviewedByUserId = null;
+        }
         return Task.CompletedTask;
     }
 

@@ -7,6 +7,7 @@ import { useEcI18n } from '../../locales';
 import { QUESTION_TYPES, type EcRecord } from '../../types';
 import EcDataView from '../EcDataView.vue';
 import EcResourcePage from '../EcResourcePage.vue';
+import ContentReviewTab from './ContentReviewTab.vue';
 import { col, fld, opts } from './shared';
 import StoriesTab from './StoriesTab.vue';
 
@@ -65,6 +66,10 @@ const stageOpts = opts(['Intro', 'Beginner', 'Intermediate', 'Advanced']);
             <Button size="small" @click="showPreview(record)">Xem trước</Button>
           </template>
         </EcResourcePage>
+      </TabPane>
+      <!-- B16: tổng quan nội dung + hàng đợi duyệt + import Excel/CSV, cùng mảng ngân hàng câu hỏi. -->
+      <TabPane key="content-review" :tab="tx('Nội dung & duyệt', 'Content & review')">
+        <ContentReviewTab />
       </TabPane>
       <!-- B12: truyện & nghe tương tác, cùng mảng nội dung học, không thêm menu/route. -->
       <TabPane key="stories" :tab="tx('Truyện & nghe', 'Stories & listening')">

@@ -345,7 +345,7 @@ public class BattleAppService : ApplicationService, IBattleAppService
     {
         var ids = System.Text.Json.JsonSerializer.Deserialize<List<Guid>>(battle.QuestionIdsJson)
                   ?? new List<Guid>();
-        var questions = await QuestionRepo.GetListAsync(x => ids.Contains(x.Id));
+        var questions = await QuestionRepo.GetListAsync(x => ids.Contains(x.Id) && x.IsActive && x.ReviewStatus == QuestionReviewStatuses.Approved);
         return ids.Select(id => questions.FirstOrDefault(q => q.Id == id))
             .Where(q => q != null).Cast<Question>().ToList();
     }

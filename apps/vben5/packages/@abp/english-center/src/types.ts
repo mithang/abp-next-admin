@@ -359,3 +359,65 @@ export interface EcReferralRejectResult {
   id?: string; status?: EcReferralStatus | string;
   [key: string]: any;
 }
+
+/** Nội dung & duyệt câu hỏi (B16) — khớp contract questions/content-overview,
+ *  questions/review-queue, questions/{id}/submit-review|approve|reject,
+ *  questions/bulk-approve, questions/import (multipart .xlsx/.csv).
+ *  Mọi field optional ngoài id: backend có thể trả thiếu một phần, UI phòng thủ. */
+export type EcQuestionReviewStatus = 'Draft' | 'PendingReview' | 'Approved' | 'Rejected';
+export interface EcQuestion {
+  id: string;
+  chapterId?: string; chapterCode?: string; chapterName?: string;
+  unitId?: string; unitName?: string; courseId?: string;
+  type?: string; skill?: string; cefrLevel?: string; level?: string;
+  content?: string; promptVi?: string; promptEn?: string;
+  passage?: string; readingText?: string; audioText?: string;
+  audioUrl?: string; imageUrl?: string;
+  options?: any; optionsJson?: string;
+  correctAnswer?: string; correctOption?: string;
+  explanation?: string; explanationVi?: string; explanationEn?: string;
+  difficulty?: number; score?: number; isActive?: boolean;
+  reviewStatus?: EcQuestionReviewStatus | string;
+  reviewNote?: string; reviewedAt?: string; reviewedByUserName?: string;
+  creationTime?: string;
+  [key: string]: any;
+}
+export interface EcContentChapter {
+  chapterId: string; code?: string; nameVi?: string; nameEn?: string;
+  questionCount?: number; approvedCount?: number;
+  [key: string]: any;
+}
+export interface EcContentUnit {
+  unitId: string; code?: string; nameVi?: string; nameEn?: string;
+  questionCount?: number; approvedCount?: number;
+  chapters?: EcContentChapter[];
+  [key: string]: any;
+}
+export interface EcContentStage {
+  stageId: string; code?: string; nameVi?: string; nameEn?: string;
+  cefrLevel?: string; questionCount?: number; approvedCount?: number;
+  units?: EcContentUnit[];
+  [key: string]: any;
+}
+export interface EcContentOverview {
+  totalQuestions?: number;
+  byStatus?: {
+    draft?: number; pendingReview?: number; approved?: number; rejected?: number;
+    [key: string]: any;
+  };
+  stages?: EcContentStage[];
+  [key: string]: any;
+}
+export interface EcBulkApproveResult {
+  approved?: number; skipped?: number;
+  [key: string]: any;
+}
+export interface EcQuestionImportError {
+  row?: number; message?: string;
+  [key: string]: any;
+}
+export interface EcQuestionImportResult {
+  totalRows?: number; created?: number; skipped?: number;
+  errors?: EcQuestionImportError[];
+  [key: string]: any;
+}

@@ -47,7 +47,7 @@ public static class QuestionContentMapping
         "DialogueCompletion" => QuestionType.DialogueCompletion,
         "ReadingComprehension" => QuestionType.ReadingComprehension,
         "GrammarTense" => QuestionType.GrammarTense,
-        "SentenceBuilding" => QuestionType.SentenceBuilder,
+        "SentenceBuilding" or "SentenceBuilder" => QuestionType.SentenceBuilder, // alias seed cũ
         "ListeningComprehension" => QuestionType.ListeningComprehension,
         "SituationResponse" => QuestionType.SituationResponse,
         "InteractiveStory" => QuestionType.InteractiveStory,

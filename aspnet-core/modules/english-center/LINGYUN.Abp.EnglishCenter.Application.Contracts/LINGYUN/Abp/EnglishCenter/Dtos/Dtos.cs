@@ -396,6 +396,10 @@ public class QuestionDto : AuditedEntityDto<Guid>
     public string? ImageUrl { get; set; }
     public decimal Score { get; set; }
     public bool IsActive { get; set; }
+    /// <summary>B16: Draft/PendingReview/Approved/Rejected.</summary>
+    public string ReviewStatus { get; set; } = string.Empty;
+    public string? ReviewNote { get; set; }
+    public DateTime? ReviewedAt { get; set; }
 }
 public class QuestionCreateUpdateDto
 {
