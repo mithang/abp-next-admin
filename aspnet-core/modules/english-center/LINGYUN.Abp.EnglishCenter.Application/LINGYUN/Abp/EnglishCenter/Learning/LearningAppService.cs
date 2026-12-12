@@ -155,6 +155,9 @@ public class LearningAppService : ApplicationService, ILearningAppService
     public virtual Task<SubmitAttemptResultDto> SubmitAttemptAsync(SubmitAttemptDto input) =>
         Engine.CompleteAttemptAsync(CurrentUserId, input, CurrentDisplayName);
 
+    public virtual Task<CheckAnswerResultDto> CheckAnswerAsync(Guid attemptId, CheckAnswerInputDto input) =>
+        Engine.CheckAnswerAsync(CurrentUserId, attemptId, input);
+
     public virtual async Task<PagedResultDto<WrongAnswerDto>> GetWrongAnswersAsync(GetWrongAnswerListInput input)
     {
         var userId = CurrentUserId;

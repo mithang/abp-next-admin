@@ -42,6 +42,7 @@ export default function ChapterScreen() {
     <QuizPlayer
       key={attemptId}
       questions={questions}
+      attemptId={attemptId || undefined}
       hearts={pickNum(query.data ?? {}, ['hearts'], 5)}
       unlimitedHearts={pickBool(query.data ?? {}, ['unlimitedHearts'])}
       onSubmit={(answers) => submitAttempt(attemptId, answers)}

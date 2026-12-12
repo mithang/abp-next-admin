@@ -46,13 +46,17 @@ import {
 import { cn } from '@/lib/utils';
 import {
   buildUserAnswerJson,
+  checkExplanation,
+  correctAnswerDisplayFromJson,
   optionLabel,
+  parseCheckAnswerFeedback,
   questionKind,
   questionOptions,
   questionPrompt,
   selectionComplete,
   selectionDisplay,
   type AnswerSelection,
+  type CheckAnswerFeedback,
   type QuestionKind,
   type RunnerAnswer,
   type RunnerResult,
@@ -79,6 +83,11 @@ export {
  * - Start trả { attemptId, questions: PlayQuestionDto[], hearts }.
  * - Câu hỏi: type enum 1–10, promptVi/En, options[{id,textVi,textEn}],
  *   passage, audioText/audioUrl, storyScript[{role,textEn,textVi}].
+ * - Kiểm tra từng câu (khi có attemptId thật): POST
+ *   learning/attempts/{attemptId}/check-answer { questionId, userAnswerJson,
+ *   timeSpentSeconds } → feedback đúng/sai + đáp án đúng + giải thích từ
+ *   server, đáp án bị khóa; lỗi check thì không khóa, cho thử lại hoặc đi
+ *   tiếp không kiểm tra (server chấm ở submit). Không có attemptId → flow cũ.
  * - Nộp một lần POST learning/attempts { attemptId, answers: [
  *   { questionId, userAnswerJson, timeSpentSeconds } ] } với userAnswerJson
  *   dạng {"optionIds":[...]} | {"pairs":[[l,r]]} | {"sequence":[ids]} | {"text":"..."}.
@@ -87,7 +96,7 @@ export {
  *   correctAnswerJson, explanationVi/En}] → màn kết quả + review từng câu.
  */
 
-/** Đọc đáp án đúng từ correctAnswerJson để hiển thị ở review. */
+/** Đọc đáp án đúng từ correctAnswerJson để hiển thị ở review (helper dùng chung với feedback từng câu). */
 function correctAnswerDisplay(
   question: ApiRecord,
   result: ApiRecord,
@@ -95,29 +104,7 @@ function correctAnswerDisplay(
 ): string | undefined {
   const raw = str(result, 'correctAnswerJson', 'correctAnswer');
   if (!raw) return str(result, 'correctAnswerText');
-  try {
-    const parsed = JSON.parse(raw) as ApiRecord;
-    const options = questionOptions(question);
-    const labelOf = (id: unknown) => {
-      const option = options.find((item) => idOf(item) === String(id));
-      return option ? optionLabel(option, locale) : String(id);
-    };
-    if (Array.isArray(parsed['optionIds'])) {
-      return (parsed['optionIds'] as unknown[]).map(labelOf).join(', ');
-    }
-    if (Array.isArray(parsed['sequence'])) {
-      return (parsed['sequence'] as unknown[]).map(labelOf).join(' ');
-    }
-    if (Array.isArray(parsed['pairs'])) {
-      return (parsed['pairs'] as unknown[][])
-        .map((pair) => `${labelOf(pair[0])} → ${labelOf(pair[1])}`)
-        .join(' · ');
-    }
-    if (typeof parsed['text'] === 'string') return parsed['text'];
-  } catch {
-    return raw;
-  }
-  return undefined;
+  return correctAnswerDisplayFromJson(question, raw, locale);
 }
 
 /** Phát TTS tiếng Anh (audioText của backend) — thường/chậm. */
@@ -608,6 +595,7 @@ export function QuestionRunner({
   exitHref,
   emptyMessage,
   finishLabel,
+  onCheckAnswer,
   onSubmit,
   onFinish,
   onReplay,
@@ -619,6 +607,11 @@ export function QuestionRunner({
   exitHref: string;
   emptyMessage: string;
   finishLabel?: string;
+  /**
+   * Chấm từng câu qua backend (chỉ truyền khi có attemptId thật). Trả
+   * CheckAnswerFeedback; thiếu prop → flow cũ ghi nhận rồi chấm ở submit.
+   */
+  onCheckAnswer?: (answer: RunnerAnswer) => Promise<unknown>;
   /** Nhận toàn bộ đáp án, trả SubmitAttemptResultDto (hoặc tương đương). */
   onSubmit: (answers: RunnerAnswer[]) => Promise<unknown>;
   onFinish?: (result: RunnerResult) => void;
@@ -632,6 +625,9 @@ export function QuestionRunner({
   const [selection, setSelection] = useState<AnswerSelection>({});
   const [answers, setAnswers] = useState<RunnerAnswer[]>([]);
   const [checked, setChecked] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [checkFailed, setCheckFailed] = useState(false);
+  const [feedback, setFeedback] = useState<CheckAnswerFeedback | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [result, setResult] = useState<ApiRecord | null>(null);
@@ -649,9 +645,9 @@ export function QuestionRunner({
     return () => window.clearInterval(timer);
   }, [result]);
 
-  const handleCheck = useCallback(() => {
-    if (!question || checked) return;
-    const answer: RunnerAnswer = {
+  const buildAnswer = useCallback((): RunnerAnswer | null => {
+    if (!question) return null;
+    return {
       questionId: idOf(question),
       userAnswerJson: buildUserAnswerJson(selection),
       timeSpentSeconds: Math.max(
@@ -661,15 +657,59 @@ export function QuestionRunner({
       display: selectionDisplay(question, selection, locale),
       selectedOptionId: selection.selectedOptionId,
     };
-    setAnswers((prev) => [...prev.slice(0, index), answer]);
-    setChecked(true);
-  }, [question, checked, selection, locale, index]);
+  }, [question, selection, locale]);
+
+  const recordAnswer = useCallback(
+    (answer: RunnerAnswer) => {
+      setAnswers((prev) => [...prev.slice(0, index), answer]);
+      setChecked(true);
+    },
+    [index],
+  );
+
+  /**
+   * Bấm Kiểm tra: có onCheckAnswer (attemptId thật) → hỏi server, hiện
+   * feedback và khóa đáp án. Lỗi mạng/server hoặc response thiếu isCorrect
+   * → KHÔNG khóa, không suy luận đúng/sai, cho thử lại / đi tiếp không check.
+   */
+  const handleCheck = useCallback(async () => {
+    if (!question || checked || checking) return;
+    const answer = buildAnswer();
+    if (!answer) return;
+    if (!onCheckAnswer) {
+      recordAnswer(answer);
+      return;
+    }
+    setChecking(true);
+    setCheckFailed(false);
+    try {
+      const parsed = parseCheckAnswerFeedback(await onCheckAnswer(answer));
+      if (!parsed) throw new Error('check-answer: missing isCorrect');
+      setFeedback(parsed);
+      recordAnswer(answer);
+    } catch {
+      setCheckFailed(true);
+    } finally {
+      setChecking(false);
+    }
+  }, [question, checked, checking, buildAnswer, onCheckAnswer, recordAnswer]);
+
+  /** Đi tiếp không kiểm tra sau khi check lỗi — server chấm ở submit như cũ. */
+  const handleContinueWithoutCheck = useCallback(() => {
+    if (checked || checking) return;
+    const answer = buildAnswer();
+    if (!answer) return;
+    setCheckFailed(false);
+    recordAnswer(answer);
+  }, [checked, checking, buildAnswer, recordAnswer]);
 
   const handleNext = useCallback(async () => {
     if (!isLast) {
       setIndex(index + 1);
       setSelection({});
       setChecked(false);
+      setFeedback(null);
+      setCheckFailed(false);
       setSubmitError(null);
       questionStartedAt.current = Date.now();
       return;
@@ -702,11 +742,12 @@ export function QuestionRunner({
       }
       if (event.key === 'Enter') {
         event.preventDefault();
+        if (checking) return;
         if (checked) void handleNext();
-        else if (canCheck) handleCheck();
+        else if (canCheck) void handleCheck();
         return;
       }
-      if (!checked && /^[1-9]$/.test(event.key)) {
+      if (!checked && !checking && /^[1-9]$/.test(event.key)) {
         const options = questionOptions(question);
         const option = options[Number(event.key) - 1];
         if (option && questionKind(question) !== 'match' && questionKind(question) !== 'sentence') {
@@ -716,7 +757,7 @@ export function QuestionRunner({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [result, question, checked, canCheck, handleCheck, handleNext]);
+  }, [result, question, checked, checking, canCheck, handleCheck, handleNext]);
 
   if (questions.length === 0) return <EmptyState message={emptyMessage} />;
 
@@ -1013,7 +1054,7 @@ export function QuestionRunner({
             question={question}
             selection={selection}
             onChange={setSelection}
-            locked={checked || submitting}
+            locked={checked || checking || submitting}
           />
         </CardContent>
       </Card>
@@ -1027,19 +1068,118 @@ export function QuestionRunner({
         </p>
       ) : null}
 
+      {checkFailed && !checked ? (
+        <div
+          role="alert"
+          className="ec-pop flex flex-wrap items-center gap-4 rounded-[var(--radius-card)] border border-heart-500/40 bg-heart-500/10 px-4 py-3.5"
+        >
+          <Mascot mood="sad" variant="rose" className="size-16 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-2 text-lg font-black text-heart-400">
+              <XCircle className="size-5" aria-hidden /> {t('checkFailed')}
+            </p>
+            <p className="text-sm leading-relaxed text-ink-300">{t('checkFailedDesc')}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="lg"
+              variant="secondary"
+              disabled={checking || !canCheck}
+              onClick={handleContinueWithoutCheck}
+            >
+              {t('continueWithoutCheck')}
+            </Button>
+            <Button size="lg" disabled={checking || !canCheck} onClick={() => void handleCheck()}>
+              {checking ? (
+                <>
+                  <Loader2 className="animate-spin" aria-hidden /> {t('checking')}
+                </>
+              ) : (
+                <>
+                  <RotateCcw aria-hidden /> {tc('retry')}
+                </>
+              )}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
       {checked ? (
         <div
           role="status"
-          className="ec-pop flex items-center gap-4 rounded-[var(--radius-card)] border border-mint-400/40 bg-gradient-to-r from-mint-500/15 to-brand-500/10 px-4 py-3.5"
+          className={cn(
+            'ec-pop flex flex-wrap items-center gap-4 rounded-[var(--radius-card)] border px-4 py-3.5',
+            feedback && !feedback.isCorrect
+              ? 'border-heart-500/40 bg-gradient-to-r from-heart-500/15 to-coral-500/10'
+              : 'border-mint-400/40 bg-gradient-to-r from-mint-500/15 to-brand-500/10',
+          )}
         >
-          <Mascot mood="cheer" variant="mint" className="ec-bob size-16 shrink-0" />
+          <Mascot
+            mood={feedback && !feedback.isCorrect ? 'sad' : 'cheer'}
+            variant={feedback && !feedback.isCorrect ? 'rose' : 'mint'}
+            className="ec-bob size-16 shrink-0"
+          />
           <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-2 text-lg font-black text-mint-300">
-              <CheckCircle2 className="size-5" aria-hidden /> {t('recorded')}
-            </p>
-            <p className="text-sm leading-relaxed text-ink-300">
-              {isLast ? t('finishSubmit') : t('recordedDesc')}
-            </p>
+            {feedback ? (
+              <>
+                <p
+                  className={cn(
+                    'flex items-center gap-2 text-lg font-black',
+                    feedback.isCorrect ? 'text-mint-300' : 'text-heart-400',
+                  )}
+                >
+                  {feedback.isCorrect ? (
+                    <CheckCircle2 className="size-5" aria-hidden />
+                  ) : (
+                    <XCircle className="size-5" aria-hidden />
+                  )}
+                  {feedback.isCorrect ? t('correct') : t('incorrect')}
+                </p>
+                {(() => {
+                  const correctDisplay = correctAnswerDisplayFromJson(
+                    question,
+                    feedback.correctAnswerJson,
+                    locale,
+                  );
+                  const explanation = checkExplanation(feedback, locale);
+                  return (
+                    <>
+                      {correctDisplay ? (
+                        <p className="mt-1 text-sm font-bold text-mint-300">
+                          {t('correctAnswer')}: {correctDisplay}
+                        </p>
+                      ) : null}
+                      {explanation ? (
+                        <p className="mt-1.5 text-sm leading-relaxed text-ink-300">
+                          <span className="font-extrabold text-brand-300">
+                            {t('explanation')}:{' '}
+                          </span>
+                          {explanation}
+                        </p>
+                      ) : null}
+                    </>
+                  );
+                })()}
+                <p className="mt-1.5 text-sm text-ink-400">
+                  {feedback.checkedCount != null && feedback.totalQuestions != null
+                    ? t('checkedProgress', {
+                        checked: feedback.checkedCount,
+                        correct: feedback.correctCount ?? 0,
+                        total: feedback.totalQuestions,
+                      })
+                    : t('answerLocked')}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="flex items-center gap-2 text-lg font-black text-mint-300">
+                  <CheckCircle2 className="size-5" aria-hidden /> {t('recorded')}
+                </p>
+                <p className="text-sm leading-relaxed text-ink-300">
+                  {isLast ? t('finishSubmit') : t('recordedDesc')}
+                </p>
+              </>
+            )}
           </div>
           <Button size="lg" disabled={submitting} onClick={() => void handleNext()} autoFocus>
             {submitting ? (
@@ -1071,11 +1211,20 @@ export function QuestionRunner({
           <Button
             size="xl"
             variant="mint"
-            disabled={!canCheck}
-            onClick={handleCheck}
+            disabled={!canCheck || checking}
+            aria-busy={checking}
+            onClick={() => void handleCheck()}
             className="flex-1 sm:flex-none sm:min-w-56"
           >
-            {t('check')} <Check strokeWidth={3} aria-hidden />
+            {checking ? (
+              <>
+                <Loader2 className="animate-spin" aria-hidden /> {t('checking')}
+              </>
+            ) : (
+              <>
+                {t('check')} <Check strokeWidth={3} aria-hidden />
+              </>
+            )}
           </Button>
         </div>
       )}

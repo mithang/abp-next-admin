@@ -72,4 +72,6 @@ public static class GamificationErrorCodes
     public const string BattleAlreadyJoined = "EnglishCenter:BattleAlreadyJoined";
     public const string WrongAnswerBookFull = "EnglishCenter:WrongAnswerBookFull";
     public const string AttemptAlreadyCompleted = "EnglishCenter:AttemptAlreadyCompleted";
+    public const string AttemptNotOwned = "EnglishCenter:AttemptNotOwned";
+    public const string QuestionNotInAttempt = "EnglishCenter:QuestionNotInAttempt";
 }

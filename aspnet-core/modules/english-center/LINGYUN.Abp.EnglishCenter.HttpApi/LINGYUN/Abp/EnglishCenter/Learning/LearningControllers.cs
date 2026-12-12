@@ -33,6 +33,11 @@ public class LearningController : AbpControllerBase, ILearningAppService
     public virtual Task<SubmitAttemptResultDto> SubmitAttemptAsync(SubmitAttemptDto input) =>
         _service.SubmitAttemptAsync(input);
 
+    /// <summary>Feedback từng câu: chấm + khóa đáp án lần kiểm tra đầu tiên.</summary>
+    [HttpPost("attempts/{attemptId}/check-answer")]
+    public virtual Task<CheckAnswerResultDto> CheckAnswerAsync(Guid attemptId, CheckAnswerInputDto input) =>
+        _service.CheckAnswerAsync(attemptId, input);
+
     [HttpGet("/api/english-center/wrong-answers")]
     public virtual Task<PagedResultDto<WrongAnswerDto>> GetWrongAnswersAsync(
         GetWrongAnswerListInput input) => _service.GetWrongAnswersAsync(input);

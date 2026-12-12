@@ -252,7 +252,12 @@
     "passage": "Passage",
     "story": "Interactive story",
     "difficulty": "Difficulty",
-    "questionOf": "Question {{current}}/{{total}}"
+    "questionOf": "Question {{current}}/{{total}}",
+    "checking": "Checking your answer…",
+    "checkFailed": "Couldn't check your answer yet",
+    "checkFailedBody": "The connection hiccuped, so your answer isn't locked yet. Please try again!",
+    "alreadyChecked": "This question was already checked; your first answer is kept.",
+    "checkedProgress": "Checked {{checked}}/{{total}} · {{correct}} correct"
   },
   "schedule": {
     "absent": "Absent",

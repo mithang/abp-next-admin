@@ -24,6 +24,7 @@ import {
   type QuizOption,
 } from './answers';
 import { explainAnswer } from '../ai/api';
+import { checkAnswer, feedbackExplanation, type CheckAnswerFeedback } from './api';
 import { playAudioUri, speakText } from '../../lib/device';
 import {
   asArray,
@@ -482,6 +483,9 @@ function formatClock(totalSeconds: number): string {
 
 export interface QuizPlayerProps {
   questions: AnyRecord[];
+  /** Attempt thật: có thì Kiểm tra từng câu gọi check-answer lấy feedback backend.
+   *  Không có (player cục bộ) giữ hành vi cũ: khóa mù, chấm khi nộp. */
+  attemptId?: string;
   hearts?: number;
   unlimitedHearts?: boolean;
   /** Giây/câu cho game tốc độ; 0 = đếm giờ tăng dần. */
@@ -496,11 +500,13 @@ export interface QuizPlayerProps {
 
 /**
  * Lesson/game player immersive: progress + tim + thoát, kiểm tra khóa đáp án,
- * nộp toàn bộ qua API rồi hiện kết quả sao/linh thạch/tim mất + xem lại
- * đúng/sai/giải thích từng câu (backend chấm khi nộp attempt).
+ * Có attemptId thì Kiểm tra gọi check-answer: backend chấm/khóa từng câu và
+ * hiện feedback đúng/sai + đáp án đúng + giải thích ngay; tim/sao/sổ sai chỉ
+ * tính khi nộp toàn bộ, rồi hiện kết quả + xem lại từng câu.
  */
 export function QuizPlayer({
   questions,
+  attemptId,
   hearts = 5,
   unlimitedHearts,
   secondsPerQuestion = 0,
@@ -515,6 +521,9 @@ export function QuizPlayer({
   const [state, setState] = useState<AnswerState>(emptyAnswer);
   const [answers, setAnswers] = useState<CollectedAnswer[]>([]);
   const [locked, setLocked] = useState<null | 'ok' | 'timeup'>(null);
+  const [feedback, setFeedback] = useState<CheckAnswerFeedback | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [checkError, setCheckError] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -535,38 +544,63 @@ export function QuizPlayer({
   const ready = question ? isAnswerReady(kind, state, options) : false;
 
   const lockAnswer = useCallback(
-    (timeUp: boolean) => {
-      if (!question || locked) return;
+    async (timeUp: boolean) => {
+      if (!question || locked || checking) return;
       const spent = Math.max(1, Math.round((Date.now() - questionStartedAt.current) / 1000));
-      const payload = timeUp
-        ? buildAnswerJson({ optionIds: [] })
-        : answerPayloadJson(kind, state, options.length > 0);
-      setAnswers((prev) => [
-        ...prev,
-        { questionId: idOf(question), userAnswerJson: payload, timeSpentSeconds: spent },
-      ]);
-      if (timeUp) {
-        setCombo(0);
-        haptics.error();
-      } else {
-        setCombo((c) => c + 1);
-        setPoints((p) => p + 100 + (secondsPerQuestion ? Math.max(0, countdown) * 5 : 0));
-        haptics.success();
+      const collected: CollectedAnswer = {
+        questionId: idOf(question),
+        userAnswerJson: timeUp
+          ? buildAnswerJson({ optionIds: [] })
+          : answerPayloadJson(kind, state, options.length > 0),
+        timeSpentSeconds: spent,
+      };
+      const finishLock = (fb: CheckAnswerFeedback | null) => {
+        setAnswers((prev) => [...prev, collected]);
+        setFeedback(fb);
+        if (timeUp || (fb && !fb.isCorrect)) {
+          setCombo(0);
+          haptics.error();
+        } else {
+          setCombo((c) => c + 1);
+          setPoints((p) => p + 100 + (secondsPerQuestion ? Math.max(0, countdown) * 5 : 0));
+          haptics.success();
+        }
+        setLocked(timeUp ? 'timeup' : 'ok');
+      };
+      if (!attemptId) {
+        finishLock(null);
+        return;
       }
-      setLocked(timeUp ? 'timeup' : 'ok');
+      // Có attempt thật: backend chấm + khóa đáp án ngay, hiện feedback từng câu.
+      setChecking(true);
+      setCheckError(false);
+      try {
+        finishLock(await checkAnswer(attemptId, collected));
+      } catch {
+        if (timeUp) {
+          // Hết giờ không thử lại được: vẫn khóa câu trống, submit sẽ chấm.
+          finishLock(null);
+        } else {
+          // Lỗi check: không khóa, không suy luận đúng/sai — cho thử lại.
+          setCheckError(true);
+          haptics.error();
+        }
+      } finally {
+        setChecking(false);
+      }
     },
-    [question, locked, kind, state, options.length, secondsPerQuestion, countdown],
+    [question, locked, checking, kind, state, options.length, secondsPerQuestion, countdown, attemptId],
   );
 
   useEffect(() => {
     if (result) return;
     const timer = setInterval(() => {
       setElapsed(Math.round((Date.now() - startedAt) / 1000));
-      if (secondsPerQuestion && !locked) {
+      if (secondsPerQuestion && !locked && !checking) {
         setCountdown((c) => {
           if (c <= 1) {
             clearInterval(timer);
-            lockAnswer(true);
+            void lockAnswer(true);
             return 0;
           }
           return c - 1;
@@ -574,7 +608,7 @@ export function QuizPlayer({
       }
     }, 1000);
     return () => clearInterval(timer);
-  }, [result, secondsPerQuestion, locked, lockAnswer, index, startedAt]);
+  }, [result, secondsPerQuestion, locked, checking, lockAnswer, index, startedAt]);
 
   const submitAll = useCallback(
     async (finalAnswers: CollectedAnswer[]) => {
@@ -605,6 +639,8 @@ export function QuizPlayer({
     setIndex(index + 1);
     setState(emptyAnswer);
     setLocked(null);
+    setFeedback(null);
+    setCheckError(false);
     setCountdown(secondsPerQuestion);
     questionStartedAt.current = Date.now();
   };
@@ -690,10 +726,27 @@ export function QuizPlayer({
               question={question}
               state={state}
               onChange={setState}
-              disabled={Boolean(locked)}
+              disabled={Boolean(locked) || checking}
               showTranscript={Boolean(locked)}
             />
           </FadeIn>
+          {checkError && !locked ? (
+            <Card accent="rgba(255,90,118,0.55)">
+              <View style={{ gap: 8 }}>
+                <Text style={{ color: colors.coral, fontWeight: '800', fontSize: 15 }}>
+                  {t('quiz.checkFailed')}
+                </Text>
+                <Text style={textStyles.muted}>{t('quiz.checkFailedBody')}</Text>
+                <GradientButton
+                  title={t('common.retry')}
+                  icon="refresh"
+                  loading={checking}
+                  onPress={() => void lockAnswer(false)}
+                  testID="quiz-check-retry"
+                />
+              </View>
+            </Card>
+          ) : null}
           {submitError ? (
             <Card accent="rgba(255,90,118,0.55)">
               <Text style={{ color: colors.coral, fontWeight: '700' }}>{submitError}</Text>
@@ -710,35 +763,98 @@ export function QuizPlayer({
         {/* Panel dưới: Kiểm tra / feedback khóa đáp án */}
         {locked ? (
           <FadeIn>
-            <View
-              style={[
-                styles.feedbackPanel,
-                locked === 'timeup' ? styles.feedbackBad : styles.feedbackOk,
-              ]}
-            >
-              <Mascot size={58} mood={locked === 'timeup' ? 'sad' : 'cheer'} variant={locked === 'timeup' ? 'pink' : 'teal'} />
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={styles.feedbackTitle}>
-                  {locked === 'timeup' ? t('quiz.timeUp') : t('quiz.lockedTitle')}
-                </Text>
-                <Text style={styles.feedbackBody}>{t('quiz.lockedBody')}</Text>
+            {feedback ? (
+              <View
+                style={[
+                  styles.feedbackPanelCol,
+                  feedback.isCorrect && locked !== 'timeup' ? styles.feedbackOk : styles.feedbackBad,
+                ]}
+                testID="quiz-feedback"
+              >
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                  <Mascot
+                    size={58}
+                    mood={feedback.isCorrect && locked !== 'timeup' ? 'cheer' : 'sad'}
+                    variant={feedback.isCorrect && locked !== 'timeup' ? 'teal' : 'pink'}
+                  />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={styles.feedbackTitle}>
+                      {locked === 'timeup'
+                        ? t('quiz.timeUp')
+                        : feedback.isCorrect
+                          ? t('quiz.correct')
+                          : t('quiz.wrong')}
+                    </Text>
+                    <Text style={styles.feedbackBody}>
+                      {feedback.alreadyChecked
+                        ? t('quiz.alreadyChecked')
+                        : feedback.totalQuestions > 0
+                          ? t('quiz.checkedProgress', {
+                              checked: feedback.checkedCount,
+                              total: feedback.totalQuestions,
+                              correct: feedback.correctCount,
+                            })
+                          : t('quiz.lockedTitle')}
+                    </Text>
+                  </View>
+                </View>
+                {answerLabels(question, feedback.correctAnswerJson, i18n.language) ? (
+                  <Text style={styles.feedbackBody}>
+                    {t('quiz.correctAnswer')}:{' '}
+                    <Text style={{ color: colors.green, fontWeight: '900', fontSize: 14.5 }}>
+                      {answerLabels(question, feedback.correctAnswerJson, i18n.language)}
+                    </Text>
+                  </Text>
+                ) : null}
+                {feedbackExplanation(feedback, i18n.language) ? (
+                  <View style={styles.explainBox}>
+                    <Text style={[textStyles.caption, { color: colors.amber }]}>
+                      {t('quiz.explanation').toUpperCase()}
+                    </Text>
+                    <Text style={textStyles.body}>{feedbackExplanation(feedback, i18n.language)}</Text>
+                  </View>
+                ) : null}
+                <GradientButton
+                  title={index + 1 >= questions.length ? t('quiz.submitAll') : t('common.continue')}
+                  gradient={feedback.isCorrect && locked !== 'timeup' ? 'green' : 'coral'}
+                  loading={submitting}
+                  onPress={next}
+                  style={{ alignSelf: 'stretch' }}
+                  testID="quiz-next"
+                />
               </View>
-              <GradientButton
-                title={index + 1 >= questions.length ? t('quiz.submitAll') : t('common.continue')}
-                gradient={locked === 'timeup' ? 'coral' : 'green'}
-                loading={submitting}
-                onPress={next}
-                style={{ minWidth: 128 }}
-                testID="quiz-next"
-              />
-            </View>
+            ) : (
+              <View
+                style={[
+                  styles.feedbackPanel,
+                  locked === 'timeup' ? styles.feedbackBad : styles.feedbackOk,
+                ]}
+              >
+                <Mascot size={58} mood={locked === 'timeup' ? 'sad' : 'cheer'} variant={locked === 'timeup' ? 'pink' : 'teal'} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={styles.feedbackTitle}>
+                    {locked === 'timeup' ? t('quiz.timeUp') : t('quiz.lockedTitle')}
+                  </Text>
+                  <Text style={styles.feedbackBody}>{t('quiz.lockedBody')}</Text>
+                </View>
+                <GradientButton
+                  title={index + 1 >= questions.length ? t('quiz.submitAll') : t('common.continue')}
+                  gradient={locked === 'timeup' ? 'coral' : 'green'}
+                  loading={submitting}
+                  onPress={next}
+                  style={{ minWidth: 128 }}
+                  testID="quiz-next"
+                />
+              </View>
+            )}
           </FadeIn>
         ) : (
           <GradientButton
-            title={t('quiz.check')}
+            title={checking ? t('quiz.checking') : t('quiz.check')}
             icon="check"
             disabled={!ready}
-            onPress={() => lockAnswer(false)}
+            loading={checking}
+            onPress={() => void lockAnswer(false)}
             testID="quiz-check"
           />
         )}
@@ -1175,6 +1291,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+    borderRadius: radius.xl,
+    borderWidth: 1.5,
+    padding: 14,
+    marginBottom: 6,
+  },
+  feedbackPanelCol: {
+    gap: 10,
     borderRadius: radius.xl,
     borderWidth: 1.5,
     padding: 14,

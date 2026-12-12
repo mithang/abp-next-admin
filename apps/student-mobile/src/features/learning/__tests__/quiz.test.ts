@@ -1,5 +1,5 @@
 import { parseOptions, questionText } from '../QuizPlayer';
-import { GAME_TYPES } from '../api';
+import { GAME_TYPES, feedbackExplanation, parseCheckAnswerFeedback } from '../api';
 import {
   answerLabels,
   buildAnswerJson,
@@ -78,5 +78,51 @@ describe('question kinds + answer json (contract backend)', () => {
     expect(answerLabels(q, '{"optionIds":["b"]}', 'vi')).toBe('hai');
     expect(answerLabels(q, '{"sequence":["b","a"]}', 'en')).toBe('two one');
     expect(answerLabels(q, undefined)).toBe('');
+  });
+});
+
+describe('check-answer feedback từng câu (B6)', () => {
+  const raw = {
+    attemptId: 'att-1',
+    questionId: 'q-1',
+    isCorrect: false,
+    correctAnswerJson: '{"optionIds":["b"]}',
+    explanationVi: 'Vì b mới đúng.',
+    explanationEn: 'Because b is correct.',
+    alreadyChecked: false,
+    checkedCount: 1,
+    totalQuestions: 5,
+    correctCount: 0,
+  };
+  it('parse đúng contract', () => {
+    expect(parseCheckAnswerFeedback(raw)).toEqual(raw);
+    expect(parseCheckAnswerFeedback({ ...raw, alreadyChecked: true })?.alreadyChecked).toBe(true);
+  });
+  it('thiếu isCorrect thì null — client không suy luận đúng/sai', () => {
+    const { isCorrect: _drop, ...rest } = raw;
+    expect(parseCheckAnswerFeedback(rest)).toBeNull();
+    expect(parseCheckAnswerFeedback(null)).toBeNull();
+    expect(parseCheckAnswerFeedback({ isCorrect: 'true' })).toBeNull();
+  });
+  it('correctAnswerJson dạng object được stringify để render nhãn', () => {
+    const fb = parseCheckAnswerFeedback({ ...raw, correctAnswerJson: { pairs: [['l1', 'r1']] } });
+    expect(fb?.correctAnswerJson).toBe('{"pairs":[["l1","r1"]]}');
+  });
+  it('giải thích theo ngôn ngữ UI + fallback', () => {
+    const fb = parseCheckAnswerFeedback(raw)!;
+    expect(feedbackExplanation(fb, 'vi')).toBe('Vì b mới đúng.');
+    expect(feedbackExplanation(fb, 'en')).toBe('Because b is correct.');
+    const onlyVi = parseCheckAnswerFeedback({ ...raw, explanationEn: '' })!;
+    expect(feedbackExplanation(onlyVi, 'en')).toBe('Vì b mới đúng.');
+  });
+  it('nhãn đáp án đúng cho pairs/text/sequence', () => {
+    const q = {
+      options: [
+        { id: 'l1', textVi: 'apple', textEn: 'apple' },
+        { id: 'r1', textVi: 'quả táo', textEn: 'apple (vi)' },
+      ],
+    };
+    expect(answerLabels(q, '{"pairs":[["l1","r1"]]}', 'vi')).toBe('apple = quả táo');
+    expect(answerLabels(q, '{"text":"hello"}', 'vi')).toBe('hello');
   });
 });

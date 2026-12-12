@@ -44,6 +44,7 @@ export default function WrongAnswersScreen() {
       <QuizPlayer
         key={attemptId}
         questions={practiceQuestions}
+        attemptId={attemptId || undefined}
         hearts={pickNum(practice.data ?? {}, ['hearts'], 5)}
         unlimitedHearts={pickBool(practice.data ?? {}, ['unlimitedHearts'])}
         onSubmit={(answers) => submitAttempt(attemptId, answers)}

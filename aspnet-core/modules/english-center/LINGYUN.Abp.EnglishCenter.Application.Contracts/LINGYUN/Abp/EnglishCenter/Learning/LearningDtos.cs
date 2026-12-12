@@ -156,6 +156,34 @@ public class SubmitAttemptDto
     public List<SubmitAnswerDto> Answers { get; set; } = new List<SubmitAnswerDto>();
 }
 
+/// <summary>Kiểm tra feedback từng câu trong lúc chơi (B6) — đáp án lần đầu bị khóa.</summary>
+public class CheckAnswerInputDto
+{
+    public Guid QuestionId { get; set; }
+    /// <summary>Cùng schema CorrectAnswerJson như SubmitAnswerDto.</summary>
+    public string UserAnswerJson { get; set; } = "{}";
+    public int TimeSpentSeconds { get; set; }
+}
+
+/// <summary>
+/// Kết quả kiểm tra từng câu. alreadyChecked = câu đã khóa từ lần kiểm tra
+/// trước (kết quả trả lại nguyên trạng, không chấm lại đáp án mới).
+/// checkedCount/correctCount tính trên các câu đã khóa của lượt chơi.
+/// </summary>
+public class CheckAnswerResultDto
+{
+    public Guid AttemptId { get; set; }
+    public Guid QuestionId { get; set; }
+    public bool IsCorrect { get; set; }
+    public string CorrectAnswerJson { get; set; } = "{}";
+    public string? ExplanationVi { get; set; }
+    public string? ExplanationEn { get; set; }
+    public bool AlreadyChecked { get; set; }
+    public int CheckedCount { get; set; }
+    public int TotalQuestions { get; set; }
+    public int CorrectCount { get; set; }
+}
+
 public class AnswerResultDto
 {
     public Guid QuestionId { get; set; }

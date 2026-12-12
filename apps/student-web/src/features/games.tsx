@@ -308,6 +308,16 @@ export function GameRunnerFeature({ game }: { game: GameType }) {
         mode="game"
         exitHref="/games"
         emptyMessage={t('empty')}
+        onCheckAnswer={
+          attemptId
+            ? (answer) =>
+                endpoints.checkAnswer(attemptId, {
+                  questionId: answer.questionId,
+                  userAnswerJson: answer.userAnswerJson,
+                  timeSpentSeconds: answer.timeSpentSeconds,
+                })
+            : undefined
+        }
         onSubmit={(answers) =>
           endpoints.submitAttempt({
             attemptId,

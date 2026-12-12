@@ -40,6 +40,12 @@ export const endpoints = {
   learningPath: () => api.get('learning/path'),
   startChapter: (chapterId: string) => api.post(`learning/chapters/${chapterId}/start`),
   submitAttempt: (body: ApiRecord) => api.post('learning/attempts', body),
+  // B6: chấm từng câu — server khóa đáp án lần check đầu, check lại trả
+  // alreadyChecked=true; tim/sao/sổ sai chỉ tính ở submit cuối.
+  checkAnswer: (
+    attemptId: string,
+    body: { questionId: string; userAnswerJson: string; timeSpentSeconds: number },
+  ) => api.post(`learning/attempts/${encodeURIComponent(attemptId)}/check-answer`, body),
   wrongAnswers: (type?: string) =>
     api.get('wrong-answers', {
       type: type ? Number(type) || undefined : undefined,

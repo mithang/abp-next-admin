@@ -43,6 +43,7 @@ export default function GameScreenRoute() {
     <QuizPlayer
       key={attemptId}
       questions={questions}
+      attemptId={attemptId || undefined}
       hearts={pickNum(query.data ?? {}, ['hearts'], 5)}
       unlimitedHearts={pickBool(query.data ?? {}, ['unlimitedHearts'])}
       secondsPerQuestion={meta?.secondsPerQuestion ?? 0}

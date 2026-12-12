@@ -96,7 +96,8 @@ export async function apiRequest<T = unknown>(
   options: RequestOptions = {},
 ): Promise<T> {
   const isGet = !options.method || options.method === 'GET';
-  const retryablePost = /(start|check-in)$/.test(path);
+  // check-answer idempotent nhờ server khóa đáp án lần đầu (alreadyChecked).
+  const retryablePost = /(start|check-in|check-answer)$/.test(path);
   for (let attempt = 0; ; attempt += 1) {
     try {
       return await apiRequestOnce<T>(path, options);

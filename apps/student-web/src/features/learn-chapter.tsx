@@ -69,6 +69,16 @@ export function LearnChapterFeature({ chapterId }: { chapterId: string }) {
         unlimitedHearts={bool(data, 'unlimitedHearts')}
         exitHref="/path"
         emptyMessage={t('empty')}
+        onCheckAnswer={
+          attemptId
+            ? (answer) =>
+                endpoints.checkAnswer(attemptId, {
+                  questionId: answer.questionId,
+                  userAnswerJson: answer.userAnswerJson,
+                  timeSpentSeconds: answer.timeSpentSeconds,
+                })
+            : undefined
+        }
         onSubmit={(answers) =>
           endpoints.submitAttempt({
             attemptId,

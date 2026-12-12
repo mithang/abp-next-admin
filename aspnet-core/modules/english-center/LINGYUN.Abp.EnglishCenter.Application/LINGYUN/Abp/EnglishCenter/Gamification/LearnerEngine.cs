@@ -361,6 +361,76 @@ public class LearnerEngine : ITransientDependency
     }
 
     /// <summary>
+    /// Feedback từng câu (B6): chấm bằng GradeAnswer và KHÓA đáp án lần kiểm tra
+    /// đầu tiên vào ExtraProperties của attempt. Lần check sau cùng câu trả lại
+    /// kết quả đã khóa (alreadyChecked), không chấm lại. Check không ghi
+    /// AttemptAnswer, không trừ tim, không upsert sổ sai, không cộng sao/linh
+    /// thạch — mọi hệ quả chỉ tính một lần ở CompleteAttemptAsync.
+    /// Đọc-ghi ExtraProperties đơn giản: hai check song song khác câu có thể
+    /// xung đột concurrency (409) — client gọi tuần tự theo từng câu.
+    /// </summary>
+    public async Task<CheckAnswerResultDto> CheckAnswerAsync(
+        Guid userId, Guid attemptId, CheckAnswerInputDto input)
+    {
+        var attempt = await AttemptRepo.GetAsync(attemptId);
+        if (attempt.UserId != userId)
+        {
+            throw new BusinessException(GamificationErrorCodes.AttemptNotOwned,
+                "Lượt chơi không thuộc về bạn.");
+        }
+        if (attempt.Status == AttemptStatus.Completed)
+        {
+            throw new BusinessException(GamificationErrorCodes.AttemptAlreadyCompleted,
+                "Lượt chơi này đã được nộp.");
+        }
+
+        var questionIds = JsonSerializer.Deserialize<List<Guid>>(attempt.QuestionIdsJson) ?? new List<Guid>();
+        if (!questionIds.Contains(input.QuestionId))
+        {
+            throw new BusinessException(GamificationErrorCodes.QuestionNotInAttempt,
+                "Câu hỏi không thuộc lượt chơi này.");
+        }
+        var question = await QuestionRepo.FindAsync(input.QuestionId);
+        if (question == null)
+        {
+            throw new BusinessException(GamificationErrorCodes.QuestionNotInAttempt,
+                "Câu hỏi không thuộc lượt chơi này hoặc đã bị gỡ.");
+        }
+
+        var checkedAnswers = CheckedAnswerRules.Parse(
+            attempt.GetProperty<string>(CheckedAnswerRules.ExtraPropertyKey));
+        var alreadyChecked = checkedAnswers.TryGetValue(input.QuestionId, out var locked);
+        if (!alreadyChecked)
+        {
+            var candidate = new CheckedAnswerEntry
+            {
+                UserAnswerJson = string.IsNullOrWhiteSpace(input.UserAnswerJson) ? "{}" : input.UserAnswerJson,
+                IsCorrect = GradeAnswer(question.CorrectAnswer, input.UserAnswerJson ?? "{}", question.OptionsJson),
+                TimeSpentSeconds = Math.Max(0, input.TimeSpentSeconds)
+            };
+            locked = CheckedAnswerRules.Lock(checkedAnswers, input.QuestionId, candidate, out alreadyChecked);
+            attempt.SetProperty(CheckedAnswerRules.ExtraPropertyKey,
+                CheckedAnswerRules.Serialize(checkedAnswers));
+            await AttemptRepo.UpdateAsync(attempt, autoSave: true);
+        }
+
+        var (checkedCount, correctCount) = CheckedAnswerRules.Count(checkedAnswers);
+        return new CheckAnswerResultDto
+        {
+            AttemptId = attempt.Id,
+            QuestionId = input.QuestionId,
+            IsCorrect = locked!.IsCorrect,
+            CorrectAnswerJson = question.CorrectAnswer,
+            ExplanationVi = question.Explanation,
+            ExplanationEn = question.GetProperty<string>(QuestionContentMapping.ExtraExplanationEn),
+            AlreadyChecked = alreadyChecked,
+            CheckedCount = checkedCount,
+            TotalQuestions = questionIds.Count,
+            CorrectCount = correctCount
+        };
+    }
+
+    /// <summary>
     /// Hoàn thành lượt chơi: chấm từng câu, trừ tim khi sai (trừ hội viên tim vô hạn),
     /// cộng sao/linh thạch, cập nhật sổ sai + tiến độ chương + thử thách ngày + battle + thành tựu.
     /// </summary>
@@ -370,7 +440,7 @@ public class LearnerEngine : ITransientDependency
         var attempt = await AttemptRepo.GetAsync(input.AttemptId);
         if (attempt.UserId != userId)
         {
-            throw new BusinessException("EnglishCenter:AttemptNotOwned", "Lượt chơi không thuộc về bạn.");
+            throw new BusinessException(GamificationErrorCodes.AttemptNotOwned, "Lượt chơi không thuộc về bạn.");
         }
         if (attempt.Status == AttemptStatus.Completed)
         {
@@ -388,6 +458,11 @@ public class LearnerEngine : ITransientDependency
         var questionMap = questions.ToDictionary(x => x.Id);
         var answersByQuestion = input.Answers
             .GroupBy(x => x.QuestionId).ToDictionary(g => g.Key, g => g.First());
+        // B6: câu đã check-feedback thì đáp án khóa thắng đáp án submit gửi lên
+        // (chống xem đáp án đúng rồi sửa trước khi nộp). Attempt không check
+        // (game/battle/sổ sai) có map rỗng — hành vi cũ giữ nguyên.
+        var checkedAnswers = CheckedAnswerRules.Parse(
+            attempt.GetProperty<string>(CheckedAnswerRules.ExtraPropertyKey));
 
         var results = new List<AnswerResultDto>();
         var correctCount = 0;
@@ -397,7 +472,9 @@ public class LearnerEngine : ITransientDependency
         {
             if (!questionMap.TryGetValue(questionId, out var question)) continue;
             answersByQuestion.TryGetValue(questionId, out var submitted);
-            var userAnswerJson = submitted?.UserAnswerJson ?? "{}";
+            checkedAnswers.TryGetValue(questionId, out var lockedAnswer);
+            var (userAnswerJson, timeSpentSeconds) = CheckedAnswerRules.ResolveForSubmit(
+                lockedAnswer, submitted?.UserAnswerJson, submitted?.TimeSpentSeconds ?? 0);
             var isCorrect = GradeAnswer(question.CorrectAnswer, userAnswerJson, question.OptionsJson);
             if (isCorrect) correctCount++;
             else if (!benefits.UnlimitedHearts) heartsLost++;
@@ -410,7 +487,7 @@ public class LearnerEngine : ITransientDependency
                 SkillTag = string.IsNullOrWhiteSpace(question.Skill) ? "general" : question.Skill,
                 UserAnswerJson = userAnswerJson,
                 IsCorrect = isCorrect,
-                TimeSpentSeconds = submitted?.TimeSpentSeconds ?? 0
+                TimeSpentSeconds = timeSpentSeconds
             });
 
             await UpsertWrongAnswerAsync(userId, question, isCorrect, benefits, now);

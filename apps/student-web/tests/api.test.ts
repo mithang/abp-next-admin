@@ -100,6 +100,16 @@ describe('Lesson player contract', () => {
         ],
       }),
     ).toBe(true);
+    // Câu match seed demo dạng chọn 1 đáp án (không cột trái l*) vẫn kiểm tra được.
+    const matchChoice = {
+      type: 1,
+      options: [
+        { id: 'a', textVi: 'quả táo', textEn: 'quả táo' },
+        { id: 'b', textVi: 'quả cam', textEn: 'quả cam' },
+      ],
+    };
+    expect(selectionComplete(matchChoice, {})).toBe(false);
+    expect(selectionComplete(matchChoice, { selectedOptionId: 'b' })).toBe(true);
     const sentence = { type: 7, options: [{ id: 'a' }, { id: 'b' }] };
     expect(selectionComplete(sentence, { sequenceIds: ['a'] })).toBe(false);
     expect(selectionComplete(sentence, { sequenceIds: ['a', 'b'] })).toBe(true);

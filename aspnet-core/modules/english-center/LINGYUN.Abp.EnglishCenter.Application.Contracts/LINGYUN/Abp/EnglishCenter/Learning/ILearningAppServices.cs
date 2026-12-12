@@ -13,6 +13,9 @@ public interface ILearningAppService : IApplicationService
     Task<StartAttemptResultDto> StartChapterAsync(Guid chapterId);
     Task<SubmitAttemptResultDto> SubmitAttemptAsync(SubmitAttemptDto input);
 
+    /// <summary>Feedback từng câu: chấm + khóa đáp án lần kiểm tra đầu tiên.</summary>
+    Task<CheckAnswerResultDto> CheckAnswerAsync(Guid attemptId, CheckAnswerInputDto input);
+
     Task<PagedResultDto<WrongAnswerDto>> GetWrongAnswersAsync(GetWrongAnswerListInput input);
     Task<StartAttemptResultDto> PracticeWrongAnswersAsync(PracticeWrongAnswersDto input);
 

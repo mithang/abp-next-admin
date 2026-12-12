@@ -114,6 +114,16 @@ export function WrongAnswersFeature() {
           exitHref="/wrong-answers"
           emptyMessage={t('empty')}
           finishLabel={t('title')}
+          onCheckAnswer={
+            attemptId
+              ? (answer) =>
+                  endpoints.checkAnswer(attemptId, {
+                    questionId: answer.questionId,
+                    userAnswerJson: answer.userAnswerJson,
+                    timeSpentSeconds: answer.timeSpentSeconds,
+                  })
+              : undefined
+          }
           onSubmit={(answers) =>
             endpoints.submitAttempt({
               attemptId,

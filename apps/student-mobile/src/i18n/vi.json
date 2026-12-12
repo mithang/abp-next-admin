@@ -252,7 +252,12 @@
     "passage": "Đoạn văn",
     "story": "Truyện tương tác",
     "difficulty": "Độ khó",
-    "questionOf": "Câu {{current}}/{{total}}"
+    "questionOf": "Câu {{current}}/{{total}}",
+    "checking": "Đang kiểm tra đáp án…",
+    "checkFailed": "Chưa kiểm tra được đáp án",
+    "checkFailedBody": "Kết nối đang trục trặc nên đáp án của bạn chưa bị khóa. Hãy thử lại nhé!",
+    "alreadyChecked": "Câu này đã được kiểm tra trước đó, đáp án đầu tiên được giữ nguyên.",
+    "checkedProgress": "Đã kiểm tra {{checked}}/{{total}} câu · Đúng {{correct}}"
   },
   "schedule": {
     "absent": "Vắng",
