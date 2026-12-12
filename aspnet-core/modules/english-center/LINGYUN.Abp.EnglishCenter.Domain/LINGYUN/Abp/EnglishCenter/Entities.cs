@@ -1,3 +1,4 @@
+using LINGYUN.Abp.EnglishCenter.Learning;
 using Volo.Abp.Domain.Entities.Auditing;
 using Volo.Abp.MultiTenancy;
 
@@ -655,6 +656,65 @@ public class CourseCertificate : EcEntity
     public virtual double? MasteryPercent { get; set; }
     public virtual string? RevokeReason { get; set; }
     public virtual string? Note { get; set; }
+}
+
+/// <summary>
+/// Truyện nghe song ngữ trong thư viện truyện (B12): kịch bản bong bóng thoại
+/// theo vai (ScriptJson: role/textEn/textVi/ttsText/voicePitch/voiceRate —
+/// cùng schema bong bóng của QuestionType.InteractiveStory), từ vựng trọng
+/// tâm (VocabularyJson) và câu hỏi hiểu bài (QuestionsJson, correctIndex chỉ
+/// lộ ở API admin). Truyện của ngày chọn deterministic theo ngày VN xoay
+/// vòng các truyện IsPublished theo SortOrder.
+/// </summary>
+public class ListeningStory : EcEntity
+{
+    protected ListeningStory() { }
+    public ListeningStory(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual string TitleVi { get; set; } = string.Empty;
+    public virtual string TitleEn { get; set; } = string.Empty;
+    /// <summary>Học đoạn 1=Beginner, 2=Elementary, 3=Advanced, 4=Expert.</summary>
+    public virtual CourseStageLevel Stage { get; set; } = CourseStageLevel.Beginner;
+    /// <summary>Nhãn trình độ hiển thị, vd A1/A2/B1/B2.</summary>
+    public virtual string Level { get; set; } = string.Empty;
+    public virtual string SummaryVi { get; set; } = string.Empty;
+    public virtual string SummaryEn { get; set; } = string.Empty;
+    /// <summary>Tên icon hoặc emoji ngắn cho bìa truyện.</summary>
+    public virtual string CoverIcon { get; set; } = string.Empty;
+    public virtual int EstimatedMinutes { get; set; }
+    /// <summary>XP thưởng lần đầu hoàn thành đạt (&gt;=60 điểm).</summary>
+    public virtual int XpReward { get; set; }
+    /// <summary>Linh thạch thưởng lần đầu hoàn thành đạt.</summary>
+    public virtual int SpiritStoneReward { get; set; }
+    public virtual string ScriptJson { get; set; } = "[]";
+    public virtual string VocabularyJson { get; set; } = "[]";
+    public virtual string QuestionsJson { get; set; } = "[]";
+    public virtual int SortOrder { get; set; }
+    public virtual bool IsPublished { get; set; }
+}
+
+/// <summary>
+/// Tiến độ một học viên với một truyện (B12), duy nhất theo (StoryId, UserId).
+/// XP/linh thạch chỉ thưởng lần đầu đạt passed và cộng thẳng vào
+/// LearnerProfile qua LearnerEngine (không ledger song song); làm lại chỉ cập
+/// nhật Best*/AttemptCount. FirstCompletedAt = lần đầu đạt, LastCompletedAt =
+/// lần làm gần nhất.
+/// </summary>
+public class StoryCompletion : EcEntity
+{
+    protected StoryCompletion() { }
+    public StoryCompletion(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid StoryId { get; set; }
+    public virtual Guid UserId { get; set; }
+    /// <summary>Điểm cao nhất 0-100.</summary>
+    public virtual int BestScore { get; set; }
+    public virtual int BestCorrectCount { get; set; }
+    public virtual int TotalQuestions { get; set; }
+    public virtual int AttemptCount { get; set; }
+    /// <summary>Tổng XP đã thưởng cho truyện này (chỉ lần đầu đạt).</summary>
+    public virtual int XpAwarded { get; set; }
+    public virtual int SpiritStoneAwarded { get; set; }
+    public virtual DateTime? FirstCompletedAt { get; set; }
+    public virtual DateTime LastCompletedAt { get; set; }
 }
 
 public class EcSetting : EcEntity

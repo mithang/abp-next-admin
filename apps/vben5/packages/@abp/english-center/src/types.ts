@@ -274,3 +274,42 @@ export interface EcCertificateVerify {
   cefrLevel?: string; grade?: EcCertificateGrade | string;
   finalScore?: number; issuedAt?: string; certificateNo?: string;
 }
+
+/** Truyện & nghe tương tác (B12) — khớp contract stories/*. */
+export const STORY_STAGES = [1, 2, 3, 4] as const;
+export const STORY_STAGE_LABELS: Record<number, EcLabel> = {
+  1: { vi: 'Nhập môn', en: 'Intro' }, 2: { vi: 'Sơ cấp', en: 'Beginner' },
+  3: { vi: 'Nâng cao', en: 'Intermediate' }, 4: { vi: 'Cao cấp', en: 'Advanced' },
+};
+export interface EcStory {
+  id: string; titleVi?: string; titleEn?: string;
+  stage?: number; level?: string;
+  summaryVi?: string; summaryEn?: string; coverIcon?: string;
+  estimatedMinutes?: number; xpReward?: number; spiritStoneReward?: number;
+  isPublished?: boolean; isDailyToday?: boolean; sortOrder?: number;
+  bubbleCount?: number; questionCount?: number;
+  myBestScore?: number | null; myCompleted?: boolean; completionCount?: number;
+}
+export interface EcStoryBubble {
+  role: string; textEn: string; textVi?: string;
+  ttsText?: string; voicePitch?: number; voiceRate?: number;
+}
+export interface EcStoryVocabulary {
+  word: string; phonetic?: string; meaningVi?: string; exampleEn?: string;
+}
+export interface EcStoryQuestion {
+  questionVi?: string; questionEn?: string;
+  options: string[]; correctIndex: number;
+}
+export interface EcStoryAdmin extends EcStory {
+  script?: EcStoryBubble[]; vocabulary?: EcStoryVocabulary[];
+  questions?: EcStoryQuestion[];
+}
+export interface EcStorySave {
+  titleVi: string; titleEn?: string; stage: number; level?: string;
+  summaryVi?: string; summaryEn?: string; coverIcon?: string;
+  estimatedMinutes?: number; xpReward?: number; spiritStoneReward?: number;
+  sortOrder?: number; isPublished?: boolean;
+  script: EcStoryBubble[]; vocabulary: EcStoryVocabulary[];
+  questions: EcStoryQuestion[];
+}

@@ -61,6 +61,8 @@ public static class EnglishCenterErrorCodes
     public const string CertificateInvalid = Namespace + ":CertificateInvalid";
     public const string CertificateNotEligible = Namespace + ":CertificateNotEligible";
     public const string CertificateAlreadyRevoked = Namespace + ":CertificateAlreadyRevoked";
+    public const string StoryInvalid = Namespace + ":StoryInvalid";
+    public const string StoryNotAvailable = Namespace + ":StoryNotAvailable";
 }
 
 /// <summary>Cấu hình module qua appsettings mục "EnglishCenter" (không chứa secret thật trong repo).</summary>

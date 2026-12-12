@@ -86,25 +86,42 @@ export async function playAudioUri(uri: string | null): Promise<boolean> {
   return false;
 }
 
+export interface SpeakOptions {
+  /** Tốc độ đọc, kẹp 0.5–1.5; mặc định 0.92 cho học viên nghe rõ. */
+  rate?: number;
+  /** Cao độ giọng theo vai nhân vật (truyện B12), kẹp 0.5–2; mặc định 1. */
+  pitch?: number;
+  lang?: string;
+}
+
 /**
  * Đọc to text (TTS): web dùng speechSynthesis; native chưa có expo-speech
- * trong bundle nên trả false để UI hiện transcript thay thế, không crash.
+ * trong bundle nên trả false để UI hiện thông báo thân thiện + transcript
+ * thay thế, không crash. Tham số thứ hai giữ tương thích ngược: số = rate,
+ * hoặc object { rate, pitch, lang } cho giọng theo vai.
  */
-export function speakText(text: string, rate = 0.92): boolean {
+export function speakText(text: string, rateOrOptions: number | SpeakOptions = 0.92): boolean {
   if (!text.trim()) return false;
+  const options: SpeakOptions =
+    typeof rateOrOptions === 'number' ? { rate: rateOrOptions } : rateOrOptions;
+  const clamp = (v: number | undefined, fallback: number, min: number, max: number) =>
+    v === undefined || !Number.isFinite(v) || v <= 0
+      ? fallback
+      : Math.min(max, Math.max(min, v));
   try {
     const synth = (globalThis as { speechSynthesis?: {
       cancel: () => void;
       speak: (u: unknown) => void;
     } }).speechSynthesis;
     const Utterance = (globalThis as { SpeechSynthesisUtterance?: new (t: string) => {
-      lang: string; rate: number;
+      lang: string; rate: number; pitch: number;
     } }).SpeechSynthesisUtterance;
     if (Platform.OS === 'web' && synth && Utterance) {
       synth.cancel();
       const u = new Utterance(text);
-      u.lang = 'en-US';
-      u.rate = rate;
+      u.lang = options.lang ?? 'en-US';
+      u.rate = clamp(options.rate, 0.92, 0.5, 1.5);
+      u.pitch = clamp(options.pitch, 1, 0.5, 2);
       synth.speak(u);
       return true;
     }

@@ -206,6 +206,10 @@
     "Permission:Certificates.Revoke": "Chứng chỉ hoàn thành khóa - Thu hồi chứng chỉ",
     "EnglishCenter:CertificateInvalid": "Chứng chỉ không hợp lệ. {Reason}",
     "EnglishCenter:CertificateNotEligible": "Học viên chưa đủ điều kiện cấp chứng chỉ. {Reason}",
-    "EnglishCenter:CertificateAlreadyRevoked": "Chứng chỉ này đã bị thu hồi trước đó nên không thu hồi lại được."
+    "EnglishCenter:CertificateAlreadyRevoked": "Chứng chỉ này đã bị thu hồi trước đó nên không thu hồi lại được.",
+    "Permission:Stories": "Thư viện truyện nghe",
+    "Permission:Stories.Manage": "Thư viện truyện nghe - Quản trị truyện",
+    "EnglishCenter:StoryInvalid": "Truyện không hợp lệ. {Reason}",
+    "EnglishCenter:StoryNotAvailable": "Hôm nay chưa có truyện nghe nào được xuất bản, vui lòng quay lại sau hoặc liên hệ giáo viên."
   }
 }

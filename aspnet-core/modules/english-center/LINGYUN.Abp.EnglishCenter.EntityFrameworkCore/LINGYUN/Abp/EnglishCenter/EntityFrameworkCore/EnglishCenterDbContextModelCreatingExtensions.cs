@@ -563,6 +563,33 @@ public static class EnglishCenterDbContextModelCreatingExtensions
             b.Property(x => x.Note).HasMaxLength(4000);
         });
 
+        builder.Entity<ListeningStory>(b =>
+        {
+            b.ToTable(EnglishCenterConsts.DbTablePrefix + "ListeningStories");
+            b.ConfigureByConvention();
+            b.Property(x => x.TitleVi).HasMaxLength(512);
+            b.Property(x => x.TitleEn).HasMaxLength(512);
+            b.HasIndex(x => x.TitleEn);
+            b.HasIndex(x => x.Stage);
+            b.Property(x => x.Level).HasMaxLength(32);
+            b.Property(x => x.SummaryVi).HasMaxLength(2000);
+            b.Property(x => x.SummaryEn).HasMaxLength(2000);
+            b.Property(x => x.CoverIcon).HasMaxLength(64);
+            // ScriptJson/VocabularyJson/QuestionsJson không giới hạn độ dài
+            // (kịch bản dài hơn 4000 ký tự là bình thường).
+            b.HasIndex(x => x.IsPublished);
+            b.HasIndex(x => x.SortOrder);
+        });
+
+        builder.Entity<StoryCompletion>(b =>
+        {
+            b.ToTable(EnglishCenterConsts.DbTablePrefix + "StoryCompletions");
+            b.ConfigureByConvention();
+            b.HasIndex(x => x.StoryId);
+            b.HasIndex(x => x.UserId);
+            b.HasIndex(x => new { x.StoryId, x.UserId }).IsUnique();
+        });
+
         builder.Entity<EcSetting>(b =>
         {
             b.ToTable(EnglishCenterConsts.DbTablePrefix + "Settings");

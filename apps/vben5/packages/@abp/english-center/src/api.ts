@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { EcAtRiskGenerateResult, EcAtRiskStudent, EcAtRiskTask, EcAtRiskTaskCreate, EcAtRiskTaskUpdate, EcCertificate, EcCertificateCandidate, EcCertificateIssue, EcCertificateVerify, EcLead, EcLeadConversionReport, EcLeadDuplicateCheck, EcLeadFollowUpFilter, EcLeadLogContact, EcLeaveRequest, EcLeaveReview, EcMakeupCredit, EcMakeupSlot, EcOpenInvoice, EcPaged, EcParentPeriodicReport, EcParentReportPeriod, EcRecord, EcReconciliationImportResult, EcReconciliationImportRow, EcReconciliationList, EcReceiptDocument, EcRenewalCandidate, EcRenewalReport, EcStudentRequest, EcStudentRequestCreate } from './types';
+import type { EcAtRiskGenerateResult, EcAtRiskStudent, EcAtRiskTask, EcAtRiskTaskCreate, EcAtRiskTaskUpdate, EcCertificate, EcCertificateCandidate, EcCertificateIssue, EcCertificateVerify, EcLead, EcLeadConversionReport, EcLeadDuplicateCheck, EcLeadFollowUpFilter, EcLeadLogContact, EcLeaveRequest, EcLeaveReview, EcMakeupCredit, EcMakeupSlot, EcOpenInvoice, EcPaged, EcParentPeriodicReport, EcParentReportPeriod, EcRecord, EcReconciliationImportResult, EcReconciliationImportRow, EcReconciliationList, EcReceiptDocument, EcRenewalCandidate, EcRenewalReport, EcStory, EcStoryAdmin, EcStorySave, EcStudentRequest, EcStudentRequestCreate } from './types';
 import { useRequest } from '@abp/request';
 
 export const EC_BASE = '/api/english-center';
@@ -212,6 +212,24 @@ export function useEnglishCenterApi() {
       const res: any = await get(`certificates/verify/${encodeURIComponent(code.trim())}`);
       return res?.result ?? res ?? {};
     },
+    /** Truyện & nghe tương tác (B12) — contract stories/*, quyền EnglishCenter.Stories.Manage. */
+    stories: async (params?: Record<string, any>): Promise<EcPaged<EcStory>> =>
+      normalizePaged<EcStory>(await get('stories', {
+        skipCount: 0, maxResultCount: 200, includeUnpublished: true, ...params,
+      })),
+    storyAdmin: async (id: string): Promise<EcStoryAdmin> => {
+      const res: any = await get(`stories/${id}/admin`);
+      return res?.result ?? res ?? {};
+    },
+    createStory: async (data: EcStorySave): Promise<EcStoryAdmin> => {
+      const res: any = await post('stories', data);
+      return res?.result ?? res ?? {};
+    },
+    updateStory: async (id: string, data: EcStorySave): Promise<EcStoryAdmin> => {
+      const res: any = await put(`stories/${id}`, data);
+      return res?.result ?? res ?? {};
+    },
+    deleteStory: (id: string) => del(`stories/${id}`),
     getSettings: () => get<EcRecord>('settings'),
     updateSettings: (data: EcRecord) => put('settings', data),
   };

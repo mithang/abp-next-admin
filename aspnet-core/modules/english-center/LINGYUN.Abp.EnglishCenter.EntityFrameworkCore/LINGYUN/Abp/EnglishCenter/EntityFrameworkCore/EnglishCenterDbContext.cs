@@ -55,6 +55,8 @@ public partial class EnglishCenterDbContext : AbpDbContext<EnglishCenterDbContex
     public DbSet<StudentChangeRequest> StudentChangeRequests { get; set; } = default!;
     public DbSet<StudentCareTask> StudentCareTasks { get; set; } = default!;
     public DbSet<CourseCertificate> CourseCertificates { get; set; } = default!;
+    public DbSet<ListeningStory> ListeningStories { get; set; } = default!;
+    public DbSet<StoryCompletion> StoryCompletions { get; set; } = default!;
     public DbSet<EcSetting> EcSettings { get; set; } = default!;
     public DbSet<ZaloMessageLog> ZaloMessageLogs { get; set; } = default!;
 

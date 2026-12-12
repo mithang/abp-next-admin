@@ -49,6 +49,8 @@ public interface IEnglishCenterDbContext : IEfCoreDbContext
     DbSet<StudentChangeRequest> StudentChangeRequests { get; }
     DbSet<StudentCareTask> StudentCareTasks { get; }
     DbSet<CourseCertificate> CourseCertificates { get; }
+    DbSet<ListeningStory> ListeningStories { get; }
+    DbSet<StoryCompletion> StoryCompletions { get; }
     DbSet<EcSetting> EcSettings { get; }
     DbSet<ZaloMessageLog> ZaloMessageLogs { get; }
 

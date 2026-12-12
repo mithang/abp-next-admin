@@ -157,6 +157,7 @@ export default function ProfileScreen() {
       </FadeIn>
 
       <SectionHeader title={t('profile.myLearning')} icon="book" />
+      <MenuRow icon="book" gradient="violet" title={t('stories.title')} subtitle={t('stories.homeSubtitle')} onPress={() => router.push('/stories' as never)} testID="profile-stories" />
       <MenuRow icon="chart" gradient="primary" title={t('study.masteryTitle')} subtitle={t('study.weakestSkills')} onPress={() => router.push('/mastery' as never)} />
       <MenuRow icon="trophy" gradient="amber" title={t('study.achievements')} subtitle={t('study.history')} onPress={() => router.push('/achievements' as never)} />
       <MenuRow icon="target" gradient="teal" title={t('study.placement')} subtitle={t('study.placementDesc')} onPress={() => router.push('/placement' as never)} />

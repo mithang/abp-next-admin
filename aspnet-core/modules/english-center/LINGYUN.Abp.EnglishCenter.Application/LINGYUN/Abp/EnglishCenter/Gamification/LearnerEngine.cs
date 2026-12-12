@@ -238,6 +238,22 @@ public class LearnerEngine : ITransientDependency
         return benefits;
     }
 
+    /// <summary>
+    /// Cộng XP + linh thạch trực tiếp vào LearnerProfile (cùng cơ chế
+    /// CompleteAttemptAsync dùng, không ledger song song). Dùng cho thưởng
+    /// ngoài lượt chơi chương, vd hoàn thành truyện nghe (B12); việc chống
+    /// thưởng trùng do caller đảm bảo (StoryCompletion.XpAwarded).
+    /// </summary>
+    public async Task<LearnerProfile> AwardExperienceAsync(
+        Guid userId, int experiencePoints, int spiritStones, string? displayName = null)
+    {
+        var profile = await GetOrCreateProfileAsync(userId, displayName);
+        profile.ExperiencePoints += Math.Max(0, experiencePoints);
+        profile.SpiritStones += Math.Max(0, spiritStones);
+        await ProfileRepo.UpdateAsync(profile, autoSave: true);
+        return profile;
+    }
+
     public async Task<int> ResolveLevelAsync(int totalStars)
     {
         var levels = await LevelRepo.GetListAsync();

@@ -33,6 +33,7 @@ import {
 } from '../../features/home/api';
 import { getLearningPath, getWeakness } from '../../features/learning/api';
 import { RENEWALS_QUERY_KEY, RenewalBanner } from '../../features/finance/RenewalCards';
+import { DailyStoryHomeCard } from '../../features/stories/StoryCards';
 import { asArray, asRecord, formatDate, pickBool, pickNum, pickStr } from '../../lib/normalize';
 import { GAMES, currentChapter, levelProgress, localized, parsePath, parseProfile } from '../../lib/model';
 
@@ -316,6 +317,17 @@ export default function HomeScreen() {
 
       {/* Banner nhắc gia hạn/tái đăng ký (tự ẩn khi không có) */}
       <RenewalBanner />
+
+      {/* Truyện tương tác hôm nay (B12) */}
+      <SectionHeader
+        title={t('stories.title')}
+        icon="book"
+        actionLabel={t('common.seeAll')}
+        onAction={() => router.push('/stories' as never)}
+      />
+      <FadeIn delay={150}>
+        <DailyStoryHomeCard />
+      </FadeIn>
 
       {/* Nhiệm vụ / gợi ý hôm nay */}
       <SectionHeader title={t('home.todayTasks')} icon="flag" />

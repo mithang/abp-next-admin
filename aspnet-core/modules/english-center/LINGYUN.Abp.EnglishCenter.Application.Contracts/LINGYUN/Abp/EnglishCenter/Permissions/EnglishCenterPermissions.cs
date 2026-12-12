@@ -315,6 +315,12 @@ public static class EnglishCenterPermissions
         public const string Issue = Default + ".Issue";
         public const string Revoke = Default + ".Revoke";
     }
+    public static class Stories
+    {
+        public const string Default = GroupName + ".Stories";
+        /// <summary>Quản trị thư viện truyện (tạo/sửa/xóa/xem bản chưa xuất bản).</summary>
+        public const string Manage = Default + ".Manage";
+    }
     public static class Extra
     {
         public const string PaymentsConfirm = GroupName + ".Payments.Confirm";

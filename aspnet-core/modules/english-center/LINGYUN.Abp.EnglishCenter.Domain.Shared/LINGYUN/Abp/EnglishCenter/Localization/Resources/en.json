@@ -206,6 +206,10 @@
     "Permission:Certificates.Revoke": "Course Certificates - Revoke",
     "EnglishCenter:CertificateInvalid": "The certificate request is invalid. {Reason}",
     "EnglishCenter:CertificateNotEligible": "The student is not eligible for a certificate yet. {Reason}",
-    "EnglishCenter:CertificateAlreadyRevoked": "This certificate has already been revoked."
+    "EnglishCenter:CertificateAlreadyRevoked": "This certificate has already been revoked.",
+    "Permission:Stories": "Listening Story Library",
+    "Permission:Stories.Manage": "Listening Story Library - Manage stories",
+    "EnglishCenter:StoryInvalid": "The story is invalid. {Reason}",
+    "EnglishCenter:StoryNotAvailable": "No listening story has been published for today yet. Please come back later or ask your teacher."
   }
 }

@@ -157,4 +157,15 @@ export const endpoints = {
   // Xác thực chứng chỉ công khai bằng mã in trên chứng chỉ (không cần đăng nhập).
   verifyCertificate: (code: string) =>
     api.getAnonymous(`certificates/verify/${encodeURIComponent(code.trim())}`),
+
+  // Truyện tương tác & nghe hằng ngày (B12 contract).
+  // stage 1 Nhập môn · 2 Sơ cấp · 3 Nâng cao · 4 Cao cấp; bỏ trống = tất cả.
+  stories: (stage?: number) =>
+    api.get('stories', { stage, skipCount: 0, maxResultCount: 200 }),
+  storyDaily: () => api.get('stories/daily'),
+  story: (id: string) => api.get(`stories/${encodeURIComponent(id)}`),
+  // answers[i] = chỉ số đáp án chọn cho câu i; server chấm + cộng XP/linh thạch
+  // một lần (alreadyCompleted=true nếu đã nhận thưởng trước đó).
+  completeStory: (id: string, answers: number[]) =>
+    api.post(`stories/${encodeURIComponent(id)}/complete`, { answers }),
 };

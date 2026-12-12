@@ -189,6 +189,8 @@ public class EnglishCenterPermissionDefinitionProvider : PermissionDefinitionPro
         certificates.AddChild(EnglishCenterPermissions.Certificates.Delete, L("Permission:Certificates.Delete"));
         certificates.AddChild(EnglishCenterPermissions.Certificates.Issue, L("Permission:Certificates.Issue"));
         certificates.AddChild(EnglishCenterPermissions.Certificates.Revoke, L("Permission:Certificates.Revoke"));
+        var stories = group.AddPermission(EnglishCenterPermissions.Stories.Default, L("Permission:Stories"));
+        stories.AddChild(EnglishCenterPermissions.Stories.Manage, L("Permission:Stories.Manage"));
         group.AddPermission(EnglishCenterPermissions.Extra.PaymentsConfirm, L("Permission:Payments.Edit"));
         group.AddPermission(EnglishCenterPermissions.Extra.AttendanceMark, L("Permission:Attendance.Edit"));
         group.AddPermission(EnglishCenterPermissions.Extra.SessionsGenerate, L("Permission:Sessions.Create"));

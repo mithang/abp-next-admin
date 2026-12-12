@@ -1,5 +1,6 @@
 using LINGYUN.Abp.EnglishCenter.Crm;
 using LINGYUN.Abp.EnglishCenter.Reconciliation;
+using LINGYUN.Abp.EnglishCenter.Stories;
 using Microsoft.Extensions.Options;
 using OpenIddict.Abstractions;
 using Volo.Abp.Authorization.Permissions;
@@ -79,6 +80,7 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
             "EnglishCenter.Sessions.Generate", "EnglishCenter.Payroll.Calculate", "EnglishCenter.Ai.Use",
             "EnglishCenter.StudentRequests.Approve",
             "EnglishCenter.Certificates.Issue", "EnglishCenter.Certificates.Revoke",
+            "EnglishCenter.Stories", "EnglishCenter.Stories.Manage",
             "EnglishCenter.Learning", "EnglishCenter.Learning.Play",
             "EnglishCenter.Gamification", "EnglishCenter.Gamification.Play", "EnglishCenter.Gamification.Manage"]);
         var play = new[] { "EnglishCenter.Learning", "EnglishCenter.Learning.Play",
@@ -109,7 +111,8 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
             [EnglishCenterRoles.Teacher] = Perms(["TeacherPortal", "Classes", "Sessions", "Students", "Courses", "CourseStages",
                     "Units", "Chapters", "Questions", "Exams", "Placement", "Vocabulary", "MakeupCredits"])
                 .Concat(Perms(["Attendance", "Lessons", "Homeworks", "Srs", "Mastery", "ParentPortal"], "Create", "Edit"))
-                .Concat(["EnglishCenter.Attendance.Mark", "EnglishCenter.Ai", "EnglishCenter.Ai.Use"]).Concat(play).ToList(),
+                .Concat(["EnglishCenter.Attendance.Mark", "EnglishCenter.Ai", "EnglishCenter.Ai.Use",
+                    "EnglishCenter.Stories", "EnglishCenter.Stories.Manage"]).Concat(play).ToList(),
             [EnglishCenterRoles.Student] = Perms(["StudentPortal", "Courses", "CourseStages", "Units", "Chapters", "Classes",
                     "Sessions", "Attendance", "Homeworks", "Exams", "Placement", "Vocabulary", "Lessons", "MakeupCredits",
                     "Invoices", "Payments", "Debts", "Receipts", "TuitionPackages", "Mastery"])
@@ -785,6 +788,38 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
         await SeedFinanceAsync(branch1, courses[1], student1, student2, teacher, today);
         await SeedStudentChangeRequestsDemoAsync(class1, class2, student1, student2, today);
         await SeedLearningAsync(courses[1], class1, student1, today);
+        await SeedStoriesAsync();
+    }
+
+    /// <summary>
+    /// Thư viện truyện demo (B12): 8 truyện song ngữ published, idempotent
+    /// theo TitleEn; chỉ chạy khi SeedDemoData bật (gọi từ SeedDemoDataAsync).
+    /// </summary>
+    private async Task SeedStoriesAsync()
+    {
+        foreach (var item in StorySeedData.Stories)
+        {
+            await GetOrCreateAsync(
+                () => Repo<ListeningStory>().FirstOrDefaultAsync(x => x.TitleEn == item.TitleEn),
+                () => new ListeningStory(GuidGenerator.Create(), _currentTenant.Id)
+                {
+                    TitleVi = item.TitleVi,
+                    TitleEn = item.TitleEn,
+                    Stage = item.Stage,
+                    Level = item.Level,
+                    SummaryVi = item.SummaryVi,
+                    SummaryEn = item.SummaryEn,
+                    CoverIcon = item.CoverIcon,
+                    EstimatedMinutes = item.EstimatedMinutes,
+                    XpReward = item.XpReward,
+                    SpiritStoneReward = item.SpiritStoneReward,
+                    ScriptJson = StoryRules.Serialize(item.Script),
+                    VocabularyJson = StoryRules.Serialize(item.Vocabulary),
+                    QuestionsJson = StoryRules.Serialize(item.Questions),
+                    SortOrder = item.SortOrder,
+                    IsPublished = true
+                });
+        }
     }
 
     private async Task<List<ClassSession>> SeedSessionsAsync(ClassGroup cls)

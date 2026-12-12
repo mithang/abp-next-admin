@@ -8,8 +8,10 @@ import { QUESTION_TYPES, type EcRecord } from '../../types';
 import EcDataView from '../EcDataView.vue';
 import EcResourcePage from '../EcResourcePage.vue';
 import { col, fld, opts } from './shared';
+import StoriesTab from './StoriesTab.vue';
 
-const { t } = useEcI18n(); const api = useEnglishCenterApi();
+const { t, isEn } = useEcI18n(); const api = useEnglishCenterApi();
+const tx = (vi: string, en: string) => (isEn.value ? en : vi);
 const preview = ref<any>(null); const previewOpen = ref(false); const loading = ref(false);
 const bulkOpen = ref(false); const bulkText = ref('[\n  {"type":"VocabularyChoice","content":"Choose the correct word…","options":["a","b"],"correctAnswer":"a"}\n]');
 async function showPreview(row: EcRecord) {
@@ -63,6 +65,10 @@ const stageOpts = opts(['Intro', 'Beginner', 'Intermediate', 'Advanced']);
             <Button size="small" @click="showPreview(record)">Xem trước</Button>
           </template>
         </EcResourcePage>
+      </TabPane>
+      <!-- B12: truyện & nghe tương tác, cùng mảng nội dung học, không thêm menu/route. -->
+      <TabPane key="stories" :tab="tx('Truyện & nghe', 'Stories & listening')">
+        <StoriesTab />
       </TabPane>
     </Tabs>
     <Modal v-model:open="previewOpen" title="Xem trước câu hỏi / Question preview" width="800px" :footer="null">
