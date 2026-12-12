@@ -91,6 +91,35 @@ export function isConcurrencyPayload(payload: unknown): boolean {
   );
 }
 
+const WRAP_ENVELOPE_KEYS = new Set(['code', 'message', 'details', 'result']);
+
+/**
+ * Envelope đóng gói của backend (AbpWrapper): thành công
+ * {code:"0", message:"OK", result:<DTO>}, lỗi nghiệp vụ
+ * {code:"ReferralSelfReferral"|"400"|..., message, details, result:null}
+ * kèm HTTP 200. Chỉ nhận đúng shape envelope (mọi key thuộc 4 key trên)
+ * để không nhầm DTO thật có field `code`. Trả ApiError cho envelope lỗi,
+ * null nếu không phải envelope lỗi (thành công hoặc DTO thường).
+ */
+export function parseWrappedEnvelopeError(payload: unknown): ApiError | null {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
+  const record = payload as Record<string, unknown>;
+  if (typeof record['code'] !== 'string' || record['code'] === '0') return null;
+  if (!Object.keys(record).every((key) => WRAP_ENVELOPE_KEYS.has(key))) return null;
+  const code = record['code'];
+  const status = /^\d{3}$/.test(code) ? Number(code) : 400;
+  const message =
+    typeof record['message'] === 'string' && record['message']
+      ? record['message']
+      : `Request failed (${status})`;
+  return new ApiError(
+    message,
+    status,
+    code,
+    typeof record['details'] === 'string' ? record['details'] : undefined,
+  );
+}
+
 export async function apiRequest<T = unknown>(
   path: string,
   options: RequestOptions = {},
@@ -143,14 +172,10 @@ async function apiRequestOnce<T = unknown>(
     }
   }
   if (!response.ok) throw parseApiError(response.status, payload);
-  if (isConcurrencyPayload(payload)) {
-    throw new ApiError(
-      typeof (payload as { message?: unknown }).message === 'string'
-        ? ((payload as { message: string }).message as string)
-        : 'Concurrency conflict',
-      409,
-    );
-  }
+  // Lỗi đóng gói về kèm HTTP 200 (vd tự giới thiệu bạn bè): phải throw để
+  // UI hiện message tiếng Việt, không gỡ result null thành "thành công".
+  const wrappedError = parseWrappedEnvelopeError(payload);
+  if (wrappedError) throw wrappedError;
   // ABP wrap: { code, message, result } — gỡ result cho UI.
   if (payload && typeof payload === 'object' && 'result' in payload && 'code' in payload) {
     return (payload as { result: T }).result;

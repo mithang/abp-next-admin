@@ -59,6 +59,8 @@ public partial class EnglishCenterDbContext : AbpDbContext<EnglishCenterDbContex
     public DbSet<StoryCompletion> StoryCompletions { get; set; } = default!;
     public DbSet<EcSetting> EcSettings { get; set; } = default!;
     public DbSet<ZaloMessageLog> ZaloMessageLogs { get; set; } = default!;
+    public DbSet<ReferralCode> ReferralCodes { get; set; } = default!;
+    public DbSet<Referral> Referrals { get; set; } = default!;
 
 
     // Gamification/Learning (agent 5): DbSet để AddDefaultRepositories đăng ký IRepository

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { EcAtRiskGenerateResult, EcAtRiskStudent, EcAtRiskTask, EcAtRiskTaskCreate, EcAtRiskTaskUpdate, EcCertificate, EcCertificateCandidate, EcCertificateIssue, EcCertificateVerify, EcLead, EcLeadConversionReport, EcLeadDuplicateCheck, EcLeadFollowUpFilter, EcLeadLogContact, EcLeagueStandings, EcLeaveRequest, EcLeaveReview, EcMakeupCredit, EcMakeupSlot, EcOpenInvoice, EcPaged, EcParentPeriodicReport, EcParentReportPeriod, EcRecord, EcReconciliationImportResult, EcReconciliationImportRow, EcReconciliationList, EcReceiptDocument, EcRenewalCandidate, EcRenewalReport, EcStory, EcStoryAdmin, EcStorySave, EcStudentRequest, EcStudentRequestCreate } from './types';
+import type { EcAtRiskGenerateResult, EcAtRiskStudent, EcAtRiskTask, EcAtRiskTaskCreate, EcAtRiskTaskUpdate, EcCertificate, EcCertificateCandidate, EcCertificateIssue, EcCertificateVerify, EcLead, EcLeadConversionReport, EcLeadDuplicateCheck, EcLeadFollowUpFilter, EcLeadLogContact, EcLeagueStandings, EcLeaveRequest, EcLeaveReview, EcMakeupCredit, EcMakeupSlot, EcOpenInvoice, EcPaged, EcParentPeriodicReport, EcParentReportPeriod, EcRecord, EcReconciliationImportResult, EcReconciliationImportRow, EcReconciliationList, EcReceiptDocument, EcReferral, EcReferralConvertResult, EcReferralRejectResult, EcReferralStats, EcRenewalCandidate, EcRenewalReport, EcStory, EcStoryAdmin, EcStorySave, EcStudentRequest, EcStudentRequestCreate } from './types';
 import { useRequest } from '@abp/request';
 
 export const EC_BASE = '/api/english-center';
@@ -238,6 +238,23 @@ export function useEnglishCenterApi() {
       return res?.result ?? res ?? {};
     },
     deleteStory: (id: string) => del(`stories/${id}`),
+    /** Giới thiệu bạn bè (B14) — contract referral/admin, referral/stats,
+     *  referral/{id}/convert, referral/{id}/reject. */
+    referralAdmin: async (params?: Record<string, any>): Promise<EcPaged<EcReferral>> =>
+      normalizePaged<EcReferral>(await get('referral/admin',
+        { skipCount: 0, maxResultCount: 20, ...params })),
+    referralStats: async (): Promise<EcReferralStats> => {
+      const res: any = await get('referral/stats');
+      return res?.result ?? res ?? {};
+    },
+    convertReferral: async (id: string, note?: string): Promise<EcReferralConvertResult> => {
+      const res: any = await post(`referral/${id}/convert`, note ? { note } : {});
+      return res?.result ?? res ?? {};
+    },
+    rejectReferral: async (id: string, reason: string): Promise<EcReferralRejectResult> => {
+      const res: any = await post(`referral/${id}/reject`, { reason });
+      return res?.result ?? res ?? {};
+    },
     getSettings: () => get<EcRecord>('settings'),
     updateSettings: (data: EcRecord) => put('settings', data),
   };

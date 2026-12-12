@@ -737,3 +737,51 @@ public class ZaloMessageLog : EcEntity
     public virtual string Status { get; set; } = string.Empty;
     public virtual string? Error { get; set; }
 }
+
+/// <summary>
+/// Mã giới thiệu bạn bè của một user (B14): mỗi user tối đa 1 mã EC-XXXXXX
+/// (unique UserId + unique Code), tạo lười lần đầu mở referral/me, idempotent.
+/// ReferrerName là ảnh chụp tên hiển thị để admin/thống kê không phải join Identity.
+/// </summary>
+public class ReferralCode : EcEntity
+{
+    protected ReferralCode() { }
+    public ReferralCode(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid UserId { get; set; }
+    public virtual string Code { get; set; } = string.Empty;
+    public virtual string? ReferrerName { get; set; }
+}
+
+/// <summary>
+/// Một lượt giới thiệu (B14): bạn bè nộp mã + SĐT qua referral/apply, hệ thống
+/// tạo Lead nguồn Referral (LeadId) cho CRM chăm sóc; nhân viên convert khi
+/// người được giới thiệu nhập học -&gt; Status Rewarded + thưởng linh thạch cho
+/// người giới thiệu đúng 1 lần (RewardSpiritStones/ConvertedTime ghi tại chỗ,
+/// convert lại idempotent). Cap 10 thưởng/tháng/người (giờ VN) chống gian lận.
+/// Chống trùng: NormalizedPhone duy nhất trong các referral Pending/Rewarded
+/// (kiểm tra ở app service; Rejected được nộp lại).
+/// </summary>
+public class Referral : EcEntity
+{
+    protected Referral() { }
+    public Referral(Guid id, Guid? tenantId = null) : base(id, tenantId) { }
+    public virtual Guid ReferralCodeId { get; set; }
+    /// <summary>Chủ mã (người giới thiệu) — denorm để lọc/thống kê/cap không join.</summary>
+    public virtual Guid ReferrerUserId { get; set; }
+    /// <summary>Mã đã dùng — denorm cho admin list.</summary>
+    public virtual string Code { get; set; } = string.Empty;
+    public virtual string ReferredName { get; set; } = string.Empty;
+    public virtual string ReferredPhone { get; set; } = string.Empty;
+    /// <summary>SĐT chuẩn hoá VN (LeadRules.NormalizePhone) để chống trùng/tự giới thiệu.</summary>
+    public virtual string NormalizedPhone { get; set; } = string.Empty;
+    /// <summary>Pending | Rewarded | Rejected.</summary>
+    public virtual string Status { get; set; } = string.Empty;
+    /// <summary>Linh thạch đã thưởng (0 khi chưa Rewarded).</summary>
+    public virtual int RewardSpiritStones { get; set; }
+    public virtual Guid? LeadId { get; set; }
+    public virtual string? Note { get; set; }
+    /// <summary>Mốc convert/thưởng (UTC); null khi chưa Rewarded.</summary>
+    public virtual DateTime? ConvertedTime { get; set; }
+    public virtual Guid? ConvertedByUserId { get; set; }
+    public virtual string? RejectReason { get; set; }
+}

@@ -1,5 +1,6 @@
 import { Text, View } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import {
   Card,
@@ -7,6 +8,7 @@ import {
   FadeIn,
   GradientButton,
   IconBadge,
+  MenuRow,
   QueryState,
   Screen,
   SectionHeader,
@@ -23,6 +25,7 @@ import { asArray, asRecord, formatDate, formatMoney, idOf, pickBool, pickNum, pi
 /** Hội viên: quyền lợi hiện tại + gói học phí đăng ký (hóa đơn + VietQR từ backend). */
 export default function MembershipScreen() {
   const { t, i18n } = useTranslation();
+  const router = useRouter();
   const qc = useQueryClient();
   const benefitsQ = useQuery({ queryKey: ['ec', 'membership-benefits'], queryFn: getMembershipBenefits });
   const packagesQ = useQuery({ queryKey: ['ec', 'tuition-packages'], queryFn: getTuitionPackages });
@@ -97,6 +100,15 @@ export default function MembershipScreen() {
 
       {/* Nhắc gia hạn gói/lớp sắp hết hạn (tự ẩn khi không có) */}
       <RenewalReminderSection context="membership" />
+
+      <MenuRow
+        icon="gift"
+        gradient="pink"
+        title={t('referral.entryTitle')}
+        subtitle={t('referral.entryDesc')}
+        onPress={() => router.push('/referral' as never)}
+        testID="membership-referral"
+      />
 
       <SectionHeader title={t('tuition.plans')} icon="crown" />
       <QueryState

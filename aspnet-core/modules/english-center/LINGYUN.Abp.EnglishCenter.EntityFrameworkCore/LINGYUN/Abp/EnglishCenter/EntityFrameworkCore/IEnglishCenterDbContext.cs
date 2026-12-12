@@ -53,6 +53,8 @@ public interface IEnglishCenterDbContext : IEfCoreDbContext
     DbSet<StoryCompletion> StoryCompletions { get; }
     DbSet<EcSetting> EcSettings { get; }
     DbSet<ZaloMessageLog> ZaloMessageLogs { get; }
+    DbSet<ReferralCode> ReferralCodes { get; }
+    DbSet<Referral> Referrals { get; }
 
     // Gamification/Learning (agent 5): DbSet để AddDefaultRepositories đăng ký IRepository
     DbSet<LearningAttempt> LearningAttempts { get; }

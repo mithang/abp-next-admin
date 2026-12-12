@@ -214,6 +214,12 @@
     "EnglishCenter:CannotChallengeSelf": "Bạn không thể tự thách đấu chính mình.",
     "EnglishCenter:ChallengeFriendOnly": "Chỉ thách đấu được bạn bè đã kết bạn. Hãy gửi lời mời kết bạn trước.",
     "EnglishCenter:BattleNotYourChallenge": "Lời thách đấu này không dành cho bạn.",
-    "EnglishCenter:LeagueInvalidWeek": "Tuần không hợp lệ, hãy chọn lại ngày."
+    "EnglishCenter:LeagueInvalidWeek": "Tuần không hợp lệ, hãy chọn lại ngày.",
+    "EnglishCenter:ReferralCodeNotFound": "Mã giới thiệu không tồn tại, vui lòng kiểm tra lại mã bạn được chia sẻ.",
+    "EnglishCenter:ReferralSelfReferral": "Bạn không thể tự giới thiệu chính mình. Hãy chia sẻ mã cho bạn bè chưa học tại trung tâm nhé.",
+    "EnglishCenter:ReferralInvalid": "Thông tin giới thiệu không hợp lệ. {Reason}",
+    "EnglishCenter:ReferralMonthlyCapExceeded": "Người giới thiệu đã đạt giới hạn {Max} lượt được thưởng trong tháng này. Lượt giới thiệu vẫn được ghi nhận và có thể xác nhận thưởng vào tháng sau.",
+    "EnglishCenter:ReferralAlreadyRewarded": "Lượt giới thiệu này đã được thưởng nên không thể từ chối.",
+    "EnglishCenter:ReferralNotPending": "Lượt giới thiệu này không còn ở trạng thái chờ xử lý nên không thao tác được nữa."
   }
 }

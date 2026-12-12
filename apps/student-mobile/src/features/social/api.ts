@@ -27,6 +27,15 @@ export const optInLeague = () =>
 export const optOutLeague = () =>
   apiRequest<unknown>(ecPath('league/opt-out'), { method: 'POST', body: {} });
 
+/** B14 Giới thiệu bạn bè: GET referral/me, POST referral/apply (tạo lead CRM). */
+export const getMyReferral = () => apiRequest<unknown>(ecPath('referral/me'));
+export const applyReferral = (body: {
+  code: string;
+  referredName: string;
+  referredPhone: string;
+  note?: string;
+}) => apiRequest<unknown>(ecPath('referral/apply'), { method: 'POST', body });
+
 /** B13 Thách đấu bạn bè: challenge / incoming / accept (vào flow phòng đấu hiện có). */
 const GAME_TYPE_ENUM: Record<string, number> = {
   'daily-listening': 1,

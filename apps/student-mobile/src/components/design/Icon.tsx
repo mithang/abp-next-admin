@@ -13,7 +13,8 @@ export type IconName =
   | 'play' | 'volume' | 'refresh' | 'wifiOff' | 'shield' | 'graduation' | 'gift'
   | 'apple' | 'notebook' | 'cards' | 'chart' | 'flag' | 'message' | 'send'
   | 'logout' | 'globe' | 'qr' | 'plus' | 'minus' | 'eye' | 'timer' | 'medal'
-  | 'paw' | 'rocket' | 'swordsAlt' | 'layers' | 'sun' | 'moon' | 'alert';
+  | 'paw' | 'rocket' | 'swordsAlt' | 'layers' | 'sun' | 'moon' | 'alert'
+  | 'share' | 'copy';
 
 const PATHS: Record<IconName, string[]> = {
   home: ['M4 11.5 12 4l8 7.5', 'M6 10v9h12v-9', 'M10 19v-5h4v5'],
@@ -78,6 +79,11 @@ const PATHS: Record<IconName, string[]> = {
   sun: ['M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z', 'M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19'],
   moon: ['M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z'],
   alert: ['M12 4 2.8 20h18.4L12 4Z', 'M12 10v4.5M12 17.5h.01'],
+  share: [
+    'M12 15V4', 'm7.5 8 4.5-4.5L16.5 8',
+    'M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5',
+  ],
+  copy: ['M9 9h10.5V20H9z', 'M5 15H4.5V4.5H15V6'],
 };
 
 /** Icon đầy (filled) cho tim/sao/lửa/linh thạch trong thanh chỉ số. */

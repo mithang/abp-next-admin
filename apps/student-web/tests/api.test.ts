@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { isConcurrencyPayload, parseApiError } from '@/lib/api/client';
+import {
+  isConcurrencyPayload,
+  parseApiError,
+  parseWrappedEnvelopeError,
+} from '@/lib/api/client';
 import { asList, chapterState, num, str } from '@/lib/api/types';
 import { buildAttemptPayload } from '@/lib/learning/question';
 import { safeInternalPath } from '@/lib/utils';
@@ -18,6 +22,22 @@ describe('API client helpers', () => {
     expect(isConcurrencyPayload({ code: '409', result: null })).toBe(true);
     expect(isConcurrencyPayload({ code: '0', result: [] })).toBe(false);
     expect(isConcurrencyPayload(null)).toBe(false);
+  });
+
+  it('envelope lỗi HTTP 200 (vd tự giới thiệu) thành ApiError, thành công/DTO thường thì không', () => {
+    const error = parseWrappedEnvelopeError({
+      code: 'ReferralSelfReferral',
+      message: 'Bạn không thể tự giới thiệu chính mình.',
+      details: null,
+      result: null,
+    });
+    expect(error?.message).toContain('tự giới thiệu');
+    expect(error?.code).toBe('ReferralSelfReferral');
+    expect(parseWrappedEnvelopeError({ code: '409', result: null })?.status).toBe(409);
+    expect(parseWrappedEnvelopeError({ code: '0', message: 'OK', result: { id: '1' } })).toBeNull();
+    // DTO thật có field code + key khác không bị nhầm là envelope lỗi.
+    expect(parseWrappedEnvelopeError({ code: 'EC-ANH26X', totalReferred: 2 })).toBeNull();
+    expect(parseWrappedEnvelopeError(null)).toBeNull();
   });
 
   it('asList chuẩn hóa list ABP { totalCount, items }', () => {

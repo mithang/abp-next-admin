@@ -1,6 +1,7 @@
 using LINGYUN.Abp.EnglishCenter.Crm;
 using LINGYUN.Abp.EnglishCenter.Gamification;
 using LINGYUN.Abp.EnglishCenter.Reconciliation;
+using LINGYUN.Abp.EnglishCenter.Referrals;
 using LINGYUN.Abp.EnglishCenter.Stories;
 using Microsoft.Extensions.Options;
 using OpenIddict.Abstractions;
@@ -791,6 +792,90 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
         await SeedLearningAsync(courses[1], class1, student1, today);
         await SeedStoriesAsync();
         await SeedLeagueDemoAsync(student1User, student2User);
+        await SeedReferralDemoAsync(student1User);
+    }
+
+    /// <summary>
+    /// Demo B14 (chỉ SeedDemoData): mã giới thiệu EC-ANH26X cho student1
+    /// (đã có mã khác thì giữ mã cũ) + 2 lượt giới thiệu mẫu kèm Lead nguồn
+    /// Referral: 1 Rewarded (đã thưởng 100 linh thạch vào LearnerProfile,
+    /// cộng đúng 1 lần lúc tạo) và 1 Pending chờ nhân viên convert.
+    /// Idempotent theo UserId của mã và NormalizedPhone của referral.
+    /// </summary>
+    private async Task SeedReferralDemoAsync(IdentityUser student1User)
+    {
+        var now = Clock.Now.Kind == DateTimeKind.Utc
+            ? Clock.Now
+            : DateTime.SpecifyKind(Clock.Now, DateTimeKind.Utc);
+
+        var code = await Repo<ReferralCode>().FirstOrDefaultAsync(x => x.UserId == student1User.Id);
+        if (code == null)
+        {
+            var codeText = await Repo<ReferralCode>().AnyAsync(x => x.Code == "EC-ANH26X")
+                ? ReferralRules.GenerateCode()
+                : "EC-ANH26X";
+            code = new ReferralCode(GuidGenerator.Create(), _currentTenant.Id)
+            {
+                UserId = student1User.Id,
+                Code = codeText,
+                ReferrerName = "Trần Minh Anh"
+            };
+            await Repo<ReferralCode>().InsertAsync(code, autoSave: true);
+        }
+
+        var demos = new[]
+        {
+            (Name: "Phạm Thu Hằng", Phone: "0977777777", Rewarded: true),
+            (Name: "Đỗ Văn Khánh", Phone: "0988888888", Rewarded: false)
+        };
+        foreach (var demo in demos)
+        {
+            var existing = await Repo<Referral>().FirstOrDefaultAsync(
+                x => x.NormalizedPhone == demo.Phone);
+            if (existing != null) continue;
+
+            var lead = await GetOrCreateAsync(
+                () => Repo<Lead>().FirstOrDefaultAsync(x => x.NormalizedPhone == demo.Phone),
+                () => new Lead(GuidGenerator.Create(), _currentTenant.Id)
+                {
+                    FullName = demo.Name,
+                    Phone = demo.Phone,
+                    NormalizedPhone = demo.Phone,
+                    Source = "Referral",
+                    Stage = demo.Rewarded ? "Enrolled" : "New",
+                    Note = $"Giới thiệu bạn bè qua mã {code.Code} (người giới thiệu: Trần Minh Anh). (demo)"
+                });
+
+            var referral = new Referral(GuidGenerator.Create(), _currentTenant.Id)
+            {
+                ReferralCodeId = code.Id,
+                ReferrerUserId = student1User.Id,
+                Code = code.Code,
+                ReferredName = demo.Name,
+                ReferredPhone = demo.Phone,
+                NormalizedPhone = demo.Phone,
+                Status = demo.Rewarded
+                    ? ReferralRules.StatusRewarded
+                    : ReferralRules.StatusPending,
+                RewardSpiritStones = demo.Rewarded ? ReferralRules.RewardPerConversion : 0,
+                LeadId = lead.Id,
+                ConvertedTime = demo.Rewarded ? now.AddDays(-2) : null,
+                Note = "Dữ liệu demo giới thiệu bạn bè."
+            };
+            if (demo.Rewarded) BackdateCreation(referral, now.AddDays(-5));
+            await Repo<Referral>().InsertAsync(referral, autoSave: true);
+
+            if (demo.Rewarded)
+            {
+                var profile = await Repo<LearnerProfile>().FirstOrDefaultAsync(
+                    x => x.UserId == student1User.Id);
+                if (profile != null)
+                {
+                    profile.SpiritStones += ReferralRules.RewardPerConversion;
+                    await Repo<LearnerProfile>().UpdateAsync(profile, autoSave: true);
+                }
+            }
+        }
     }
 
     /// <summary>

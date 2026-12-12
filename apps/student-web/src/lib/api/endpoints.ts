@@ -148,6 +148,17 @@ export const endpoints = {
   incomingBattles: () => api.get('battles/incoming'),
   acceptBattle: (id: string) => api.post(`battles/${encodeURIComponent(id)}/accept`),
 
+  // Giới thiệu bạn bè (B14 contract): mã + nội dung chia sẻ của chính học viên,
+  // nộp bạn bè bằng mã của chính mình → tạo lead CRM, thưởng linh thạch khi
+  // bạn chuyển đổi. alreadyExisted=true nếu SĐT đã được giới thiệu trước đó.
+  referralMe: () => api.get('referral/me'),
+  referralApply: (body: {
+    code: string;
+    referredName: string;
+    referredPhone: string;
+    note?: string;
+  }) => api.post('referral/apply', body),
+
   // Thông báo & phụ huynh.
   // CONTRACT chưa liệt kê endpoint notifications riêng cho EC — dùng route
   // notifications dưới base EC (module Notifications sẵn có); lỗi sẽ hiện

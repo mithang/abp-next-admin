@@ -326,3 +326,36 @@ export interface EcLeagueStandings {
   totalParticipants?: number; entries?: EcLeagueEntry[];
   [key: string]: any;
 }
+
+/** Giới thiệu bạn bè (B14) — khớp contract referral/*.
+ *  Status: Pending (chờ xác nhận) | Rewarded (đã đăng ký & đã thưởng) | Rejected.
+ *  SĐT người được giới thiệu chỉ hiển thị dạng đã mask (referredPhoneMasked). */
+export type EcReferralStatus = 'Pending' | 'Rewarded' | 'Rejected';
+export interface EcReferral {
+  id: string; code?: string;
+  referrerName?: string; referredName?: string; referredPhoneMasked?: string;
+  status: EcReferralStatus | string;
+  rewardSpiritStones?: number;
+  creationTime?: string; convertedTime?: string | null;
+  leadId?: string | null;
+  [key: string]: any;
+}
+export interface EcReferralTopReferrer {
+  referrerName?: string; convertedCount?: number; totalRewardSpiritStones?: number;
+  [key: string]: any;
+}
+export interface EcReferralStats {
+  total?: number; pending?: number; converted?: number;
+  rewarded?: number; rejected?: number; totalRewardSpiritStones?: number;
+  topReferrers?: EcReferralTopReferrer[];
+  [key: string]: any;
+}
+export interface EcReferralConvertResult {
+  id?: string; status?: EcReferralStatus | string;
+  rewardSpiritStones?: number; alreadyRewarded?: boolean;
+  [key: string]: any;
+}
+export interface EcReferralRejectResult {
+  id?: string; status?: EcReferralStatus | string;
+  [key: string]: any;
+}

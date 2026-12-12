@@ -63,6 +63,12 @@ public static class EnglishCenterErrorCodes
     public const string CertificateAlreadyRevoked = Namespace + ":CertificateAlreadyRevoked";
     public const string StoryInvalid = Namespace + ":StoryInvalid";
     public const string StoryNotAvailable = Namespace + ":StoryNotAvailable";
+    public const string ReferralCodeNotFound = Namespace + ":ReferralCodeNotFound";
+    public const string ReferralSelfReferral = Namespace + ":ReferralSelfReferral";
+    public const string ReferralInvalid = Namespace + ":ReferralInvalid";
+    public const string ReferralMonthlyCapExceeded = Namespace + ":ReferralMonthlyCapExceeded";
+    public const string ReferralAlreadyRewarded = Namespace + ":ReferralAlreadyRewarded";
+    public const string ReferralNotPending = Namespace + ":ReferralNotPending";
 }
 
 /// <summary>Cấu hình module qua appsettings mục "EnglishCenter" (không chứa secret thật trong repo).</summary>

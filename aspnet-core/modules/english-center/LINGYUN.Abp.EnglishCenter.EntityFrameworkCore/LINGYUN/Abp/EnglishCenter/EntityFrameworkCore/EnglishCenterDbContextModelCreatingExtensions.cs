@@ -613,5 +613,35 @@ public static class EnglishCenterDbContextModelCreatingExtensions
             b.Property(x => x.Error).HasMaxLength(4000);
         });
 
+        builder.Entity<ReferralCode>(b =>
+        {
+            b.ToTable(EnglishCenterConsts.DbTablePrefix + "ReferralCodes");
+            b.ConfigureByConvention();
+            b.Property(x => x.Code).HasMaxLength(32);
+            b.HasIndex(x => x.Code).IsUnique();
+            b.HasIndex(x => x.UserId).IsUnique();
+            b.Property(x => x.ReferrerName).HasMaxLength(512);
+        });
+
+        builder.Entity<Referral>(b =>
+        {
+            b.ToTable(EnglishCenterConsts.DbTablePrefix + "Referrals");
+            b.ConfigureByConvention();
+            b.HasIndex(x => x.ReferralCodeId);
+            b.HasIndex(x => x.ReferrerUserId);
+            b.Property(x => x.Code).HasMaxLength(32);
+            b.HasIndex(x => x.Code);
+            b.Property(x => x.ReferredName).HasMaxLength(512);
+            b.Property(x => x.ReferredPhone).HasMaxLength(64);
+            b.Property(x => x.NormalizedPhone).HasMaxLength(64);
+            b.HasIndex(x => x.NormalizedPhone);
+            b.Property(x => x.Status).HasMaxLength(32);
+            b.HasIndex(x => x.Status);
+            b.HasIndex(x => new { x.ReferrerUserId, x.Status, x.ConvertedTime });
+            b.HasIndex(x => x.LeadId);
+            b.Property(x => x.Note).HasMaxLength(4000);
+            b.Property(x => x.RejectReason).HasMaxLength(4000);
+        });
+
     }
 }

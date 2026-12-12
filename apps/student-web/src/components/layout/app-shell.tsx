@@ -13,6 +13,7 @@ import {
   Flame,
   Gamepad2,
   Gem,
+  Gift,
   Heart,
   Home,
   Languages,
@@ -72,6 +73,7 @@ const NAV_GROUPS: { labelKey: string; items: NavItem[] }[] = [
     items: [
       { href: '/tuition', key: 'tuition', icon: Wallet, tone: 'text-star-300 bg-star-400/15' },
       { href: '/membership', key: 'membership', icon: Trophy, tone: 'text-coral-300 bg-coral-500/15' },
+      { href: '/referral', key: 'referral', icon: Gift, tone: 'text-coral-300 bg-coral-500/15' },
       { href: '/notifications', key: 'notifications', icon: Bell, tone: 'text-brand-300 bg-brand-500/15' },
       { href: '/parent', key: 'parent', icon: Users, tone: 'text-mint-300 bg-mint-500/15' },
       { href: '/profile', key: 'profile', icon: UserRound, tone: 'text-gem-300 bg-gem-500/15' },

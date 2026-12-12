@@ -21,6 +21,7 @@ import {
 } from '../../types';
 import EcDataView from '../EcDataView.vue';
 import EcResourcePage from '../EcResourcePage.vue';
+import ReferralTab from './ReferralTab.vue';
 import { col, fld, opts } from './shared';
 
 const { t, isEn, label } = useEcI18n();
@@ -589,6 +590,10 @@ onMounted(() => { load(); loadBranches(); });
               </Table>
             </Card>
           </template>
+        </TabPane>
+
+        <TabPane key="referrals" :tab="tx('Giới thiệu bạn bè', 'Referrals')">
+          <ReferralTab />
         </TabPane>
 
         <TabPane key="appointments" :tab="tx('Lịch test / Học thử', 'Tests / Trial classes')">

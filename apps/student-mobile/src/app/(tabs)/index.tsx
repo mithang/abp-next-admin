@@ -454,6 +454,25 @@ export default function HomeScreen() {
         </Card>
       </View>
 
+      <Card
+        gradient="pink"
+        onPress={() => router.push('/referral' as never)}
+        accessibilityLabel={t('referral.entryTitle')}
+        testID="home-referral"
+      >
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}>
+          <IconBadge icon="gift" gradient="amber" size={52} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 17 }}>{t('referral.entryTitle')}</Text>
+            <Text style={{ color: 'rgba(255,255,255,0.9)', fontSize: 13, lineHeight: 18 }}>
+              {t('referral.entryDesc')}
+            </Text>
+          </View>
+          <Mascot size={56} mood="cheer" variant="pink" accessory="star" />
+          <Icon name="chevronRight" size={24} color="#FFFFFF" />
+        </View>
+      </Card>
+
       {/* Buổi học sắp tới */}
       <SectionHeader
         title={t('home.upcomingClass')}

@@ -333,6 +333,8 @@ public partial class SingleMigrationsDbContext :
     public DbSet<FamilyMember> FamilyMembers { get; set; }
     public DbSet<LearnerMembership> LearnerMemberships { get; set; }
     public DbSet<LeagueEntry> LeagueEntries { get; set; }
+    public DbSet<ReferralCode> ReferralCodes { get; set; }
+    public DbSet<Referral> Referrals { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
