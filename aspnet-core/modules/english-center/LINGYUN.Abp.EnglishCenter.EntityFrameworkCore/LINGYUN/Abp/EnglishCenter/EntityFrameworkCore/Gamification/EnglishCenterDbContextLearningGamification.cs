@@ -210,5 +210,14 @@ public partial class EnglishCenterDbContext
             b.HasIndex(x => new { x.UserId, x.IsActive, x.EndsAt });
             b.HasIndex(x => x.FamilyGroupId);
         });
+
+        modelBuilder.Entity<LeagueEntry>(b =>
+        {
+            b.ToTable(prefix + "LeagueEntries", schema);
+            b.ConfigureByConvention();
+            b.Property(x => x.WeekStartDate).IsRequired().HasMaxLength(10);
+            b.HasIndex(x => new { x.UserId, x.WeekStartDate }).IsUnique();
+            b.HasIndex(x => x.WeekStartDate);
+        });
     }
 }

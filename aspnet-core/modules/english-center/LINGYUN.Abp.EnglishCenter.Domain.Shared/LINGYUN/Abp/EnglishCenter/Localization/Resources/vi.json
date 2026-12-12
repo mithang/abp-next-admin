@@ -210,6 +210,10 @@
     "Permission:Stories": "Thư viện truyện nghe",
     "Permission:Stories.Manage": "Thư viện truyện nghe - Quản trị truyện",
     "EnglishCenter:StoryInvalid": "Truyện không hợp lệ. {Reason}",
-    "EnglishCenter:StoryNotAvailable": "Hôm nay chưa có truyện nghe nào được xuất bản, vui lòng quay lại sau hoặc liên hệ giáo viên."
+    "EnglishCenter:StoryNotAvailable": "Hôm nay chưa có truyện nghe nào được xuất bản, vui lòng quay lại sau hoặc liên hệ giáo viên.",
+    "EnglishCenter:CannotChallengeSelf": "Bạn không thể tự thách đấu chính mình.",
+    "EnglishCenter:ChallengeFriendOnly": "Chỉ thách đấu được bạn bè đã kết bạn. Hãy gửi lời mời kết bạn trước.",
+    "EnglishCenter:BattleNotYourChallenge": "Lời thách đấu này không dành cho bạn.",
+    "EnglishCenter:LeagueInvalidWeek": "Tuần không hợp lệ, hãy chọn lại ngày."
   }
 }

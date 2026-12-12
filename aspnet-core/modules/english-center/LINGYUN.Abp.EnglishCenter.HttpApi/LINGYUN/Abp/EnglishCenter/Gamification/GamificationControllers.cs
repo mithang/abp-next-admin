@@ -137,6 +137,21 @@ public class BattleController : AbpControllerBase, IBattleAppService
     public virtual Task<BattleDto> JoinBattleAsync(JoinBattleInputDto input) =>
         _service.JoinBattleAsync(input);
 
+    /// <summary>B13: thách đấu trực tiếp bạn bè đã Accepted (bất đồng bộ +48h).</summary>
+    [HttpPost("challenge")]
+    public virtual Task<BattleDto> ChallengeFriendAsync(ChallengeBattleInputDto input) =>
+        _service.ChallengeFriendAsync(input);
+
+    /// <summary>B13: lời thách đấu đang chờ mình.</summary>
+    [HttpGet("incoming")]
+    public virtual Task<List<BattleDto>> GetIncomingChallengesAsync() =>
+        _service.GetIncomingChallengesAsync();
+
+    /// <summary>B13: chấp nhận thách đấu (chỉ opponent).</summary>
+    [HttpPost("{id}/accept")]
+    public virtual Task<BattleDto> AcceptChallengeAsync(Guid id) =>
+        _service.AcceptChallengeAsync(id);
+
     [HttpGet("leaderboard")]
     public virtual Task<PagedResultDto<LeaderboardEntryDto>> GetBattleLeaderboardAsync(
         PagedResultRequestDto input) => _service.GetBattleLeaderboardAsync(input);
@@ -207,4 +222,31 @@ public class FamilyGroupController : AbpControllerBase, IFamilyGroupAppService
     [HttpGet("{id}/report")]
     public virtual Task<FamilyGroupReportDto> GetFamilyReportAsync(Guid id) =>
         _service.GetFamilyReportAsync(id);
+}
+
+/// <summary>B13: league tuần opt-in (me/opt-in/opt-out) + admin standings.</summary>
+[Controller]
+[Authorize(GamificationPermissions.Gamification.Play)]
+[RemoteService(Name = EnglishCenterConsts.RemoteServiceName)]
+[Area(EnglishCenterConsts.ModuleName)]
+[Route("api/english-center/league")]
+[Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+public class LeagueController : AbpControllerBase, ILeagueAppService
+{
+    private readonly ILeagueAppService _service;
+    public LeagueController(ILeagueAppService service) => _service = service;
+
+    [HttpGet("me")]
+    public virtual Task<LeagueMeDto> GetMyLeagueAsync() => _service.GetMyLeagueAsync();
+
+    [HttpPost("opt-in")]
+    public virtual Task<LeagueOptInResultDto> OptInAsync() => _service.OptInAsync();
+
+    [HttpPost("opt-out")]
+    public virtual Task<LeagueOptOutResultDto> OptOutAsync() => _service.OptOutAsync();
+
+    [HttpGet("admin/standings")]
+    [Authorize(GamificationPermissions.Gamification.Manage)]
+    public virtual Task<LeagueAdminStandingsDto> GetAdminStandingsAsync(string? weekStartDate) =>
+        _service.GetAdminStandingsAsync(weekStartDate);
 }

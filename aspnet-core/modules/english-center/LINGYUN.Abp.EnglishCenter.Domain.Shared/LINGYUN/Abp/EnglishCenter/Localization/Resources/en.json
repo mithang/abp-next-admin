@@ -210,6 +210,10 @@
     "Permission:Stories": "Listening Story Library",
     "Permission:Stories.Manage": "Listening Story Library - Manage stories",
     "EnglishCenter:StoryInvalid": "The story is invalid. {Reason}",
-    "EnglishCenter:StoryNotAvailable": "No listening story has been published for today yet. Please come back later or ask your teacher."
+    "EnglishCenter:StoryNotAvailable": "No listening story has been published for today yet. Please come back later or ask your teacher.",
+    "EnglishCenter:CannotChallengeSelf": "You cannot challenge yourself.",
+    "EnglishCenter:ChallengeFriendOnly": "You can only challenge accepted friends. Send a friend request first.",
+    "EnglishCenter:BattleNotYourChallenge": "This challenge is not for you.",
+    "EnglishCenter:LeagueInvalidWeek": "Invalid week, please pick another date."
   }
 }

@@ -11,7 +11,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge, Input, Label } from '@/components/ui/primitives';
 import { EmptyState, ErrorState, LoadingState, PageHeader } from '@/components/query-state';
 import { endpoints } from '@/lib/api/endpoints';
-import { asList, asRecord, idOf, num, str, titleOf, type ApiRecord } from '@/lib/api/types';
+import { ChallengeButton, FriendsChallengeList, IncomingBattles } from '@/features/league';
+import { asList, asRecord, bool, idOf, num, str, titleOf, type ApiRecord } from '@/lib/api/types';
 import { formatMoney, formatNumber, cn } from '@/lib/utils';
 
 function Leaderboard() {
@@ -123,6 +124,17 @@ function Leaderboard() {
                     {score != null ? (
                       <Badge variant="star">{formatNumber(score, locale)}</Badge>
                     ) : null}
+                    {type === 'friends' &&
+                    str(item, 'userId', 'friendUserId') &&
+                    !(bool(item, 'isCurrentUser', 'isMe') ?? false) ? (
+                      <ChallengeButton
+                        friendUserId={str(item, 'userId', 'friendUserId')!}
+                        friendName={
+                          str(item, 'studentName', 'name', 'displayName', 'username') ??
+                          titleOf(item)
+                        }
+                      />
+                    ) : null}
                   </CardContent>
                 </Card>
               </li>
@@ -214,6 +226,10 @@ function Battle() {
           ) : null}
         </CardContent>
       </Card>
+      <div className="mt-8 grid gap-10">
+        <IncomingBattles />
+        <FriendsChallengeList />
+      </div>
     </section>
   );
 }

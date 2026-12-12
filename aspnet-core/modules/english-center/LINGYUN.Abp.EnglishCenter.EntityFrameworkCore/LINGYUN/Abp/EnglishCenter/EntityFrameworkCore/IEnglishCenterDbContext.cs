@@ -76,4 +76,5 @@ public interface IEnglishCenterDbContext : IEfCoreDbContext
     DbSet<FamilyGroup> FamilyGroups { get; }
     DbSet<FamilyMember> FamilyMembers { get; }
     DbSet<LearnerMembership> LearnerMemberships { get; }
+    DbSet<LeagueEntry> LeagueEntries { get; }
 }

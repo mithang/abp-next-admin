@@ -313,3 +313,16 @@ export interface EcStorySave {
   script: EcStoryBubble[]; vocabulary: EcStoryVocabulary[];
   questions: EcStoryQuestion[];
 }
+
+/** League tuần (B13) — khớp contract league/admin/standings & league/me.
+ *  Mọi field đều optional: backend có thể trả thiếu một phần, UI tự phòng thủ. */
+export interface EcLeagueEntry {
+  rank?: number; userId?: string; displayName?: string;
+  weeklyXp?: number; tier?: string | number; tierNameVi?: string;
+  [key: string]: any;
+}
+export interface EcLeagueStandings {
+  weekStartDate?: string; weekEndDate?: string;
+  totalParticipants?: number; entries?: EcLeagueEntry[];
+  [key: string]: any;
+}

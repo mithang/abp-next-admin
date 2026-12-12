@@ -167,6 +167,7 @@ export default function ProfileScreen() {
       <MenuRow icon="users" gradient="teal" title={t('social.family')} subtitle={t('social.familySubtitle')} onPress={() => router.push('/family' as never)} />
       <MenuRow icon="shield" gradient="violet" title={t('social.parentTitle')} subtitle={t('social.parentReports')} onPress={() => router.push('/parent' as never)} />
       <MenuRow icon="swords" gradient="coral" title={t('social.battle')} subtitle={t('social.leaderboard')} onPress={() => router.push('/battle' as never)} />
+      <MenuRow icon="trophy" gradient="violet" title={t('league.entryTitle')} subtitle={t('league.entryDesc')} onPress={() => router.push('/league' as never)} testID="profile-league" />
 
       <SectionHeader title={t('profile.accountSection')} icon="user" />
       <MenuRow icon="wallet" gradient="amber" title={t('tuition.title')} subtitle={t('tuition.debt')} onPress={() => router.push('/tuition' as never)} />

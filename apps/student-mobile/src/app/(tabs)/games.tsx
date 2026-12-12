@@ -81,6 +81,14 @@ export default function GamesScreen() {
       />
       <MenuRow
         icon="trophy"
+        gradient="violet"
+        title={t('league.entryTitle')}
+        subtitle={t('league.entryDesc')}
+        onPress={() => router.push('/league' as never)}
+        testID="games-league"
+      />
+      <MenuRow
+        icon="trophy"
         gradient="amber"
         title={t('social.leaderboard')}
         subtitle={t('social.leaderboardSubtitle')}

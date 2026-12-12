@@ -53,6 +53,23 @@ public interface IBattleAppService : IApplicationService
     Task<BattleDto> GetBattleAsync(Guid id);
     Task<List<BattleDto>> GetMyBattlesAsync();
     Task<PagedResultDto<LeaderboardEntryDto>> GetBattleLeaderboardAsync(PagedResultRequestDto input);
+
+    /// <summary>B13: thách đấu trực tiếp bạn bè đã Accepted, bất đồng bộ (hết hạn +48h).</summary>
+    Task<BattleDto> ChallengeFriendAsync(ChallengeBattleInputDto input);
+    /// <summary>B13: lời thách đấu đến mình (mình là opponent, WaitingForOpponent, chưa hết hạn).</summary>
+    Task<List<BattleDto>> GetIncomingChallengesAsync();
+    /// <summary>B13: opponent chấp nhận thách đấu (chuyển Active + tạo attempt như join bằng mã mời).</summary>
+    Task<BattleDto> AcceptChallengeAsync(Guid id);
+}
+
+/// <summary>B13: league tuần opt-in.</summary>
+public interface ILeagueAppService : IApplicationService
+{
+    Task<LeagueMeDto> GetMyLeagueAsync();
+    Task<LeagueOptInResultDto> OptInAsync();
+    Task<LeagueOptOutResultDto> OptOutAsync();
+    /// <summary>Admin (Gamification.Manage): bảng xếp hạng đầy đủ của tuần (mặc định tuần hiện tại).</summary>
+    Task<LeagueAdminStandingsDto> GetAdminStandingsAsync(string? weekStartDate);
 }
 
 public interface ILeaderboardAppService : IApplicationService

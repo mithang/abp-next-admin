@@ -211,13 +211,17 @@ public class BattleDto
     public Guid Id { get; set; }
     public string InviteCode { get; set; } = default!;
     public Guid CreatorUserId { get; set; }
+    public string? CreatorDisplayName { get; set; }
     public Guid? OpponentUserId { get; set; }
+    public string? OpponentDisplayName { get; set; }
     public GameType GameType { get; set; }
     public BattleStatus Status { get; set; }
     public int? CreatorScore { get; set; }
     public int? OpponentScore { get; set; }
     public Guid? WinnerUserId { get; set; }
     public DateTime ExpiresAt { get; set; }
+    /// <summary>true khi POST battles/challenge trả trận Waiting/Active đã tồn tại giữa 2 người (không tạo mới).</summary>
+    public bool AlreadyExisted { get; set; }
     /// <summary>Attempt của người gọi để nộp qua learning/attempts (null nếu không phải người chơi).</summary>
     public Guid? MyAttemptId { get; set; }
     public List<PlayQuestionDto> Questions { get; set; } = new List<PlayQuestionDto>();
@@ -314,4 +318,74 @@ public class FamilyGroupReportDto
     public string Name { get; set; } = default!;
     public bool HasFamilyMembership { get; set; }
     public List<FamilyChildReportDto> Members { get; set; } = new List<FamilyChildReportDto>();
+}
+
+// ---------- League tuần + thách đấu bạn bè (B13) ----------
+
+public class ChallengeBattleInputDto
+{
+    /// <summary>Bạn bè đã kết bạn (LearnerFriendship Accepted, 2 chiều) bị thách đấu.</summary>
+    public Guid FriendUserId { get; set; }
+    public GameType GameType { get; set; } = GameType.VocabChallenge;
+}
+
+public class LeagueEntryDto
+{
+    public int Rank { get; set; }
+    public Guid UserId { get; set; }
+    public string? DisplayName { get; set; }
+    /// <summary>XP kiếm trong tuần = max(0, ExperiencePoints - BaselineXp).</summary>
+    public int WeeklyXp { get; set; }
+    public string Tier { get; set; } = "bronze";
+    public string TierNameVi { get; set; } = "Đồng";
+    public string TierNameEn { get; set; } = "Bronze";
+    public bool IsMe { get; set; }
+}
+
+/// <summary>GET league/me. Chưa opt-in vẫn trả entries để xem trước, myRank=null, myWeeklyXp=0.</summary>
+public class LeagueMeDto
+{
+    public bool OptedIn { get; set; }
+    /// <summary>Thứ Hai của tuần hiện tại (giờ VN, yyyy-MM-dd).</summary>
+    public string WeekStartDate { get; set; } = default!;
+    /// <summary>Chủ Nhật của tuần hiện tại (yyyy-MM-dd).</summary>
+    public string WeekEndDate { get; set; } = default!;
+    /// <summary>bronze | silver | gold | platinum | diamond (theo myWeeklyXp).</summary>
+    public string Tier { get; set; } = default!;
+    public string TierNameVi { get; set; } = default!;
+    public string TierNameEn { get; set; } = default!;
+    public int? MyRank { get; set; }
+    public int MyWeeklyXp { get; set; }
+    public int TotalParticipants { get; set; }
+    /// <summary>Số người đứng đầu được thăng hạng (5).</summary>
+    public int PromotionCount { get; set; }
+    /// <summary>Chỉ người opt-in tuần này, weeklyXp giảm dần, tối đa 30 dòng.</summary>
+    public List<LeagueEntryDto> Entries { get; set; } = new List<LeagueEntryDto>();
+}
+
+public class LeagueOptInResultDto
+{
+    public bool OptedIn { get; set; } = true;
+    /// <summary>true nếu đã opt-in từ trước (idempotent, không reset baseline).</summary>
+    public bool AlreadyOptedIn { get; set; }
+    public string WeekStartDate { get; set; } = default!;
+    public string WeekEndDate { get; set; } = default!;
+    public int BaselineXp { get; set; }
+}
+
+public class LeagueOptOutResultDto
+{
+    public bool OptedIn { get; set; }
+    public string WeekStartDate { get; set; } = default!;
+    public string WeekEndDate { get; set; } = default!;
+}
+
+/// <summary>GET league/admin/standings — entries đầy đủ (không cắt 30).</summary>
+public class LeagueAdminStandingsDto
+{
+    public string WeekStartDate { get; set; } = default!;
+    public string WeekEndDate { get; set; } = default!;
+    public int TotalParticipants { get; set; }
+    public int PromotionCount { get; set; }
+    public List<LeagueEntryDto> Entries { get; set; } = new List<LeagueEntryDto>();
 }

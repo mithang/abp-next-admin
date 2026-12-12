@@ -14,6 +14,7 @@ export const EcPermissions = {
   Gamification: crud('Gamification'), Renewals: crud('Renewals'), Reconciliation: crud('Reconciliation'),
   StudentRequests: { Default: 'EnglishCenter.StudentRequests', Create: 'EnglishCenter.StudentRequests.Create', Edit: 'EnglishCenter.StudentRequests.Edit', Delete: 'EnglishCenter.StudentRequests.Delete', Approve: 'EnglishCenter.StudentRequests.Approve' },
   Stories: { Default: 'EnglishCenter.Stories', Manage: 'EnglishCenter.Stories.Manage' },
+  League: 'EnglishCenter.League',
   Reports: 'EnglishCenter.Reports',
   Settings: 'EnglishCenter.Settings', SettingsEdit: 'EnglishCenter.Settings.Edit',
 };

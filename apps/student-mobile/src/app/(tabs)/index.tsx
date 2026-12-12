@@ -409,6 +409,24 @@ export default function HomeScreen() {
 
       {/* Đấu bạn bè + nhóm gia đình */}
       <SectionHeader title={t('home.socialTitle')} icon="users" />
+      <Card
+        gradient="violet"
+        onPress={() => router.push('/league' as never)}
+        accessibilityLabel={t('league.entryTitle')}
+        testID="home-league"
+      >
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}>
+          <IconBadge icon="trophy" gradient="amber" size={52} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 17 }}>{t('league.entryTitle')}</Text>
+            <Text style={{ color: 'rgba(255,255,255,0.9)', fontSize: 13, lineHeight: 18 }}>
+              {t('league.entryDesc')}
+            </Text>
+          </View>
+          <Mascot size={56} mood="cheer" variant="violet" accessory="star" />
+          <Icon name="chevronRight" size={24} color="#FFFFFF" />
+        </View>
+      </Card>
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <Card
           gradient="coral"

@@ -134,6 +134,19 @@ export const endpoints = {
   createBattle: (body: ApiRecord) => api.post('battles', body),
   joinBattle: (body: ApiRecord) => api.post('battles/join', body),
   battleLeaderboard: () => api.get('battles/leaderboard'),
+  // Bạn bè thật (FriendDto {userId, displayName, status, isIncomingRequest...}).
+  friends: () => api.get('gamification/friends'),
+
+  // League tuần opt-in + thách đấu bạn bè (B13 contract).
+  // gameType gửi số enum GameType hiện có: 1 daily-listening · 2 sentence-builder
+  // · 3 word-match · 4 vocab-challenge · 5 grammar-battle (khớp BattleDto.gameType).
+  leagueMe: () => api.get('league/me'),
+  leagueOptIn: () => api.post('league/opt-in'),
+  leagueOptOut: () => api.post('league/opt-out'),
+  challengeBattle: (body: { friendUserId: string; gameType: number }) =>
+    api.post('battles/challenge', body),
+  incomingBattles: () => api.get('battles/incoming'),
+  acceptBattle: (id: string) => api.post(`battles/${encodeURIComponent(id)}/accept`),
 
   // Thông báo & phụ huynh.
   // CONTRACT chưa liệt kê endpoint notifications riêng cho EC — dùng route

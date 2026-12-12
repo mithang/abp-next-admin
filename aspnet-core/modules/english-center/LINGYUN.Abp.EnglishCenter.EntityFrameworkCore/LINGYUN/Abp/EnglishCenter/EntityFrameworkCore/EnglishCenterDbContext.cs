@@ -83,6 +83,7 @@ public partial class EnglishCenterDbContext : AbpDbContext<EnglishCenterDbContex
     public DbSet<FamilyGroup> FamilyGroups { get; set; } = default!;
     public DbSet<FamilyMember> FamilyMembers { get; set; } = default!;
     public DbSet<LearnerMembership> LearnerMemberships { get; set; } = default!;
+    public DbSet<LeagueEntry> LeagueEntries { get; set; } = default!;
 
     public EnglishCenterDbContext(DbContextOptions<EnglishCenterDbContext> options) : base(options)
     {

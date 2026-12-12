@@ -6,6 +6,7 @@ import { ecErrorMessage, useEnglishCenterApi } from '../../api';
 import { useEcI18n } from '../../locales';
 import EcDataView from '../EcDataView.vue';
 import EcResourcePage from '../EcResourcePage.vue';
+import LeagueTab from './LeagueTab.vue';
 import SettingsPage from './SettingsPage.vue';
 import { col, fld, opts } from './shared';
 
@@ -41,6 +42,9 @@ onMounted(loadBoard);
           <template #action><Button size="small" @click="loadBoard">{{ t('retry') }}</Button></template>
         </Alert>
         <Spin :spinning="loading"><EcDataView :data="board" /></Spin>
+      </TabPane>
+      <TabPane key="league" tab="League tuần">
+        <LeagueTab />
       </TabPane>
     </Tabs>
   </Card>

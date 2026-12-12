@@ -1,4 +1,5 @@
 using LINGYUN.Abp.EnglishCenter.Crm;
+using LINGYUN.Abp.EnglishCenter.Gamification;
 using LINGYUN.Abp.EnglishCenter.Reconciliation;
 using LINGYUN.Abp.EnglishCenter.Stories;
 using Microsoft.Extensions.Options;
@@ -789,6 +790,86 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
         await SeedStudentChangeRequestsDemoAsync(class1, class2, student1, student2, today);
         await SeedLearningAsync(courses[1], class1, student1, today);
         await SeedStoriesAsync();
+        await SeedLeagueDemoAsync(student1User, student2User);
+    }
+
+    /// <summary>
+    /// Demo B13 (chỉ SeedDemoData): LearnerProfile cho student1/student2 (nếu chưa có,
+    /// không ghi đè XP đã kiếm), kết bạn Accepted giữa 2 bạn để thách đấu trực tiếp,
+    /// opt-in league tuần hiện tại với baseline lệch nhau (weeklyXp demo 650/480).
+    /// Idempotent theo UserId / cặp bạn / (UserId, WeekStartDate); profile chưa tồn tại
+    /// thì tạo mới nên không crash dù seed contributor khác chạy trước/sau.
+    /// </summary>
+    private async Task SeedLeagueDemoAsync(IdentityUser student1User, IdentityUser student2User)
+    {
+        var now = Clock.Now.Kind == DateTimeKind.Utc
+            ? Clock.Now
+            : DateTime.SpecifyKind(Clock.Now, DateTimeKind.Utc);
+        DateTime vietnamNow;
+        try
+        {
+            vietnamNow = TimeZoneInfo.ConvertTimeFromUtc(
+                now, TimeZoneInfo.FindSystemTimeZoneById("Asia/Ho_Chi_Minh"));
+        }
+        catch
+        {
+            vietnamNow = now.AddHours(7); // VN không có DST
+        }
+        var weekStart = LeagueRules.WeekStartKey(vietnamNow);
+
+        var demoLearners = new[]
+        {
+            (User: student1User, DisplayName: "Trần Minh Anh", Xp: 1250, Stars: 86, WeeklyXp: 650),
+            (User: student2User, DisplayName: "Lê Hoàng Nam", Xp: 980, Stars: 64, WeeklyXp: 480)
+        };
+        foreach (var demo in demoLearners)
+        {
+            var profile = await Repo<LearnerProfile>().FirstOrDefaultAsync(
+                x => x.UserId == demo.User.Id);
+            if (profile == null)
+            {
+                profile = new LearnerProfile(GuidGenerator.Create(), demo.User.Id, now)
+                {
+                    TenantId = _currentTenant.Id,
+                    DisplayName = demo.DisplayName,
+                    ExperiencePoints = demo.Xp,
+                    TotalStars = demo.Stars,
+                    SpiritStones = 120,
+                    Level = 5
+                };
+                await Repo<LearnerProfile>().InsertAsync(profile, autoSave: true);
+            }
+
+            var entry = await Repo<LeagueEntry>().FirstOrDefaultAsync(
+                x => x.UserId == demo.User.Id && x.WeekStartDate == weekStart);
+            if (entry == null)
+            {
+                await Repo<LeagueEntry>().InsertAsync(new LeagueEntry(
+                    GuidGenerator.Create(), demo.User.Id, weekStart,
+                    Math.Max(0, profile.ExperiencePoints - demo.WeeklyXp), now)
+                {
+                    TenantId = _currentTenant.Id
+                }, autoSave: true);
+            }
+        }
+
+        var friendship = await Repo<LearnerFriendship>().FirstOrDefaultAsync(x =>
+            (x.UserId == student1User.Id && x.FriendUserId == student2User.Id)
+            || (x.UserId == student2User.Id && x.FriendUserId == student1User.Id));
+        if (friendship == null)
+        {
+            await Repo<LearnerFriendship>().InsertAsync(new LearnerFriendship(
+                GuidGenerator.Create(), student1User.Id, student2User.Id)
+            {
+                TenantId = _currentTenant.Id,
+                Status = FriendshipStatus.Accepted
+            }, autoSave: true);
+        }
+        else if (friendship.Status != FriendshipStatus.Accepted)
+        {
+            friendship.Status = FriendshipStatus.Accepted;
+            await Repo<LearnerFriendship>().UpdateAsync(friendship, autoSave: true);
+        }
     }
 
     /// <summary>

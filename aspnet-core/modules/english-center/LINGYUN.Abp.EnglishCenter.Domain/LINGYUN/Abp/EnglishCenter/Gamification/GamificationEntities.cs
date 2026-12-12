@@ -382,3 +382,30 @@ public class LearnerMembership : AuditedAggregateRoot<Guid>, IMultiTenant
 
     public bool IsCurrentlyActive(DateTime now) => IsActive && StartsAt <= now && EndsAt >= now;
 }
+
+/// <summary>
+/// Tham gia league tuần (B13, opt-in): mốc XP lúc tham gia của tuần bắt đầu
+/// thứ Hai (giờ VN, yyyy-MM-dd). XP tuần = LearnerProfile.ExperiencePoints
+/// - BaselineXp. Mỗi user tối đa 1 dòng/tuần (unique UserId+WeekStartDate);
+/// opt-out xoá dòng của tuần hiện tại.
+/// </summary>
+public class LeagueEntry : AuditedAggregateRoot<Guid>, IMultiTenant
+{
+    public Guid? TenantId { get; set; }
+    public Guid UserId { get; set; }
+    /// <summary>Thứ Hai của tuần (giờ VN, yyyy-MM-dd).</summary>
+    public string WeekStartDate { get; set; } = default!;
+    /// <summary>ExperiencePoints tại thời điểm opt-in.</summary>
+    public int BaselineXp { get; set; }
+    public DateTime OptedInAt { get; set; }
+
+    protected LeagueEntry() { ExtraProperties = new ExtraPropertyDictionary(); }
+
+    public LeagueEntry(Guid id, Guid userId, string weekStartDate, int baselineXp, DateTime optedInAt)
+        : base(id)
+    {
+        UserId = userId; WeekStartDate = weekStartDate;
+        BaselineXp = baselineXp; OptedInAt = optedInAt;
+        ExtraProperties = new ExtraPropertyDictionary();
+    }
+}

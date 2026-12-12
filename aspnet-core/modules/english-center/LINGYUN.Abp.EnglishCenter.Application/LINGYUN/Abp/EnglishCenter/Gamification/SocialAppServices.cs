@@ -79,13 +79,18 @@ public class BattleAppService : ApplicationService, IBattleAppService
     protected LearnerEngine Engine { get; }
     protected IRepository<Battle, Guid> BattleRepo { get; }
     protected IRepository<Question, Guid> QuestionRepo { get; }
+    protected IRepository<LearnerFriendship, Guid> FriendshipRepo { get; }
+    protected IRepository<LearnerProfile, Guid> ProfileRepo { get; }
 
     public BattleAppService(
         LearnerEngine engine,
         IRepository<Battle, Guid> battleRepo,
-        IRepository<Question, Guid> questionRepo)
+        IRepository<Question, Guid> questionRepo,
+        IRepository<LearnerFriendship, Guid> friendshipRepo,
+        IRepository<LearnerProfile, Guid> profileRepo)
     {
         Engine = engine; BattleRepo = battleRepo; QuestionRepo = questionRepo;
+        FriendshipRepo = friendshipRepo; ProfileRepo = profileRepo;
     }
 
     private Guid CurrentUserId => CurrentUser.GetId();
@@ -93,12 +98,135 @@ public class BattleAppService : ApplicationService, IBattleAppService
     /// <summary>Tạo trận đấu bạn bè, trả mã mời giới hạn thời gian.</summary>
     public virtual async Task<BattleDto> CreateBattleAsync(CreateBattleInputDto input)
     {
+        var config = await Engine.GetOrCreateConfigAsync();
+        var (battle, questions) = await CreateBattleInternalAsync(
+            input.GameType, opponentUserId: null,
+            Engine.Now.AddMinutes(config.BattleInviteExpireMinutes));
+        return await ToBattleDtoAsync(battle, questions);
+    }
+
+    /// <summary>
+    /// B13: thách đấu trực tiếp bạn bè đã Accepted (bất đồng bộ, hết hạn +48h).
+    /// Đã có trận Waiting/Active giữa 2 người thì trả trận cũ + alreadyExisted.
+    /// </summary>
+    public virtual async Task<BattleDto> ChallengeFriendAsync(ChallengeBattleInputDto input)
+    {
+        var userId = CurrentUserId;
+        if (input.FriendUserId == userId)
+        {
+            throw new BusinessException("EnglishCenter:CannotChallengeSelf",
+                "Bạn không thể tự thách đấu chính mình.");
+        }
+        var isFriend = await FriendshipRepo.CountAsync(x =>
+            x.Status == FriendshipStatus.Accepted
+            && ((x.UserId == userId && x.FriendUserId == input.FriendUserId)
+                || (x.UserId == input.FriendUserId && x.FriendUserId == userId))) > 0;
+        if (!isFriend)
+        {
+            throw new BusinessException("EnglishCenter:ChallengeFriendOnly",
+                "Chỉ thách đấu được bạn bè đã kết bạn. Hãy gửi lời mời kết bạn trước.");
+        }
+
+        var existing = (await BattleRepo.GetListAsync(x =>
+                (x.Status == BattleStatus.WaitingForOpponent || x.Status == BattleStatus.Active)
+                && ((x.CreatorUserId == userId && x.OpponentUserId == input.FriendUserId)
+                    || (x.CreatorUserId == input.FriendUserId && x.OpponentUserId == userId))))
+            .OrderByDescending(x => x.CreationTime).FirstOrDefault();
+        if (existing != null)
+        {
+            if (existing.Status == BattleStatus.WaitingForOpponent && existing.ExpiresAt < Engine.Now)
+            {
+                existing.Status = BattleStatus.Expired;
+                await BattleRepo.UpdateAsync(existing, autoSave: true);
+            }
+            else
+            {
+                var existingDto = await ToBattleDtoAsync(
+                    existing, await LoadBattleQuestionsAsync(existing));
+                existingDto.AlreadyExisted = true;
+                return existingDto;
+            }
+        }
+
+        var (battle, questions) = await CreateBattleInternalAsync(
+            input.GameType, input.FriendUserId, Engine.Now.AddHours(48));
+        return await ToBattleDtoAsync(battle, questions);
+    }
+
+    /// <summary>B13: lời thách đấu đang chờ mình chấp nhận (chưa hết hạn).</summary>
+    public virtual async Task<List<BattleDto>> GetIncomingChallengesAsync()
+    {
+        var userId = CurrentUserId;
+        var battles = (await BattleRepo.GetListAsync(x =>
+                x.OpponentUserId == userId
+                && x.Status == BattleStatus.WaitingForOpponent
+                && x.ExpiresAt > Engine.Now))
+            .OrderByDescending(x => x.CreationTime).ToList();
+        var result = new List<BattleDto>();
+        foreach (var battle in battles)
+        {
+            result.Add(await ToBattleDtoAsync(battle, await LoadBattleQuestionsAsync(battle)));
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// B13: opponent chấp nhận thách đấu — chuyển Active + tạo attempt như
+    /// join bằng mã mời. Đã Active (bấm 2 lần) thì trả lại trận hiện tại.
+    /// </summary>
+    public virtual async Task<BattleDto> AcceptChallengeAsync(Guid id)
+    {
+        var userId = CurrentUserId;
+        await Engine.GetOrCreateProfileAsync(userId, CurrentUser.Name ?? CurrentUser.UserName);
+        var battle = await BattleRepo.FindAsync(id);
+        if (battle == null)
+        {
+            throw new BusinessException(GamificationErrorCodes.BattleNotFoundOrExpired,
+                "Lời thách đấu không tồn tại hoặc đã hết hạn.");
+        }
+        if (battle.OpponentUserId != userId)
+        {
+            throw new BusinessException("EnglishCenter:BattleNotYourChallenge",
+                "Lời thách đấu này không dành cho bạn.");
+        }
+        if (battle.Status == BattleStatus.Active && battle.OpponentAttemptId != null)
+        {
+            return await ToBattleDtoAsync(battle, await LoadBattleQuestionsAsync(battle));
+        }
+        if (battle.Status != BattleStatus.WaitingForOpponent)
+        {
+            throw new BusinessException(GamificationErrorCodes.BattleNotFoundOrExpired,
+                "Lời thách đấu đã kết thúc hoặc đã bị huỷ.");
+        }
+        if (battle.ExpiresAt < Engine.Now)
+        {
+            battle.Status = BattleStatus.Expired;
+            await BattleRepo.UpdateAsync(battle, autoSave: true);
+            throw new BusinessException(GamificationErrorCodes.BattleNotFoundOrExpired,
+                "Lời thách đấu đã hết hạn (48 giờ). Hãy nhờ bạn thách đấu lại.");
+        }
+
+        var questions = await LoadBattleQuestionsAsync(battle);
+        battle.Status = BattleStatus.Active;
+        await BattleRepo.UpdateAsync(battle, autoSave: true);
+
+        var attempt = await Engine.CreateAttemptAsync(
+            userId, AttemptSource.Battle, questions, gameType: battle.GameType, battleId: battle.Id);
+        battle.OpponentAttemptId = attempt.Id;
+        await BattleRepo.UpdateAsync(battle, autoSave: true);
+
+        return await ToBattleDtoAsync(battle, questions);
+    }
+
+    private async Task<(Battle Battle, List<Question> Questions)> CreateBattleInternalAsync(
+        GameType gameType, Guid? opponentUserId, DateTime expiresAt)
+    {
         var userId = CurrentUserId;
         var config = await Engine.GetOrCreateConfigAsync();
         await Engine.GetOrCreateProfileAsync(userId, CurrentUser.Name ?? CurrentUser.UserName);
 
         var questions = await Engine.SampleQuestionsAsync(
-            GameQuestionTypes.For(input.GameType), config.BattleQuestionCount);
+            GameQuestionTypes.For(gameType), config.BattleQuestionCount);
         if (questions.Count == 0)
         {
             throw new BusinessException("EnglishCenter:BattleHasNoQuestions",
@@ -112,21 +240,21 @@ public class BattleAppService : ApplicationService, IBattleAppService
         } while (await BattleRepo.CountAsync(x => x.InviteCode == code
             && x.Status == BattleStatus.WaitingForOpponent) > 0);
 
-        var battle = new Battle(GuidGenerator.Create(), code, userId, input.GameType,
-            Engine.Now.AddMinutes(config.BattleInviteExpireMinutes))
+        var battle = new Battle(GuidGenerator.Create(), code, userId, gameType, expiresAt)
         {
             TenantId = CurrentTenant.Id,
+            OpponentUserId = opponentUserId,
             QuestionIdsJson = System.Text.Json.JsonSerializer.Serialize(
                 questions.Select(x => x.Id).ToList())
         };
         await BattleRepo.InsertAsync(battle, autoSave: true);
 
         var attempt = await Engine.CreateAttemptAsync(
-            userId, AttemptSource.Battle, questions, gameType: input.GameType, battleId: battle.Id);
+            userId, AttemptSource.Battle, questions, gameType: gameType, battleId: battle.Id);
         battle.CreatorAttemptId = attempt.Id;
         await BattleRepo.UpdateAsync(battle, autoSave: true);
 
-        return await ToBattleDtoAsync(battle, questions);
+        return (battle, questions);
     }
 
     public virtual async Task<BattleDto> JoinBattleAsync(JoinBattleInputDto input)
@@ -222,16 +350,23 @@ public class BattleAppService : ApplicationService, IBattleAppService
             .Where(q => q != null).Cast<Question>().ToList();
     }
 
-    private Task<BattleDto> ToBattleDtoAsync(Battle battle, List<Question> questions)
+    private async Task<BattleDto> ToBattleDtoAsync(Battle battle, List<Question> questions)
     {
         var userId = CurrentUserId;
         var isPlayer = battle.CreatorUserId == userId || battle.OpponentUserId == userId;
-        return Task.FromResult(new BattleDto
+        var creatorProfile = await ProfileRepo.FirstOrDefaultAsync(
+            x => x.UserId == battle.CreatorUserId);
+        var opponentProfile = battle.OpponentUserId == null
+            ? null
+            : await ProfileRepo.FirstOrDefaultAsync(x => x.UserId == battle.OpponentUserId);
+        return new BattleDto
         {
             Id = battle.Id,
             InviteCode = battle.InviteCode,
             CreatorUserId = battle.CreatorUserId,
+            CreatorDisplayName = creatorProfile?.DisplayName,
             OpponentUserId = battle.OpponentUserId,
+            OpponentDisplayName = opponentProfile?.DisplayName,
             GameType = battle.GameType,
             Status = battle.Status,
             CreatorScore = battle.CreatorScore,
@@ -244,7 +379,7 @@ public class BattleAppService : ApplicationService, IBattleAppService
             Questions = isPlayer
                 ? questions.Select(q => QuestionContentMapping.ToPlayQuestion(q)).ToList()
                 : new List<PlayQuestionDto>()
-        });
+        };
     }
 
     private static string GenerateInviteCode()
