@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { EcAtRiskGenerateResult, EcAtRiskStudent, EcAtRiskTask, EcAtRiskTaskCreate, EcAtRiskTaskUpdate, EcLead, EcLeadConversionReport, EcLeadDuplicateCheck, EcLeadFollowUpFilter, EcLeadLogContact, EcOpenInvoice, EcPaged, EcParentPeriodicReport, EcParentReportPeriod, EcRecord, EcReconciliationImportResult, EcReconciliationImportRow, EcReconciliationList, EcReceiptDocument, EcRenewalCandidate, EcRenewalReport, EcStudentRequest, EcStudentRequestCreate } from './types';
+import type { EcAtRiskGenerateResult, EcAtRiskStudent, EcAtRiskTask, EcAtRiskTaskCreate, EcAtRiskTaskUpdate, EcLead, EcLeadConversionReport, EcLeadDuplicateCheck, EcLeadFollowUpFilter, EcLeadLogContact, EcLeaveRequest, EcLeaveReview, EcMakeupCredit, EcMakeupSlot, EcOpenInvoice, EcPaged, EcParentPeriodicReport, EcParentReportPeriod, EcRecord, EcReconciliationImportResult, EcReconciliationImportRow, EcReconciliationList, EcReceiptDocument, EcRenewalCandidate, EcRenewalReport, EcStudentRequest, EcStudentRequestCreate } from './types';
 import { useRequest } from '@abp/request';
 
 export const EC_BASE = '/api/english-center';
@@ -173,6 +173,25 @@ export function useEnglishCenterApi() {
       const res: any = await get(`receipts/${id}/document`);
       return res?.result ?? res ?? {};
     },
+    /** Xin nghỉ duyệt + học bù tự chọn slot (B9) — contract parent/leave-requests, makeup/*. */
+    leaveRequests: async (params?: Record<string, any>): Promise<EcPaged<EcLeaveRequest>> =>
+      normalizePaged<EcLeaveRequest>(await get('parent/leave-requests', { skipCount: 0, maxResultCount: 20, ...params })),
+    reviewLeaveRequest: async (id: string, data: EcLeaveReview): Promise<EcLeaveRequest> => {
+      const res: any = await put(`parent/leave-requests/${id}/review`, data);
+      return res?.result ?? res ?? {};
+    },
+    makeupCredits: async (studentId?: string): Promise<EcMakeupCredit[]> => {
+      const res: any = await get('makeup/credits', studentId ? { studentId } : undefined);
+      const body = res?.result ?? res ?? {};
+      return Array.isArray(body) ? body : body.items ?? [];
+    },
+    makeupSlots: async (creditId: string, days = 14): Promise<EcMakeupSlot[]> => {
+      const res: any = await get('makeup/slots', { creditId, days });
+      const body = res?.result ?? res ?? {};
+      return Array.isArray(body) ? body : body.items ?? [];
+    },
+    bookMakeup: (creditId: string, sessionId: string) => post('makeup/book', { creditId, sessionId }),
+    cancelMakeupBooking: (creditId: string) => put(`makeup/bookings/${creditId}/cancel`, {}),
     getSettings: () => get<EcRecord>('settings'),
     updateSettings: (data: EcRecord) => put('settings', data),
   };

@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
   Card,
@@ -20,7 +20,13 @@ import {
   getSessions,
   getWeekSchedule,
 } from '../../features/schedule/api';
-import { asArray, asRecord, formatDate, idOf, pickNum, pickStr, titleOf } from '../../lib/normalize';
+import {
+  LEAVE_REQUESTS_QUERY_KEY,
+  LeaveMakeupSection,
+  MAKEUP_CREDITS_QUERY_KEY,
+} from '../../features/schedule/LeaveMakeupSection';
+import { makeupAvailableFromPayload } from '../../features/schedule/leave-makeup';
+import { asArray, formatDate, idOf, pickNum, pickStr, titleOf } from '../../lib/normalize';
 import type { AnyRecord } from '../../lib/normalize';
 
 /** Giờ học từ startMinutes/endMinutes của SessionDto. */
@@ -42,18 +48,18 @@ function sessionTime(s: AnyRecord, language: string): string {
 
 export default function ScheduleScreen() {
   const { t, i18n } = useTranslation();
+  const qc = useQueryClient();
   const week = useQuery({ queryKey: ['ec', 'schedule-week'], queryFn: getWeekSchedule });
   const sessions = useQuery({ queryKey: ['ec', 'sessions'], queryFn: getSessions });
   const attendance = useQuery({ queryKey: ['ec', 'attendance'], queryFn: getMyAttendance });
-  const makeup = useQuery({ queryKey: ['ec', 'makeup'], queryFn: getMakeupCredits });
+  const makeup = useQuery({ queryKey: ['ec', 'makeup', 'summary'], queryFn: () => getMakeupCredits() });
 
   const sessionItems = asArray(sessions.data, 'sessions').length
     ? asArray(sessions.data, 'sessions')
     : asArray(week.data, 'sessions', 'days');
   const attendanceItems = asArray(attendance.data, 'records', 'attendance');
-  const makeupCount =
-    pickNum(asRecord(makeup.data), ['credits', 'balance', 'count', 'remaining']) ||
-    asArray(makeup.data).length;
+  // Chỉ đếm credit Available (B9 GET makeup/credits), không đếm Booked/Used/Expired.
+  const makeupCount = makeupAvailableFromPayload(makeup.data);
   const presentCount = attendanceItems.filter((a) =>
     pickStr(a, ['status', 'attendanceStatus']).toLowerCase().includes('present'),
   ).length;
@@ -79,6 +85,8 @@ export default function ScheduleScreen() {
         void week.refetch();
         void attendance.refetch();
         void makeup.refetch();
+        void qc.invalidateQueries({ queryKey: LEAVE_REQUESTS_QUERY_KEY });
+        void qc.invalidateQueries({ queryKey: MAKEUP_CREDITS_QUERY_KEY });
       }}
     >
       <FadeIn>
@@ -166,6 +174,9 @@ export default function ScheduleScreen() {
           })}
         </View>
       </QueryState>
+
+      {/* B9: xin nghỉ + học bù tự chọn slot */}
+      <LeaveMakeupSection sessions={sessionItems} />
 
       <SectionHeader title={t('schedule.attendanceHistory')} icon="check" />
       <QueryState

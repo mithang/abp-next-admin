@@ -91,7 +91,16 @@ export const endpoints = {
   sessions: (from: string, to: string) => api.get('sessions', { from, to }),
   scheduleWeek: () => api.get('schedule/week'),
   attendanceOfStudent: (studentId: string) => api.get(`attendance/student/${studentId}`),
-  makeupCredits: () => api.get('makeup-credits'),
+  // Xin nghỉ + học bù tự chọn slot (B9). studentId bỏ trống = chính học viên.
+  leaveRequests: (status?: string) =>
+    api.get('parent/leave-requests', { skipCount: 0, maxResultCount: 50, status }),
+  cancelLeaveRequest: (id: string) =>
+    api.put(`parent/leave-requests/${encodeURIComponent(id)}/cancel`),
+  makeupCredits: (studentId?: string) => api.get('makeup/credits', { studentId }),
+  makeupSlots: (creditId: string, days = 14) => api.get('makeup/slots', { creditId, days }),
+  bookMakeup: (body: { creditId: string; sessionId: string }) => api.post('makeup/book', body),
+  cancelMakeupBooking: (creditId: string) =>
+    api.put(`makeup/bookings/${encodeURIComponent(creditId)}/cancel`),
 
   // Học phí / VietQR / hội viên
   invoices: () => api.get('invoices', { maxResultCount: 100 }),
@@ -136,5 +145,6 @@ export const endpoints = {
   // Báo cáo tuần/tháng từng con (B7); studentId bỏ trống = mọi con đã liên kết.
   parentPeriodicReports: (period: 'week' | 'month', studentId?: string) =>
     api.get('parent/reports/periodic', { period, studentId }),
+  // POST {studentId, sessionId?, fromDate, toDate, reason} (B9 contract).
   parentLeaveRequest: (body: ApiRecord) => api.post('parent/leave-requests', body),
 };

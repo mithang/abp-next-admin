@@ -6,6 +6,7 @@ import { displayValue, ecErrorMessage, formatDate, normalizePaged, useEnglishCen
 import { useEcI18n } from '../../locales';
 import { ATTENDANCE_STATUSES, type EcRecord } from '../../types';
 import EcResourcePage from '../EcResourcePage.vue';
+import LeaveMakeupTab from './LeaveMakeupTab.vue';
 import { col, fld, opts } from './shared';
 
 const { t } = useEcI18n(); const api = useEnglishCenterApi();
@@ -73,6 +74,9 @@ onMounted(loadSessions);
             </Table.Column>
           </Table>
         </Spin>
+      </TabPane>
+      <TabPane key="leave-makeup" tab="Xin nghỉ & học bù">
+        <LeaveMakeupTab />
       </TabPane>
       <TabPane key="makeup" tab="Ví buổi học bù">
         <EcResourcePage resource="makeup-credits" title="Buổi học bù" permission-feature="Attendance"

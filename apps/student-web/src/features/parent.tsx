@@ -36,14 +36,16 @@ export function ParentFeature() {
     retry: false,
   });
   const leave = useMutation({
-    mutationFn: () =>
-      endpoints.parentLeaveRequest({
-        studentId: childId || undefined,
-        childId: childId || undefined,
-        date: leaveDate,
-        leaveDate,
+    mutationFn: () => {
+      const firstChild = asList(children.data)[0];
+      return endpoints.parentLeaveRequest({
+        // Contract B9: {studentId, sessionId?, fromDate, toDate, reason}.
+        studentId: childId || (firstChild ? idOf(firstChild) : undefined),
+        fromDate: leaveDate,
+        toDate: leaveDate,
         reason: reason.trim(),
-      }),
+      });
+    },
   });
 
   const header = (
@@ -194,11 +196,10 @@ export function ParentFeature() {
                     <Label htmlFor="leave-child">{t('leaveChild')}</Label>
                     <select
                       id="leave-child"
-                      value={childId}
+                      value={childId || (childItems[0] ? idOf(childItems[0]) : '')}
                       onChange={(event) => setChildId(event.target.value)}
                       className="w-full rounded-2xl border-2 border-night-600 bg-night-950/60 px-4 py-3 text-base font-medium text-ink-100 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/20"
                     >
-                      <option value="">—</option>
                       {childItems.map((child, index) => (
                         <option key={idOf(child) || index} value={idOf(child)}>
                           {str(child, 'studentName', 'fullName', 'name') ?? titleOf(child)}

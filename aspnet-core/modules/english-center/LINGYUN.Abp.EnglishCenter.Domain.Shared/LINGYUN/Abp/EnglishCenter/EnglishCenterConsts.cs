@@ -52,6 +52,12 @@ public static class EnglishCenterErrorCodes
     public const string StudentRequestNotPending = Namespace + ":StudentRequestNotPending";
     public const string DuplicateLeadPhone = Namespace + ":DuplicateLeadPhone";
     public const string ClassFull = Namespace + ":ClassFull";
+    public const string LeaveRequestInvalid = Namespace + ":LeaveRequestInvalid";
+    public const string LeaveRequestDuplicate = Namespace + ":LeaveRequestDuplicate";
+    public const string LeaveRequestNotPending = Namespace + ":LeaveRequestNotPending";
+    public const string MakeupCreditInvalid = Namespace + ":MakeupCreditInvalid";
+    public const string MakeupCreditNotAvailable = Namespace + ":MakeupCreditNotAvailable";
+    public const string MakeupSlotUnavailable = Namespace + ":MakeupSlotUnavailable";
 }
 
 /// <summary>Cấu hình module qua appsettings mục "EnglishCenter" (không chứa secret thật trong repo).</summary>

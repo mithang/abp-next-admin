@@ -218,3 +218,27 @@ export interface EcAtRiskTaskUpdate {
 export interface EcAtRiskGenerateResult {
   createdCount?: number; skippedCount?: number; items?: EcAtRiskTask[];
 }
+
+/** Xin nghỉ duyệt + học bù tự chọn slot (B9) — contract parent/leave-requests, makeup/*. */
+export type EcLeaveRequestStatus = 'Pending' | 'Approved' | 'Rejected' | 'Cancelled';
+export interface EcLeaveRequest {
+  id: string; studentId?: string; studentName?: string;
+  sessionId?: string; sessionDate?: string; sessionTopic?: string; className?: string;
+  fromDate?: string; toDate?: string; reason?: string;
+  status: EcLeaveRequestStatus | string; reviewNote?: string; creationTime?: string;
+}
+export interface EcLeaveReview { status: 'Approved' | 'Rejected'; reviewNote?: string }
+export type EcMakeupCreditStatus = 'Available' | 'Booked' | 'Used' | 'Expired';
+export interface EcMakeupCredit {
+  id: string; studentId?: string; studentName?: string;
+  sourceSessionDate?: string; sourceClassName?: string; reason?: string;
+  status: EcMakeupCreditStatus | string; expiresAt?: string;
+  usedSessionDate?: string; usedSessionStartMinutes?: number; usedSessionEndMinutes?: number;
+  usedClassName?: string;
+}
+export interface EcMakeupSlot {
+  sessionId: string; classId?: string; className?: string; courseName?: string;
+  date?: string; startMinutes?: number; endMinutes?: number;
+  teacherName?: string; roomName?: string; topic?: string;
+  remainingSeats?: number; maxStudents?: number;
+}

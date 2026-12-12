@@ -2,11 +2,12 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
-import { CalendarCheck2, CalendarDays, DoorOpen, Ticket, UserRound } from 'lucide-react';
-import { IconTile, SectionTitle } from '@/components/gamification/widgets';
+import { CalendarCheck2, CalendarDays, DoorOpen, UserRound } from 'lucide-react';
+import { SectionTitle } from '@/components/gamification/widgets';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/primitives';
 import { EmptyState, ErrorState, LoadingState, PageHeader } from '@/components/query-state';
+import { LeaveMakeupSection, formatSlotTime } from '@/features/leave-makeup';
 import { endpoints } from '@/lib/api/endpoints';
 import { asList, asRecord, num, str, titleOf, type ApiRecord } from '@/lib/api/types';
 import { formatDate } from '@/lib/utils';
@@ -25,7 +26,16 @@ function attendanceBadge(status: string | undefined, t: ReturnType<typeof useTra
 }
 
 function sessionTime(session: ApiRecord, locale: string): string {
-  const start = str(session, 'startTime', 'startsAt', 'startAt', 'date', 'sessionDate');
+  // SessionDto: date + startMinutes/endMinutes (phút từ nửa đêm).
+  if (str(session, 'date', 'sessionDate')) {
+    return formatSlotTime(
+      str(session, 'date', 'sessionDate'),
+      num(session, 'startMinutes'),
+      num(session, 'endMinutes'),
+      locale,
+    );
+  }
+  const start = str(session, 'startTime', 'startsAt', 'startAt');
   const end = str(session, 'endTime', 'endsAt', 'endAt');
   if (!start) return '';
   return end
@@ -44,12 +54,6 @@ export function ScheduleFeature() {
     queryFn: endpoints.studentDashboard,
     retry: false,
   });
-  const makeup = useQuery({
-    queryKey: ['makeup-credits'],
-    queryFn: endpoints.makeupCredits,
-    retry: false,
-  });
-
   const dash = asRecord(dashboard.data);
   const studentId = str(dash, 'studentId') ?? str(asRecord(dash['student']), 'id');
   const attendance = useQuery({
@@ -82,25 +86,11 @@ export function ScheduleFeature() {
     sessions = asList(asRecord(week.data)['sessions']);
   }
   const attendanceItems = asList(attendance.data);
-  const makeupRecord = asRecord(makeup.data);
-  const makeupCount =
-    num(makeupRecord, 'remaining', 'credits', 'balance', 'count') ??
-    (Array.isArray(makeup.data) ? makeup.data.length : undefined);
 
   return (
     <div className="grid gap-8">
       {header}
 
-      {makeupCount != null ? (
-        <Card className="border-gem-400/40 bg-gradient-to-r from-gem-500/20 to-night-900">
-          <CardContent className="flex items-center gap-4 pt-5">
-            <IconTile icon={Ticket} tone="violet" className="size-12" iconClassName="size-6" />
-            <p className="text-lg font-black">
-              {t('makeupCredits')}: <span className="text-gem-300">{makeupCount}</span>
-            </p>
-          </CardContent>
-        </Card>
-      ) : null}
 
       <section aria-label={t('title')}>
         <SectionTitle icon={CalendarDays} tone="sky">{t('timeline')}</SectionTitle>
@@ -124,6 +114,9 @@ export function ScheduleFeature() {
                           {str(session, 'className', 'courseName') ?? titleOf(session)}
                         </p>
                         <p className="text-sm text-ink-400">{sessionTime(session, locale)}</p>
+                        {str(session, 'topic') ? (
+                          <p className="text-sm font-semibold text-ink-300">{str(session, 'topic')}</p>
+                        ) : null}
                         <div className="mt-1.5 flex flex-wrap gap-2">
                           {room ? (
                             <Badge>
@@ -147,6 +140,8 @@ export function ScheduleFeature() {
           </ul>
         )}
       </section>
+
+      <LeaveMakeupSection sessions={sessions} studentId={studentId} />
 
       <section aria-labelledby="attendance-heading">
         <SectionTitle icon={CalendarCheck2} tone="mint" id="attendance-heading">

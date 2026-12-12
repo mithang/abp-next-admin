@@ -228,9 +228,14 @@ public interface IParentPortalAppService : IApplicationService
     Task<ListResultDto<ParentReportDto>> GetReportsAsync();
     /// <summary>Báo cáo định kỳ week/month (B7). studentId ngoài phạm vi quyền trả danh sách rỗng.</summary>
     Task<ListResultDto<PeriodicParentReportDto>> GetPeriodicReportsAsync(string? period, Guid? studentId);
-    Task<PagedResultDto<LeaveRequestDto>> GetLeaveRequestsAsync(EcListInput input);
-    Task<LeaveRequestDto> CreateLeaveRequestAsync(LeaveRequestCreateUpdateDto input);
-    Task<LeaveRequestDto> ReviewLeaveRequestAsync(Guid id, LeaveReviewDto input);
+    /// <summary>Đơn nghỉ phép (B9): phụ huynh chỉ con mình, học viên chỉ mình,
+    /// nhân viên có Attendance.Default/admin xem tất cả.</summary>
+    Task<PagedResultDto<LeaveRequestDto>> GetLeaveRequestsAsync(LeaveRequestListInput input);
+    Task<LeaveRequestDto> CreateLeaveRequestAsync(CreateLeaveRequestDto input);
+    /// <summary>Duyệt/từ chối: chỉ nhân viên Attendance.Edit; Approved kèm buổi
+    /// học sinh MakeupCredit + Attendance Excused.</summary>
+    Task<LeaveRequestDto> ReviewLeaveRequestAsync(Guid id, ReviewLeaveRequestDto input);
+    Task<LeaveRequestDto> CancelLeaveRequestAsync(Guid id);
 }
 public interface ISettingAppService : IApplicationService
 {

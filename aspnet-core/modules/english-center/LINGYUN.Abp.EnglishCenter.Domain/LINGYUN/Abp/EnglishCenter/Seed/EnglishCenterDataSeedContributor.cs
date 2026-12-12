@@ -114,7 +114,7 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
                 .Concat(Perms(["Srs", "Memberships", "ParentPortal", "StudentRequests"], "Create"))
                 .Concat(["EnglishCenter.Ai", "EnglishCenter.Ai.Use"]).Concat(play).ToList(),
             [EnglishCenterRoles.Parent] = Perms(["Students", "Attendance", "Invoices", "Payments", "Debts", "Receipts", "Courses", "Classes",
-                    "Sessions", "Homeworks", "Mastery", "TuitionPackages"])
+                    "Sessions", "Homeworks", "Mastery", "TuitionPackages", "MakeupCredits"])
                 .Concat(Perms(["ParentPortal", "Memberships", "StudentRequests"], "Create")).Concat(play).ToList()
         };
     }
@@ -708,8 +708,38 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
                 LastContactedAt = Clock.Now.AddDays(-12), ContactAttempts = 3
             }, Clock.Now.AddDays(-13)));
 
+        // Lớp A2 song song (B9): cùng khóa với LOP-A2-01 nhưng khác thứ để
+        // học viên lớp chính có buổi học bù khả thi (không trùng lịch enrolled).
+        var makeupClass = await GetOrCreateAsync(
+            () => Repo<ClassGroup>().FirstOrDefaultAsync(x => x.Code == "LOP-A2-02"),
+            () => new ClassGroup(GuidGenerator.Create(), _currentTenant.Id)
+            {
+                Code = "LOP-A2-02", Name = "Lớp A2 buổi tối 2", CourseId = courses[1].Id, BranchId = branch1.Id,
+                RoomId = rooms[1].Id, TeacherId = teacher.Id, AcademicTermId = term.Id,
+                StartDate = today.AddDays(-7), EndDate = today.AddDays(49), MaxStudents = 16,
+                Status = "Active", DaysOfWeek = "2,4,6", StartMinutes = 1080, EndMinutes = 1170
+            });
+        if (makeupClass.EndDate.Date < today.AddDays(14))
+        {
+            makeupClass.StartDate = today.AddDays(-7);
+            makeupClass.EndDate = today.AddDays(49);
+            makeupClass.Status = "Active";
+            await Repo<ClassGroup>().UpdateAsync(makeupClass, autoSave: true);
+        }
+
+        // Seed lại trên DB demo cũ: kéo dài lớp chính để luôn có buổi tương lai
+        // cho đơn nghỉ phép/học bù mẫu.
+        foreach (var cls in new[] { class1, class2 })
+        {
+            if (cls.EndDate.Date >= today.AddDays(14)) continue;
+            cls.EndDate = today.AddDays(49);
+            cls.Status = "Active";
+            await Repo<ClassGroup>().UpdateAsync(cls, autoSave: true);
+        }
+
         var sessions = await SeedSessionsAsync(class1);
         await SeedSessionsAsync(class2);
+        await SeedSessionsAsync(makeupClass);
         foreach (var session in sessions.Where(s => s.Date < today).Take(4))
         {
             foreach (var student in new[] { student1, student2 })
@@ -724,13 +754,31 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
                     });
             }
         }
-        await GetOrCreateAsync(
+        var demoCredit = await GetOrCreateAsync(
             () => Repo<MakeupCredit>().FirstOrDefaultAsync(x => x.StudentId == student2.Id && x.Status == "Available"),
             () => new MakeupCredit(GuidGenerator.Create(), _currentTenant.Id)
             {
                 StudentId = student2.Id, Reason = "Vắng có phép (demo)", Status = "Available",
                 ExpiresAt = today.AddDays(30)
             });
+        if (demoCredit.Reason?.Contains("(demo)") == true)
+        {
+            // Gắn buổi nguồn lớp A2 đã qua + làm mới hạn để slot học bù demo
+            // luôn tìm được buổi cùng khóa LOP-A2-02 khi seed lại.
+            var changed = false;
+            if (demoCredit.SourceSessionId == null)
+            {
+                demoCredit.SourceSessionId = sessions.Where(s => s.Date < today)
+                    .OrderByDescending(s => s.Date).FirstOrDefault()?.Id;
+                changed = demoCredit.SourceSessionId != null;
+            }
+            if (demoCredit.ExpiresAt == null || demoCredit.ExpiresAt.Value.Date < today.AddDays(7))
+            {
+                demoCredit.ExpiresAt = today.AddDays(30);
+                changed = true;
+            }
+            if (changed) await Repo<MakeupCredit>().UpdateAsync(demoCredit, autoSave: true);
+        }
 
         await SeedFinanceAsync(branch1, courses[1], student1, student2, teacher, today);
         await SeedStudentChangeRequestsDemoAsync(class1, class2, student1, student2, today);
@@ -1064,12 +1112,28 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
                     CefrLevel = student.CefrLevel, Score = 65
                 });
         }
-        await GetOrCreateAsync(
+        // Đơn nghỉ demo gắn buổi học tương lai gần nhất của lớp để duyệt là
+        // sinh MakeupCredit + Attendance Excused (B9); seed lại thì làm mới
+        // buổi/ngày nếu buổi cũ đã qua.
+        var nextSession = (await Repo<ClassSession>().GetListAsync(
+                x => x.ClassId == cls.Id && x.Date > today && x.Status != "Cancelled"))
+            .OrderBy(x => x.Date).FirstOrDefault();
+        var demoLeave = await GetOrCreateAsync(
             () => Repo<LeaveRequest>().FirstOrDefaultAsync(x => x.StudentId == student.Id && x.Status == "Pending"),
             () => new LeaveRequest(GuidGenerator.Create(), _currentTenant.Id)
             {
-                StudentId = student.Id, FromDate = today.AddDays(2), ToDate = today.AddDays(2),
+                StudentId = student.Id, SessionId = nextSession?.Id,
+                FromDate = nextSession?.Date.Date ?? today.AddDays(2),
+                ToDate = nextSession?.Date.Date ?? today.AddDays(2),
                 Reason = "Gia đình có việc (demo)", Status = "Pending"
             });
+        if (demoLeave.Reason.Contains("(demo)") && nextSession != null
+            && (demoLeave.SessionId == null || demoLeave.FromDate.Date <= today))
+        {
+            demoLeave.SessionId = nextSession.Id;
+            demoLeave.FromDate = nextSession.Date.Date;
+            demoLeave.ToDate = nextSession.Date.Date;
+            await Repo<LeaveRequest>().UpdateAsync(demoLeave, autoSave: true);
+        }
     }
 }

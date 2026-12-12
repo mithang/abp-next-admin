@@ -460,12 +460,17 @@ public class EnglishCenterPortalController : AbpControllerBase
     [HttpGet("parent/reports/periodic")] [Authorize(EnglishCenterPermissions.ParentPortal.Default)]
     public Task<ListResultDto<PeriodicParentReportDto>> ParentPeriodicReportsAsync([FromQuery] string? period, [FromQuery] Guid? studentId)
         => _parent.GetPeriodicReportsAsync(period, studentId);
-    [HttpGet("parent/leave-requests")] [Authorize(EnglishCenterPermissions.ParentPortal.Default)]
-    public Task<PagedResultDto<LeaveRequestDto>> LeaveRequestsAsync([FromQuery] EcListInput input) => _parent.GetLeaveRequestsAsync(input);
-    [HttpPost("parent/leave-requests")] [Authorize(EnglishCenterPermissions.ParentPortal.Create)]
-    public Task<LeaveRequestDto> CreateLeaveRequestAsync(LeaveRequestCreateUpdateDto input) => _parent.CreateLeaveRequestAsync(input);
-    [HttpPut("parent/leave-requests/{id}/review")] [Authorize(EnglishCenterPermissions.ParentPortal.Edit)]
-    public Task<LeaveRequestDto> ReviewLeaveRequestAsync(Guid id, LeaveReviewDto input) => _parent.ReviewLeaveRequestAsync(id, input);
+    // Nghỉ phép (B9): chỉ yêu cầu đăng nhập ở controller vì phạm vi
+    // portal/nhân viên khác nhau; quyền chi tiết kiểm tra trong AppService,
+    // riêng review khóa cứng Attendance.Edit (phụ huynh/học viên 403).
+    [HttpGet("parent/leave-requests")]
+    public Task<PagedResultDto<LeaveRequestDto>> LeaveRequestsAsync([FromQuery] LeaveRequestListInput input) => _parent.GetLeaveRequestsAsync(input);
+    [HttpPost("parent/leave-requests")]
+    public Task<LeaveRequestDto> CreateLeaveRequestAsync(CreateLeaveRequestDto input) => _parent.CreateLeaveRequestAsync(input);
+    [HttpPut("parent/leave-requests/{id}/review")] [Authorize(EnglishCenterPermissions.Attendance.Edit)]
+    public Task<LeaveRequestDto> ReviewLeaveRequestAsync(Guid id, ReviewLeaveRequestDto input) => _parent.ReviewLeaveRequestAsync(id, input);
+    [HttpPut("parent/leave-requests/{id}/cancel")]
+    public Task<LeaveRequestDto> CancelLeaveRequestAsync(Guid id) => _parent.CancelLeaveRequestAsync(id);
 
     [HttpGet("reports/overview")] [Authorize(EnglishCenterPermissions.Reports.Default)]
     public Task<ReportDto> ReportOverviewAsync([FromQuery] EcListInput input) => _reports.GetOverviewAsync(input);

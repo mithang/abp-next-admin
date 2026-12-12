@@ -101,6 +101,28 @@ public abstract class EcAppServiceBase : ApplicationService
         throw new BusinessException(EnglishCenterErrorCodes.ProfileNotFound);
     }
 
+    protected bool IsAdminUser => MyRoles.Any(r => string.Equals(r, "admin", StringComparison.OrdinalIgnoreCase));
+
+    protected async Task<bool> HasGrantedAsync(string permission)
+        => IsAdminUser || await AuthorizationService.IsGrantedAsync(permission);
+
+    /// <summary>
+    /// Phạm vi học viên portal (B9): học viên = chính mình, phụ huynh = các con,
+    /// user mang cả hai role thì hợp hai phạm vi. Rỗng nếu không có mapping.
+    /// </summary>
+    protected async Task<List<Guid>> MyPortalStudentIdsAsync()
+    {
+        var ids = new List<Guid>();
+        if (MyRoles.Contains(EnglishCenterRoles.Student))
+        {
+            var mine = await MyStudentAsync();
+            if (mine != null) ids.Add(mine.Id);
+        }
+        if (MyRoles.Contains(EnglishCenterRoles.Parent))
+            ids.AddRange(await ChildStudentIdsAsync());
+        return ids.Distinct().ToList();
+    }
+
     /// <summary>Settings: DB (EcSetting) ghi đè appsettings EnglishCenter:*; secret không trả ra client.</summary>
     protected async Task<Dictionary<string, string?>> GetSettingsAsync()
     {

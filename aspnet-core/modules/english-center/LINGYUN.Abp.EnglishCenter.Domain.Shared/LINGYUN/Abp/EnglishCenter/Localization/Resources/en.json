@@ -191,6 +191,12 @@
     "Permission:StudentRequests.Create": "Student Requests - Create",
     "Permission:StudentRequests.Edit": "Student Requests - Edit/cancel",
     "Permission:StudentRequests.Delete": "Student Requests - Delete",
-    "Permission:StudentRequests.Approve": "Student Requests - Approve/reject"
+    "Permission:StudentRequests.Approve": "Student Requests - Approve/reject",
+    "EnglishCenter:LeaveRequestInvalid": "The leave request is invalid. {Reason}",
+    "EnglishCenter:LeaveRequestDuplicate": "The student already has a pending or approved leave request for this session.",
+    "EnglishCenter:LeaveRequestNotPending": "This leave request is no longer pending and cannot be processed.",
+    "EnglishCenter:MakeupCreditInvalid": "The makeup request is invalid. {Reason}",
+    "EnglishCenter:MakeupCreditNotAvailable": "This makeup credit is no longer available (booked, used or expired).",
+    "EnglishCenter:MakeupSlotUnavailable": "The selected makeup session can no longer be booked. {Reason}"
   }
 }

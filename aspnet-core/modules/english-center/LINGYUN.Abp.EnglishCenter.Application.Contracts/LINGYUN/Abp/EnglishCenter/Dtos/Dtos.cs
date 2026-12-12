@@ -527,9 +527,18 @@ public class MakeupCreditDto : AuditedEntityDto<Guid>
     public Guid StudentId { get; set; }
     public Guid? SourceSessionId { get; set; }
     public string? Reason { get; set; }
+    /// <summary>Available | Booked | Used | Expired (quá hạn hiển thị, không ghi DB) | Cancelled.</summary>
     public string Status { get; set; } = string.Empty;
     public DateTime? ExpiresAt { get; set; }
     public Guid? UsedSessionId { get; set; }
+    // Enrich B9 (makeup/credits, book, cancel booking).
+    public string? StudentName { get; set; }
+    public DateTime? SourceSessionDate { get; set; }
+    public string? SourceClassName { get; set; }
+    public DateTime? UsedSessionDate { get; set; }
+    public int? UsedSessionStartMinutes { get; set; }
+    public int? UsedSessionEndMinutes { get; set; }
+    public string? UsedClassName { get; set; }
 }
 public class MakeupCreditCreateUpdateDto
 {
@@ -943,9 +952,15 @@ public class LeaveRequestDto : AuditedEntityDto<Guid>
     public DateTime FromDate { get; set; }
     public DateTime ToDate { get; set; }
     public string Reason { get; set; } = string.Empty;
+    /// <summary>Pending | Approved | Rejected | Cancelled.</summary>
     public string Status { get; set; } = string.Empty;
     public Guid? ReviewedByUserId { get; set; }
     public string? ReviewNote { get; set; }
+    // Enrich B9 (parent/leave-requests).
+    public string? StudentName { get; set; }
+    public DateTime? SessionDate { get; set; }
+    public string? SessionTopic { get; set; }
+    public string? ClassName { get; set; }
 }
 public class LeaveRequestCreateUpdateDto
 {

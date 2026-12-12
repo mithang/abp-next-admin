@@ -191,6 +191,12 @@
     "Permission:StudentRequests.Create": "Hoàn phí / Bảo lưu / Chuyển lớp - Tạo yêu cầu",
     "Permission:StudentRequests.Edit": "Hoàn phí / Bảo lưu / Chuyển lớp - Sửa/hủy yêu cầu",
     "Permission:StudentRequests.Delete": "Hoàn phí / Bảo lưu / Chuyển lớp - Xóa",
-    "Permission:StudentRequests.Approve": "Hoàn phí / Bảo lưu / Chuyển lớp - Duyệt/từ chối"
+    "Permission:StudentRequests.Approve": "Hoàn phí / Bảo lưu / Chuyển lớp - Duyệt/từ chối",
+    "EnglishCenter:LeaveRequestInvalid": "Đơn nghỉ phép không hợp lệ. {Reason}",
+    "EnglishCenter:LeaveRequestDuplicate": "Học viên đã có đơn nghỉ phép đang chờ duyệt hoặc đã duyệt cho buổi học này.",
+    "EnglishCenter:LeaveRequestNotPending": "Đơn nghỉ phép này không còn ở trạng thái chờ duyệt nên không thao tác được nữa.",
+    "EnglishCenter:MakeupCreditInvalid": "Yêu cầu học bù không hợp lệ. {Reason}",
+    "EnglishCenter:MakeupCreditNotAvailable": "Lượt học bù này không còn khả dụng (đã đặt, đã dùng hoặc đã hết hạn).",
+    "EnglishCenter:MakeupSlotUnavailable": "Buổi học bù đã chọn không còn đặt được. {Reason}"
   }
 }

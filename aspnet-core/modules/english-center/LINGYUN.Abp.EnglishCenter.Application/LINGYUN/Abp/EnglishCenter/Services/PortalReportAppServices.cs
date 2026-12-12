@@ -256,7 +256,7 @@ public partial class ReportAppService : EcAppServiceBase, IReportAppService
     }
 }
 
-public partial class ParentPortalAppService : EcAppServiceBase, IParentPortalAppService
+public partial class ParentPortalAppService : LeaveMakeupAppServiceBase, IParentPortalAppService
 {
     public ParentPortalAppService() => LocalizationResource = typeof(Localization.EnglishCenterResource);
 
@@ -304,56 +304,7 @@ public partial class ParentPortalAppService : EcAppServiceBase, IParentPortalApp
         return new ListResultDto<ParentReportDto>(reports);
     }
 
-    public async Task<PagedResultDto<LeaveRequestDto>> GetLeaveRequestsAsync(EcListInput input)
-    {
-        await CheckAsync("EnglishCenter.ParentPortal");
-        var list = await Repo<LeaveRequest>().GetListAsync();
-        if (IsParentOnly)
-        {
-            var childIds = await ChildStudentIdsAsync();
-            list = list.Where(x => childIds.Contains(x.StudentId)).ToList();
-        }
-        else if (IsStudentOnly)
-        {
-            var mine = await MyStudentAsync();
-            list = list.Where(x => x.StudentId == mine?.Id).ToList();
-        }
-        if (input.StudentId.HasValue) list = list.Where(x => x.StudentId == input.StudentId).ToList();
-        if (!string.IsNullOrWhiteSpace(input.Status)) list = list.Where(x => x.Status == input.Status).ToList();
-        var total = list.Count;
-        var max = input.MaxResultCount <= 0 ? 10 : input.MaxResultCount;
-        return new PagedResultDto<LeaveRequestDto>(total,
-            list.OrderByDescending(x => x.CreationTime).Skip(input.SkipCount).Take(max).Select(EcMap.Map<LeaveRequestDto>).ToList());
-    }
-
-    public async Task<LeaveRequestDto> CreateLeaveRequestAsync(LeaveRequestCreateUpdateDto input)
-    {
-        await CheckAsync("EnglishCenter.ParentPortal.Create");
-        var studentId = await ResolveStudentIdAsync(input.StudentId == Guid.Empty ? null : input.StudentId);
-        var request = new LeaveRequest(GuidGenerator.Create(), CurrentTenant.Id)
-        {
-            StudentId = studentId,
-            ParentId = (await MyParentAsync())?.Id ?? input.ParentId,
-            SessionId = input.SessionId,
-            FromDate = input.FromDate,
-            ToDate = input.ToDate,
-            Reason = input.Reason,
-            Status = "Pending"
-        };
-        await Repo<LeaveRequest>().InsertAsync(request, autoSave: true);
-        return EcMap.Map<LeaveRequestDto>(request);
-    }
-
-    public async Task<LeaveRequestDto> ReviewLeaveRequestAsync(Guid id, LeaveReviewDto input)
-    {
-        await CheckAsync("EnglishCenter.ParentPortal.Edit");
-        var request = await Repo<LeaveRequest>().GetAsync(id);
-        request.Status = input.Approved ? "Approved" : "Rejected";
-        request.ReviewedByUserId = CurrentUser.Id;
-        request.ReviewNote = input.Note;
-        await Repo<LeaveRequest>().UpdateAsync(request, autoSave: true);
-        return EcMap.Map<LeaveRequestDto>(request);
-    }
+    // Đơn nghỉ phép (B9): xem LeaveMakeupAppService.cs (partial ParentPortalAppService).
 }
 
 public class AiAppService : EcAppServiceBase, IAiAppService
