@@ -223,6 +223,14 @@
     "EnglishCenter:ReferralNotPending": "This referral is no longer pending and cannot be processed.",
     "EnglishCenter:QuestionReviewInvalid": "The question review action is invalid. {Reason}",
     "EnglishCenter:QuestionImportInvalid": "The question import is invalid. {Reason}",
-    "EnglishCenter:QuestionNotAvailable": "This question has not been approved yet or has been removed."
+    "EnglishCenter:QuestionNotAvailable": "This question has not been approved yet or has been removed.",
+    "GoLive:Title": "Go-live readiness check",
+    "GoLive:Ready": "Ready to go live",
+    "GoLive:NotReady": "Not ready to go live (blockers remain)",
+    "GoLive:Severity:Ok": "OK",
+    "GoLive:Severity:Warn": "Warning",
+    "GoLive:Severity:Blocker": "Blocker",
+    "GoLive:OverallReady": "Overall ready",
+    "GoLive:CheckedAt": "Checked at"
   }
 }

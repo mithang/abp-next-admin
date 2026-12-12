@@ -410,6 +410,9 @@ public class SettingAppService : EcAppServiceBase, ISettingAppService
         ("Zalo:AccessToken", "Zalo OA AccessToken", true),
         ("Zalo:Endpoint", "Zalo OA/ZBS endpoint", false),
         ("Zalo:TemplateId", "Zalo ZBS template mặc định", false),
+        ("Push:Enabled", "Bật thông báo đẩy push (true/false)", false),
+        ("Push:ExpoAccessToken", "Expo push access token", true),
+        ("Push:FcmServerKey", "FCM server key", true),
         ("Attendance:DeductUnexcusedAbsent", "Vắng không phép có trừ buổi (true/false)", false),
         ("Gamification:HeartsPerDay", "Số tim mỗi ngày", false),
         ("Gamification:RewardVideoEnabled", "Bật video thưởng tim", false)

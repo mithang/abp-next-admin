@@ -1,11 +1,14 @@
 <script setup lang="ts">
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { onMounted, reactive, ref } from 'vue';
-import { Alert, Button, Card, Form, FormItem, Input, InputNumber, Spin, Switch, Textarea, message } from 'ant-design-vue';
+import { Alert, Button, Card, Form, FormItem, Input, InputNumber, Spin, Switch, TabPane, Tabs, Textarea, message } from 'ant-design-vue';
 import { ecErrorMessage, useEnglishCenterApi } from '../../api';
 import { useEcI18n } from '../../locales';
+import GoLiveTab from './GoLiveTab.vue';
 
 const props = withDefaults(defineProps<{ gamificationOnly?: boolean }>(), { gamificationOnly: false });
+/** B17: tab "Sẵn sàng go-live" nằm trong trang Cấu hình; bản gamificationOnly giữ nguyên 1 pane. */
+const activeTab = ref('settings');
 const { t } = useEcI18n(); const api = useEnglishCenterApi();
 const loading = ref(false); const saving = ref(false); const error = ref('');
 const form = reactive<Record<string, any>>({});
@@ -58,10 +61,14 @@ onMounted(load);
 <template>
   <Card :title="gamificationOnly ? 'Cấu hình tim / cấp bậc / thú cưng' : t('settings')" :bordered="false">
     <template #extra>
-      <Button @click="load">{{ t('refresh') }}</Button>
-      <Button type="primary" :loading="saving" v-access:code="['EnglishCenter.Settings.Edit']"
-        style="margin-left: 8px" @click="save">{{ t('save') }}</Button>
+      <template v-if="gamificationOnly || activeTab === 'settings'">
+        <Button @click="load">{{ t('refresh') }}</Button>
+        <Button type="primary" :loading="saving" v-access:code="['EnglishCenter.Settings.Edit']"
+          style="margin-left: 8px" @click="save">{{ t('save') }}</Button>
+      </template>
     </template>
+    <Tabs v-model:active-key="activeTab" :tab-bar-style="gamificationOnly ? { display: 'none' } : undefined">
+      <TabPane key="settings" :tab="t('settings')">
     <Alert v-if="error" type="error" show-icon :message="error" style="margin-bottom: 12px">
       <template #action><Button size="small" @click="load">{{ t('retry') }}</Button></template>
     </Alert>
@@ -79,5 +86,10 @@ onMounted(load);
         </FormItem>
       </Form>
     </Spin>
+      </TabPane>
+      <TabPane v-if="!gamificationOnly" key="go-live" :tab="t('goLive')">
+        <GoLiveTab />
+      </TabPane>
+    </Tabs>
   </Card>
 </template>

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { EcAtRiskGenerateResult, EcAtRiskStudent, EcAtRiskTask, EcAtRiskTaskCreate, EcAtRiskTaskUpdate, EcCertificate, EcCertificateCandidate, EcCertificateIssue, EcCertificateVerify, EcLead, EcLeadConversionReport, EcLeadDuplicateCheck, EcLeadFollowUpFilter, EcLeadLogContact, EcLeagueStandings, EcLeaveRequest, EcLeaveReview, EcMakeupCredit, EcMakeupSlot, EcOpenInvoice, EcPaged, EcParentPeriodicReport, EcParentReportPeriod, EcRecord, EcReconciliationImportResult, EcReconciliationImportRow, EcReconciliationList, EcReceiptDocument, EcReferral, EcReferralConvertResult, EcReferralRejectResult, EcReferralStats, EcRenewalCandidate, EcRenewalReport, EcStory, EcStoryAdmin, EcStorySave, EcStudentRequest, EcStudentRequestCreate, EcBulkApproveResult, EcContentOverview, EcQuestion, EcQuestionImportResult } from './types';
+import type { EcAtRiskGenerateResult, EcAtRiskStudent, EcAtRiskTask, EcAtRiskTaskCreate, EcAtRiskTaskUpdate, EcCertificate, EcCertificateCandidate, EcCertificateIssue, EcCertificateVerify, EcLead, EcLeadConversionReport, EcLeadDuplicateCheck, EcLeadFollowUpFilter, EcLeadLogContact, EcLeagueStandings, EcLeaveRequest, EcLeaveReview, EcMakeupCredit, EcMakeupSlot, EcOpenInvoice, EcPaged, EcParentPeriodicReport, EcParentReportPeriod, EcRecord, EcReconciliationImportResult, EcReconciliationImportRow, EcReconciliationList, EcReceiptDocument, EcReferral, EcReferralConvertResult, EcReferralRejectResult, EcReferralStats, EcRenewalCandidate, EcRenewalReport, EcStory, EcStoryAdmin, EcStorySave, EcStudentRequest, EcStudentRequestCreate, EcBulkApproveResult, EcContentOverview, EcQuestion, EcQuestionImportResult, EcGoLiveStatus } from './types';
 import { useRequest } from '@abp/request';
 
 export const EC_BASE = '/api/english-center';
@@ -296,6 +296,9 @@ export function useEnglishCenterApi() {
       const res: any = await post(`referral/${id}/reject`, { reason });
       return res?.result ?? res ?? {};
     },
+    /** Sẵn sàng go-live (B17) — contract go-live/status. */
+    goLiveStatus: async (): Promise<EcGoLiveStatus> =>
+      unwrapEc<EcGoLiveStatus>(await get('go-live/status')) ?? {},
     getSettings: () => get<EcRecord>('settings'),
     updateSettings: (data: EcRecord) => put('settings', data),
   };

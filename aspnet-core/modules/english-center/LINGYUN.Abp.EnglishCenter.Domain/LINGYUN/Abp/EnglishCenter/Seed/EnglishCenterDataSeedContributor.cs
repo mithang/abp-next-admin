@@ -3,6 +3,8 @@ using LINGYUN.Abp.EnglishCenter.Gamification;
 using LINGYUN.Abp.EnglishCenter.Reconciliation;
 using LINGYUN.Abp.EnglishCenter.Referrals;
 using LINGYUN.Abp.EnglishCenter.Stories;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using OpenIddict.Abstractions;
 using Volo.Abp.Authorization.Permissions;
@@ -33,6 +35,7 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
     private readonly IPermissionDataSeeder _permissionDataSeeder;
     private readonly IAbpApplicationManager _applicationManager;
     private readonly ICurrentTenant _currentTenant;
+    private readonly IHostEnvironment _environment;
 
     public EnglishCenterDataSeedContributor(
         IOptions<EnglishCenterOptions> options,
@@ -41,7 +44,8 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
         OrganizationUnitManager ouManager,
         IPermissionDataSeeder permissionDataSeeder,
         IAbpApplicationManager applicationManager,
-        ICurrentTenant currentTenant)
+        ICurrentTenant currentTenant,
+        IHostEnvironment environment)
     {
         _options = options.Value;
         _roleManager = roleManager;
@@ -50,6 +54,7 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
         _permissionDataSeeder = permissionDataSeeder;
         _applicationManager = applicationManager;
         _currentTenant = currentTenant;
+        _environment = environment;
     }
 
     private IRepository<T, Guid> Repo<T>() where T : class, Volo.Abp.Domain.Entities.IEntity<Guid>
@@ -135,7 +140,30 @@ public class EnglishCenterDataSeedContributor : DomainService, IDataSeedContribu
             var (branch1, branch2) = await SeedOrganizationAsync(context.TenantId);
             await SeedSettingsAsync();
             if (context.TenantId == null) await SeedOpenIddictClientsAsync();
-            if (_options.SeedDemoData) await SeedDemoDataAsync(branch1, branch2);
+            if (_options.SeedDemoData && _environment.IsProduction() && !_options.AllowDemoDataInProduction)
+            {
+                // Guard go-live (B17): không tạo tài khoản/dữ liệu demo mật khẩu dùng
+                // chung trên Production dù cấu hình bật nhầm. Seed nền (role/cơ sở/
+                // settings/client) ở trên vẫn chạy. Dev/QA: chạy Environment=
+                // Development; demo công khai có chủ đích: bật thêm
+                // EnglishCenter:AllowDemoDataInProduction=true.
+                Logger.LogWarning(
+                    "EnglishCenter: SeedDemoData=true but Environment=Production and " +
+                    "AllowDemoDataInProduction=false -> SKIPPING demo data seeding for safety. " +
+                    "Set EnglishCenter:SeedDemoData=false in Production, or run Development/QA " +
+                    "with EnglishCenter__SeedDemoData=true.");
+            }
+            else if (_options.SeedDemoData)
+            {
+                if (_environment.IsProduction())
+                {
+                    Logger.LogWarning(
+                        "EnglishCenter: seeding DEMO data in Production because " +
+                        "AllowDemoDataInProduction=true. Demo accounts use a shared password; " +
+                        "do not use this on a real customer system.");
+                }
+                await SeedDemoDataAsync(branch1, branch2);
+            }
         }
     }
 

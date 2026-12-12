@@ -421,3 +421,37 @@ export interface EcQuestionImportResult {
   errors?: EcQuestionImportError[];
   [key: string]: any;
 }
+
+/** Sẵn sàng go-live (B17) — contract GET go-live/status; mọi field optional
+ *  để UI phòng thủ khi backend thiếu/đổi tên nhẹ field. */
+export type EcGoLiveSeverity = 'ok' | 'warn' | 'blocker';
+export interface EcGoLiveCheck {
+  key?: string;
+  severity?: EcGoLiveSeverity | string;
+  titleVi?: string; titleEn?: string;
+  detailVi?: string; detailEn?: string;
+  messageVi?: string; messageEn?: string;
+  hintVi?: string; hintEn?: string; configured?: boolean | null;
+  [key: string]: any;
+}
+export interface EcGoLiveIntegrations {
+  vietQr?: boolean; zalo?: boolean; ai?: boolean;
+  vnPay?: boolean; moMo?: boolean; push?: boolean;
+  [key: string]: any;
+}
+export interface EcGoLiveStatus {
+  environment?: string;
+  seedDemoDataEnabled?: boolean;
+  demoPasswordIsDefault?: boolean;
+  integrations?: EcGoLiveIntegrations;
+  checks?: EcGoLiveCheck[];
+  ready?: boolean;
+  /** Contract backend thực tế (phẳng): overallReady, items, *Configured, checkedAt. */
+  isProduction?: boolean; overallReady?: boolean; checkedAt?: string;
+  items?: EcGoLiveCheck[];
+  vietQrConfigured?: boolean; zaloConfigured?: boolean; aiConfigured?: boolean;
+  aiSpeechConfigured?: boolean; vnPayConfigured?: boolean;
+  moMoConfigured?: boolean; pushConfigured?: boolean;
+  branchCount?: number; studentCount?: number; demoUserCount?: number;
+  [key: string]: any;
+}

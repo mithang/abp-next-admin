@@ -223,6 +223,14 @@
     "EnglishCenter:ReferralNotPending": "Lượt giới thiệu này không còn ở trạng thái chờ xử lý nên không thao tác được nữa.",
     "EnglishCenter:QuestionReviewInvalid": "Thao tác duyệt câu hỏi không hợp lệ. {Reason}",
     "EnglishCenter:QuestionImportInvalid": "Import câu hỏi không hợp lệ. {Reason}",
-    "EnglishCenter:QuestionNotAvailable": "Câu hỏi này chưa được duyệt hoặc đã bị gỡ."
+    "EnglishCenter:QuestionNotAvailable": "Câu hỏi này chưa được duyệt hoặc đã bị gỡ.",
+    "GoLive:Title": "Kiểm tra sẵn sàng go-live",
+    "GoLive:Ready": "Sẵn sàng go-live",
+    "GoLive:NotReady": "Chưa sẵn sàng go-live (còn mục chặn)",
+    "GoLive:Severity:Ok": "Đạt",
+    "GoLive:Severity:Warn": "Cảnh báo",
+    "GoLive:Severity:Blocker": "Chặn go-live",
+    "GoLive:OverallReady": "Tổng thể sẵn sàng",
+    "GoLive:CheckedAt": "Kiểm tra lúc"
   }
 }

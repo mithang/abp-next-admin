@@ -50,3 +50,8 @@ hồ sơ/tài chính), entity Gamification/Learning dùng
 nhóm là chủ đích; migration tạo đúng theo từng nhóm. Hội viên mua qua
 `memberships/purchase` sau khi thanh toán xác nhận sẽ kích hoạt
 `LearnerMembership` (gamification) cho học viên/thành viên gia đình.
+
+## Triển khai thật (go-live)
+Checklist go-live, mẫu biến môi trường production và script backup/restore
+PostgreSQL: [`docs/english-center/`](../../../docs/english-center/README.md)
+(bắt đầu từ `GO-LIVE.md`).

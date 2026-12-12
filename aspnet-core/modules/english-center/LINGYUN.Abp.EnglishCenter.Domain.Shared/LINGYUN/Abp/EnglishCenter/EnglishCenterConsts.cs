@@ -74,13 +74,32 @@ public static class EnglishCenterErrorCodes
     public const string QuestionNotAvailable = Namespace + ":QuestionNotAvailable";
 }
 
-/// <summary>Cấu hình module qua appsettings mục "EnglishCenter" (không chứa secret thật trong repo).</summary>
+/// <summary>
+/// Cấu hình module qua appsettings mục "EnglishCenter" (không chứa secret thật trong repo).
+/// Mặc định an toàn cho Production: SeedDemoData=false. Dev/QA bật demo qua
+/// appsettings.Development.json hoặc biến môi trường EnglishCenter__SeedDemoData=true
+/// (kèm DOTNET_ENVIRONMENT/ASPNETCORE_ENVIRONMENT=Development). Ở Production, seed demo
+/// bị guard chặn trừ khi bật thêm EnglishCenter__AllowDemoDataInProduction=true (opt-in kép,
+/// chỉ dùng cho môi trường demo công khai có chủ đích).
+/// </summary>
 public class EnglishCenterOptions
 {
+    /// <summary>Mật khẩu demo mặc định (chỉ dùng cho tài khoản demo dev/QA, không dùng production).</summary>
+    public const string DefaultDemoPassword = "EnglishCenter@123";
+
+    /// <summary>Tên đăng nhập các tài khoản demo do seed tạo (để go-live checklist phát hiện).</summary>
+    public static readonly string[] DemoUserNames =
+        ["teacher1", "student1", "student2", "parent1", "consultant1", "consultant2", "accountant1"];
+
     public bool SeedEnabled { get; set; } = true;
     public bool SeedDemoData { get; set; }
-    public string DemoPassword { get; set; } = "EnglishCenter@123";
+    /// <summary>Opt-in kép: cho phép seed demo ngay cả khi Environment=Production. Mặc định false.</summary>
+    public bool AllowDemoDataInProduction { get; set; }
+    public string DemoPassword { get; set; } = DefaultDemoPassword;
     public string StudentWebRootUrl { get; set; } = "http://localhost:3200";
     public string StudentMobileRedirectUri { get; set; } = "englishcenter://auth";
     public string ApiScope { get; set; } = "lingyun-abp-application";
+
+    /// <summary>DemoPassword còn là giá trị mặc định công khai hay không (chỉ trả bool, không lộ giá trị).</summary>
+    public bool IsDemoPasswordDefault => string.Equals(DemoPassword, DefaultDemoPassword, StringComparison.Ordinal);
 }
